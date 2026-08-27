@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Host Lobby</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700&amp;family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-container-low": "#f9f1fa",
+                      "secondary-fixed-dim": "#fabd00",
+                      "on-tertiary": "#ffffff",
+                      "on-primary-fixed-variant": "#5a3289",
+                      "surface-container-lowest": "#ffffff",
+                      "secondary": "#785900",
+                      "inverse-on-surface": "#f6eef7",
+                      "on-primary": "#ffffff",
+                      "on-primary-fixed": "#2a0053",
+                      "on-secondary": "#ffffff",
+                      "error-container": "#ffdad6",
+                      "on-primary-container": "#d6b2ff",
+                      "outline": "#7c7481",
+                      "background": "#fff7ff",
+                      "error": "#ba1a1a",
+                      "on-tertiary-container": "#e0be6c",
+                      "inverse-primary": "#dab9ff",
+                      "tertiary-container": "#644c00",
+                      "surface-variant": "#e8e0e8",
+                      "tertiary": "#483600",
+                      "surface-container-high": "#eee6ee",
+                      "on-tertiary-fixed": "#251a00",
+                      "primary": "#4b2279",
+                      "surface-tint": "#734ba2",
+                      "secondary-fixed": "#ffdf9e",
+                      "surface-container-highest": "#e8e0e8",
+                      "on-secondary-container": "#6c5000",
+                      "on-error": "#ffffff",
+                      "primary-fixed-dim": "#dab9ff",
+                      "on-tertiary-fixed-variant": "#594400",
+                      "on-background": "#1e1a20",
+                      "tertiary-fixed-dim": "#e5c370",
+                      "outline-variant": "#cdc3d2",
+                      "primary-container": "#633b92",
+                      "on-secondary-fixed-variant": "#5b4300",
+                      "on-surface-variant": "#4b4450",
+                      "surface-dim": "#dfd8e0",
+                      "on-secondary-fixed": "#261a00",
+                      "secondary-container": "#fdc003",
+                      "surface-container": "#f3ebf4",
+                      "surface": "#fff7ff",
+                      "primary-fixed": "#eedbff",
+                      "tertiary-fixed": "#ffdf96",
+                      "inverse-surface": "#332f35",
+                      "on-surface": "#1e1a20",
+                      "surface-bright": "#fff7ff",
+                      "on-error-container": "#93000a"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "gutter": "1rem",
+                      "stack-gap": "1.5rem",
+                      "safe-area-bottom": "80px",
+                      "touch-target-min": "48px"
+              },
+              "fontFamily": {
+                      "headline-xl": [
+                              "Lexend"
+                      ],
+                      "headline-lg": [
+                              "Lexend"
+                      ],
+                      "headline-lg-mobile": [
+                              "Lexend"
+                      ],
+                      "label-sm": [
+                              "Be Vietnam Pro"
+                      ],
+                      "body-regular": [
+                              "Be Vietnam Pro"
+                      ],
+                      "body-bold": [
+                              "Be Vietnam Pro"
+                      ]
+              },
+              "fontSize": {
+                      "headline-xl": [
+                              "32px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-lg": [
+                              "24px",
+                              {
+                                      "lineHeight": "1.3",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-lg-mobile": [
+                              "22px",
+                              {
+                                      "lineHeight": "1.3",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "label-sm": [
+                              "13px",
+                              {
+                                      "lineHeight": "1",
+                                      "letterSpacing": "0.01em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "body-regular": [
+                              "16px",
+                              {
+                                      "lineHeight": "1.6",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-bold": [
+                              "16px",
+                              {
+                                      "lineHeight": "1.6",
+                                      "fontWeight": "600"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-regular min-h-screen flex flex-col antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="bg-background dark:bg-background docked full-width top-0 flat no shadows flex justify-between items-center px-gutter py-2 w-full max-w-7xl mx-auto z-40 sticky">
+<button aria-label="Menu" class="w-12 h-12 flex items-center justify-center text-primary dark:text-primary-fixed-dim hover:opacity-80 transition-opacity duration-200 rounded-full">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">restaurant_menu</span>
+</button>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-primary dark:text-primary-fixed-dim tracking-tight">Saan Tayo?</h1>
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-surface-container bg-surface-variant flex items-center justify-center hover:opacity-80 transition-opacity duration-200">
+<img alt="User avatar" class="w-full h-full object-cover" data-alt="A smiling young filipino woman in a bright yellow shirt, photographed outdoors with warm, natural sunlight. The image should have a modern, high-quality profile picture aesthetic, fitting a cheerful food-finding app." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDNfgBdgWT-hPLtXA5Lp3_KY9ZeUuFZTbUT8wtq7Xgvebzz04gm9Nmpc33dXRQZUmGNdC0S7qwltj6tuLWbA8KnFjY_aVQtSjCT-7YQJZqhWBRbemuEay0zbWdYpP9muv-oJJpW2KdkXB26iSSP2685Z2lLHL1JZ4voVmtal1vwE1mlThCfXqMT4oXd2I-rsitIGWoGefgir59-fkQ8k_f0rOjIxHpJfUROXKZ2H-9qkafLdT3cOeHD"/>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 px-gutter py-4 w-full max-w-lg mx-auto flex flex-col gap-stack-gap pb-[160px]">
+<!-- Invite Section -->
+<section class="bg-surface-container-lowest p-6 rounded-3xl shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-variant flex flex-col items-center text-center gap-4 relative overflow-hidden">
+<!-- Decorative accent -->
+<div class="absolute -top-10 -right-10 w-32 h-32 bg-secondary-fixed opacity-30 rounded-full blur-2xl"></div>
+<div class="w-16 h-16 bg-primary-container rounded-full flex items-center justify-center mb-2 z-10">
+<span class="material-symbols-outlined text-on-primary-container text-3xl">share</span>
+</div>
+<div class="z-10">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-1">Invite your friends!</h2>
+<p class="text-on-surface-variant font-body-regular">Session started. Waiting for the squad to join.</p>
+</div>
+<div class="flex flex-col w-full gap-3 mt-2 z-10">
+<button class="w-full h-[56px] bg-[#00B2FF] hover:bg-[#0099db] text-white font-body-bold rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md">
+<span class="material-symbols-outlined">send</span>
+                    Share to Messenger
+                </button>
+<button class="w-full h-[48px] bg-surface-variant text-on-surface-variant hover:bg-surface-dim font-body-bold rounded-xl flex items-center justify-center gap-2 transition-all active:scale-95">
+<span class="material-symbols-outlined text-sm">content_copy</span>
+                    Copy Session Link
+                </button>
+</div>
+</section>
+<!-- Map Preview Area -->
+<section class="relative rounded-3xl overflow-hidden h-[180px] shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-variant group cursor-pointer">
+<img alt="Map Area" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="A stylized, modern digital map interface focusing on Ayala Avenue, Makati. The map should be clean and minimalist, using a light mode palette with very subtle pastel accents. A distinct circular radius overlay in a semi-transparent vibrant purple (Ube color) highlights a specific search zone in the center. The aesthetic is clean, UI-focused, and highly legible." data-location="Makati" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAjjoBu8wQt6KKsnlDyqWXTb0UYC8PvBhJWcMkM46anXir5lfjKPWcSa5FPKFHuepHGe_wDY9aoA6w63qrXKCKlO9TMWL94exopxtRsXoHXDzv2hMte4arBmvbPVGZSfN-ZsxFbURCxmj29OLbn_JcgaXJC-cWnXHJyhMjKY3bCTXSbmPy7aoctmQ6Rj_c5SnYpO_3HqLPuGBWzliL9ushgZwRV8yBM1o3gvST_fqQLZpIifprBLh-W"/>
+<!-- Map overlay gradient & info -->
+<div class="absolute inset-0 bg-gradient-to-t from-surface/90 via-surface/40 to-transparent flex flex-col justify-end p-4">
+<div class="flex items-center gap-2 bg-surface-container-lowest/80 backdrop-blur-md self-start px-3 py-1.5 rounded-full border border-surface-variant mb-1">
+<span class="material-symbols-outlined text-primary text-sm" style="font-variation-settings: 'FILL' 1;">location_on</span>
+<span class="font-label-sm text-on-surface">Ayala Ave, Makati</span>
+</div>
+<p class="font-label-sm text-on-surface-variant ml-1">Searching within 1km radius</p>
+</div>
+</section>
+<!-- Lobby List Section -->
+<section class="flex flex-col gap-3">
+<div class="flex justify-between items-baseline mb-2">
+<h3 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">Who's in?</h3>
+<span class="font-label-sm text-primary bg-primary-container/30 px-3 py-1 rounded-full">2/5 Ready</span>
+</div>
+<!-- Participant 1 (Host - Ready) -->
+<div class="bg-surface-container-lowest p-3 rounded-2xl shadow-[0px_2px_8px_rgba(0,0,0,0.03)] border border-surface-variant flex items-center gap-4">
+<div class="relative">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-surface-variant">
+<img alt="Host avatar" class="w-full h-full object-cover" data-alt="A smiling young filipino woman in a bright yellow shirt, photographed outdoors with warm, natural sunlight. The image should have a modern, high-quality profile picture aesthetic, fitting a cheerful food-finding app." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZvManZ0hB1YQN35exNxOnLKhNThg8otAO4AGhZtw6BApoUH7m2hTe0nkTBNfcWUvU3v50m6R1yh33An-GbvffNfOR7VxTsU7RFnIYdiGQ5qP2orkUx_goyGUnG7lG8tYdWgJdtvjS8PYZrWjME_oXXjbk-rtB2YZ6FZqCtYmPE0fi4a33M9nWSnPkHbI3oQJ1FGipr3hYqsVKD0ws_GAA2B3Lzf-7ytLdiknL1j4J5ruH-f7fdJOK"/>
+</div>
+<div class="absolute -bottom-1 -right-1 w-5 h-5 bg-[#4ADE80] rounded-full border-2 border-surface-container-lowest flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-[12px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+</div>
+<div class="flex-1">
+<p class="font-body-bold text-on-surface">You (Host)</p>
+<p class="font-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-[#4ADE80]"></span> Ready!
+                    </p>
+</div>
+</div>
+<!-- Participant 2 (Joined - Ready) -->
+<div class="bg-surface-container-lowest p-3 rounded-2xl shadow-[0px_2px_8px_rgba(0,0,0,0.03)] border border-surface-variant flex items-center gap-4">
+<div class="relative">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-surface-variant">
+<img alt="Friend avatar" class="w-full h-full object-cover" data-alt="A young filipino man wearing stylish glasses and a casual denim jacket, smiling brightly against a soft blurred background. The image should look like a modern, friendly app profile picture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDhkJeg94rqeo5I-XpWQlXeNfuYU3dUW7lV4f_1C2Z2K938GA-4Df_FcXZZWrQek-M26xWBu7XuWSlyuVPu_6wSI3peiaG7f_ad8vGTMJXQOD3RKgev3-zlYrbFBnfrTBrZV94UBZRKKhqWCE7hB1KoHpkJf7gHAbH8lGVzaja_O5iMEWwtmuP8mqnlpB7-3GKq1w4AiWGvTko8NgBfIGdGY6-cvzE29t36JKwmWO_CHbYM2aBz-YX7"/>
+</div>
+<div class="absolute -bottom-1 -right-1 w-5 h-5 bg-[#4ADE80] rounded-full border-2 border-surface-container-lowest flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-[12px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+</div>
+<div class="flex-1">
+<p class="font-body-bold text-on-surface">Migs</p>
+<p class="font-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-[#4ADE80]"></span> Ready!
+                    </p>
+</div>
+</div>
+<!-- Participant 3 (Joined - Deciding) -->
+<div class="bg-surface-container-lowest p-3 rounded-2xl shadow-[0px_2px_8px_rgba(0,0,0,0.03)] border border-surface-variant flex items-center gap-4 opacity-80">
+<div class="relative">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-surface-variant">
+<img alt="Friend avatar" class="w-full h-full object-cover" data-alt="A portrait of a cheerful filipina woman with long dark hair, wearing a simple white top, set against a warm, sunny outdoor background. The aesthetic should be clean and suitable for a mobile app user profile." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAESghwM75DFMtn9Ls0wuWqII_XGPNwzv7G4PSBf044tD3PkPNloMTug2wcf1faL4LsDs5-tg6uHJ_TKnYtiusoynHL7faefxxsCvCHjEsGKlB9dv_Z5j6afr3RQbMF8A9tt6nP-DXfBPiwhacJ7ArGiY_XnpJQU2DiKGGaDjcRaCtlEEPfHGMNCx-RiMUnsv4RdBrqiKJyYYAup4oz0h2PSLeFhf2ENKP9v9mqkQrHzYTo27k0dzjP"/>
+</div>
+<div class="absolute -bottom-1 -right-1 w-5 h-5 bg-secondary-container rounded-full border-2 border-surface-container-lowest flex items-center justify-center animate-pulse">
+<span class="material-symbols-outlined text-on-secondary-container text-[12px]" style="font-variation-settings: 'FILL' 1;">more_horiz</span>
+</div>
+</div>
+<div class="flex-1">
+<p class="font-body-bold text-on-surface">Bea</p>
+<p class="font-label-sm text-secondary flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-secondary-container animate-ping"></span> Deciding...
+                    </p>
+</div>
+</div>
+<!-- Participant Empty Slot -->
+<div class="bg-surface-container border border-dashed border-outline-variant p-3 rounded-2xl flex items-center gap-4 opacity-60">
+<div class="w-12 h-12 rounded-full bg-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant">person_add</span>
+</div>
+<div class="flex-1">
+<p class="font-body-regular text-on-surface-variant">Waiting for others...</p>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Action Bar (Contextual FAB area for the primary task) -->
+<div class="fixed bottom-0 left-0 w-full z-50 bg-gradient-to-t from-background via-background to-transparent pt-8 pb-safe-area-bottom px-gutter flex flex-col items-center">
+<div class="w-full max-w-lg mx-auto bg-surface-container-highest p-4 rounded-3xl shadow-[0px_-4px_12px_rgba(0,0,0,0.05)] flex flex-col gap-2">
+<div class="flex justify-between items-center px-2">
+<span class="font-label-sm text-on-surface-variant">2/5 submitted</span>
+<span class="font-label-sm text-on-surface-variant">Waiting...</span>
+</div>
+<button class="w-full h-[56px] bg-surface-variant text-outline font-headline-lg-mobile text-lg rounded-2xl flex items-center justify-center shadow-none cursor-not-allowed transition-all" disabled="">
+                PICK FOR US!
+            </button>
+</div>
+</div>
+</body></html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Set Location - Saan Tayo Kakain</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;900&amp;family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-container-lowest": "#ffffff",
+                      "primary-fixed": "#eedbff",
+                      "secondary-container": "#fdc003",
+                      "on-secondary-container": "#6c5000",
+                      "on-surface-variant": "#4b4450",
+                      "tertiary-container": "#644c00",
+                      "surface": "#fff7ff",
+                      "inverse-on-surface": "#f6eef7",
+                      "on-secondary-fixed": "#261a00",
+                      "surface-tint": "#734ba2",
+                      "on-primary-fixed-variant": "#5a3289",
+                      "on-tertiary-container": "#e0be6c",
+                      "on-tertiary-fixed-variant": "#594400",
+                      "surface-bright": "#fff7ff",
+                      "inverse-primary": "#dab9ff",
+                      "on-error": "#ffffff",
+                      "outline-variant": "#cdc3d2",
+                      "on-surface": "#1e1a20",
+                      "surface-container-high": "#eee6ee",
+                      "background": "#fff7ff",
+                      "on-tertiary": "#ffffff",
+                      "secondary-fixed-dim": "#fabd00",
+                      "primary-fixed-dim": "#dab9ff",
+                      "tertiary": "#483600",
+                      "primary": "#4b2279",
+                      "on-secondary-fixed-variant": "#5b4300",
+                      "error": "#ba1a1a",
+                      "on-error-container": "#93000a",
+                      "tertiary-fixed-dim": "#e5c370",
+                      "surface-container": "#f3ebf4",
+                      "on-primary-container": "#d6b2ff",
+                      "secondary": "#785900",
+                      "on-primary-fixed": "#2a0053",
+                      "inverse-surface": "#332f35",
+                      "error-container": "#ffdad6",
+                      "surface-container-highest": "#e8e0e8",
+                      "surface-dim": "#dfd8e0",
+                      "tertiary-fixed": "#ffdf96",
+                      "surface-variant": "#e8e0e8",
+                      "on-tertiary-fixed": "#251a00",
+                      "primary-container": "#633b92",
+                      "on-background": "#1e1a20",
+                      "on-primary": "#ffffff",
+                      "on-secondary": "#ffffff",
+                      "secondary-fixed": "#ffdf9e",
+                      "outline": "#7c7481",
+                      "surface-container-low": "#f9f1fa"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "stack-gap": "1.5rem",
+                      "safe-area-bottom": "80px",
+                      "touch-target-min": "48px",
+                      "gutter": "1rem"
+              },
+              "fontFamily": {
+                      "headline-lg": [
+                              "Lexend"
+                      ],
+                      "body-bold": [
+                              "Be Vietnam Pro"
+                      ],
+                      "body-regular": [
+                              "Be Vietnam Pro"
+                      ],
+                      "headline-xl": [
+                              "Lexend"
+                      ],
+                      "headline-lg-mobile": [
+                              "Lexend"
+                      ],
+                      "label-sm": [
+                              "Be Vietnam Pro"
+                      ]
+              },
+              "fontSize": {
+                      "headline-lg": [
+                              "24px",
+                              {
+                                      "lineHeight": "1.3",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-bold": [
+                              "16px",
+                              {
+                                      "lineHeight": "1.6",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-regular": [
+                              "16px",
+                              {
+                                      "lineHeight": "1.6",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-xl": [
+                              "32px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-lg-mobile": [
+                              "22px",
+                              {
+                                      "lineHeight": "1.3",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "label-sm": [
+                              "13px",
+                              {
+                                      "lineHeight": "1",
+                                      "letterSpacing": "0.01em",
+                                      "fontWeight": "500"
+                              }
+                      ]
+              }
+            },
+          }
+        }
+    </script>
+<style>
+        .map-overlay-gradient {
+            background: linear-gradient(180deg, rgba(255,247,255,0) 0%, rgba(255,247,255,1) 85%);
+        }
+        
+        .pulse-ring {
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(2.5);
+                opacity: 0;
+            }
+        }
+        
+        /* Modern Map Styling simulation */
+        .fake-map-bg {
+            background-color: #e5e3df;
+            background-image: 
+                radial-gradient(#d5d3cf 2px, transparent 2px),
+                radial-gradient(#d5d3cf 2px, transparent 2px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-regular min-h-screen flex flex-col selection:bg-primary-container selection:text-on-primary-container">
+<!-- Top Navigation (Web) -->
+<header class="hidden md:flex fixed top-0 left-0 w-full z-50 justify-between items-center px-gutter h-16 bg-surface border-b border-outline-variant shadow-sm transition-colors">
+<div class="flex items-center gap-4">
+<span class="font-headline-lg text-headline-lg font-black text-primary">Saan Tayo Kakain</span>
+</div>
+<nav class="flex items-center gap-8">
+<a class="text-on-surface-variant font-medium hover:bg-primary-container/10 transition-colors px-3 py-2 rounded-lg flex items-center gap-2" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">history</span>
+                 History
+            </a>
+<a class="text-on-surface-variant font-medium hover:bg-primary-container/10 transition-colors px-3 py-2 rounded-lg flex items-center gap-2" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">share</span>
+                 Share
+            </a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center hover:bg-primary-container/10 transition-colors">
+<span class="material-symbols-outlined text-primary">person</span>
+</button>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="flex-grow flex flex-col md:pt-16 relative overflow-hidden h-screen">
+<!-- Interactive Map Area -->
+<div class="absolute inset-0 z-0 bg-surface-container-low overflow-hidden">
+<!-- Simulated Map Background -->
+<div class="w-full h-full object-cover opacity-80" data-alt="A detailed aerial view map of a bustling city district, rendered in a bright, modern light-mode style. The map features soft, warm colors with light gray roads, subtle green parks, and pale yellow blocks. A semi-transparent overlay highlights a circular radius around a central point, emphasizing reachability and focus within an urban environment." data-location="Ayala Ave, Makati" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC5sHAkz0_y9ZuX3Phm5K-VrRBFk12HVgrE9mUrJlG6E04eIpWuvN2swG4w7MAvRZkz2qs7qTeUdlrtlexpBpQL8z7QVN9XxLtfzAc-Ps8fMJVwASPcXBkmo2IRqj28VMXs5ddgukt7mJmrlebt866G8OF7Y1mCAx4oJXTaS585eobMVfQUWf1AVh5dubU2NXOPXvsws7JWiS_xwynZukBAv5Zg2H8tFBXkWFIcwVLKzkOYUGQDk5AO')"></div>
+<!-- Map Center Pin & Radius Indicator -->
+<div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none">
+<!-- Radius Overlay -->
+<div class="absolute w-96 h-96 rounded-full bg-primary/10 border-2 border-primary/30 flex items-center justify-center transition-all duration-300" id="radius-overlay">
+<!-- Pulse effect -->
+<div class="absolute w-24 h-24 rounded-full bg-primary/20 pulse-ring"></div>
+</div>
+<!-- Center Pin -->
+<div class="relative z-10 flex flex-col items-center">
+<div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center shadow-[0px_8px_24px_rgba(99,59,146,0.4)] text-on-primary transform transition-transform hover:scale-110 cursor-pointer pointer-events-auto">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">location_on</span>
+</div>
+<div class="w-3 h-3 bg-primary rounded-full mt-1 opacity-50 shadow-lg"></div>
+</div>
+</div>
+</div>
+<!-- Desktop Overlay Interface (Glassmorphism Bento Panel) -->
+<div class="relative z-20 flex-grow flex items-end md:items-center md:justify-start px-gutter pb-safe-area-bottom md:pb-0 h-full pointer-events-none max-w-7xl mx-auto w-full">
+<div class="w-full md:w-[480px] bg-surface/90 backdrop-blur-xl border border-surface-dim rounded-t-[2rem] md:rounded-[2rem] p-6 shadow-[0px_16px_48px_rgba(0,0,0,0.1)] pointer-events-auto flex flex-col gap-6 md:mt-0 mt-auto transform transition-transform">
+<!-- Handle for mobile, hidden on desktop -->
+<div class="w-12 h-1.5 bg-outline-variant rounded-full mx-auto md:hidden mb-2"></div>
+<!-- Header -->
+<div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface mb-2">Where are we?</h1>
+<p class="font-body-regular text-body-regular text-on-surface-variant">We'll search within this area for the best spots.</p>
+</div>
+<!-- Search/Location Input -->
+<div class="relative group">
+<div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-on-surface-variant">
+<span class="material-symbols-outlined">search</span>
+</div>
+<input class="w-full h-[56px] pl-12 pr-4 bg-surface-container rounded-xl border border-outline-variant text-on-surface font-body-bold text-body-bold focus:border-2 focus:border-primary focus:bg-surface focus:outline-none focus:ring-0 transition-all shadow-sm" placeholder="Enter a location..." type="text" value="Ayala Ave, Makati"/>
+<button class="absolute inset-y-0 right-0 pr-4 flex items-center text-primary hover:text-primary-container transition-colors">
+<span class="material-symbols-outlined">my_location</span>
+</button>
+</div>
+<!-- Radius Adjustment -->
+<div class="flex flex-col gap-4 bg-surface-container-low p-5 rounded-xl border border-surface-dim">
+<div class="flex justify-between items-center">
+<span class="font-body-bold text-body-bold text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-outline">radar</span>
+                            Search Radius
+                        </span>
+<span class="font-body-bold text-body-bold text-primary bg-primary-container/20 px-3 py-1 rounded-full" id="radius-value">1 km</span>
+</div>
+<div class="relative w-full h-8 flex items-center">
+<input class="w-full h-2 bg-surface-variant rounded-full appearance-none cursor-pointer accent-primary" id="radius-slider" max="5" min="0.5" step="0.5" type="range" value="1"/>
+<div class="absolute left-0 right-0 flex justify-between px-1 pointer-events-none mt-6">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Walking</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Driving</span>
+</div>
+</div>
+</div>
+<!-- Action Button -->
+<button class="w-full h-[56px] bg-primary text-on-primary font-body-bold text-body-bold rounded-xl shadow-[0px_8px_24px_rgba(99,59,146,0.2)] hover:bg-primary-container hover:shadow-lg active:scale-95 transition-all flex justify-center items-center gap-2 mt-4">
+                    Set Location
+                    <span class="material-symbols-outlined text-lg">arrow_forward</span>
+</button>
+</div>
+</div>
+</main>
+<script>
+        // Simple radius slider interaction
+        document.addEventListener('DOMContentLoaded', () => {
+            const slider = document.getElementById('radius-slider');
+            const valueDisplay = document.getElementById('radius-value');
+            const overlay = document.getElementById('radius-overlay');
+
+            if(slider && valueDisplay && overlay) {
+                slider.addEventListener('input', (e) => {
+                    const val = e.target.value;
+                    valueDisplay.textContent = `${val} km`;
+                    
+                    // visually adjust overlay size
+                    const baseSize = 300;
+                    const scale = 0.5 + (val / 5);
+                    const newSize = baseSize * scale;
+                    overlay.style.width = `${newSize}px`;
+                    overlay.style.height = `${newSize}px`;
+                });
+            }
+        });
+    </script>
+</body></html>

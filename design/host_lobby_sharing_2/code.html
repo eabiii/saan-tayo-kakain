@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Saan Tayo? - Host Lobby</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;family=Lexend:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Config -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-primary-fixed-variant": "#5a3289",
+                    "inverse-surface": "#332f35",
+                    "on-primary-fixed": "#2a0053",
+                    "surface-container-high": "#eee6ee",
+                    "on-primary-container": "#d6b2ff",
+                    "primary-container": "#633b92",
+                    "outline-variant": "#cdc3d2",
+                    "inverse-primary": "#dab9ff",
+                    "on-secondary-fixed": "#261a00",
+                    "primary-fixed-dim": "#dab9ff",
+                    "surface": "#fff7ff",
+                    "tertiary": "#483600",
+                    "surface-variant": "#e8e0e8",
+                    "inverse-on-surface": "#f6eef7",
+                    "error-container": "#ffdad6",
+                    "on-secondary-fixed-variant": "#5b4300",
+                    "surface-bright": "#fff7ff",
+                    "tertiary-fixed": "#ffdf96",
+                    "error": "#ba1a1a",
+                    "secondary-fixed-dim": "#fabd00",
+                    "background": "#fff7ff",
+                    "outline": "#7c7481",
+                    "on-tertiary-fixed": "#251a00",
+                    "primary": "#4b2279",
+                    "on-surface-variant": "#4b4450",
+                    "on-background": "#1e1a20",
+                    "surface-container-lowest": "#ffffff",
+                    "on-error-container": "#93000a",
+                    "secondary-container": "#fdc003",
+                    "surface-container-low": "#f9f1fa",
+                    "surface-container-highest": "#e8e0e8",
+                    "secondary": "#785900",
+                    "on-error": "#ffffff",
+                    "surface-dim": "#dfd8e0",
+                    "surface-container": "#f3ebf4",
+                    "on-secondary-container": "#6c5000",
+                    "surface-tint": "#734ba2",
+                    "secondary-fixed": "#ffdf9e",
+                    "on-primary": "#ffffff",
+                    "primary-fixed": "#eedbff",
+                    "on-tertiary-container": "#e0be6c",
+                    "on-tertiary-fixed-variant": "#594400",
+                    "on-secondary": "#ffffff",
+                    "on-surface": "#1e1a20",
+                    "tertiary-container": "#644c00",
+                    "tertiary-fixed-dim": "#e5c370",
+                    "on-tertiary": "#ffffff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "gutter": "1rem",
+                    "stack-gap": "1.5rem",
+                    "safe-area-bottom": "80px",
+                    "touch-target-min": "48px"
+            },
+            "fontFamily": {
+                    "headline-lg": [
+                            "Lexend"
+                    ],
+                    "label-sm": [
+                            "Be Vietnam Pro"
+                    ],
+                    "body-regular": [
+                            "Be Vietnam Pro"
+                    ],
+                    "headline-xl": [
+                            "Lexend"
+                    ],
+                    "body-bold": [
+                            "Be Vietnam Pro"
+                    ],
+                    "headline-lg-mobile": [
+                            "Lexend"
+                    ]
+            },
+            "fontSize": {
+                    "headline-lg": [
+                            "24px",
+                            {
+                                    "lineHeight": "1.3",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "label-sm": [
+                            "13px",
+                            {
+                                    "lineHeight": "1",
+                                    "letterSpacing": "0.01em",
+                                    "fontWeight": "500"
+                            }
+                    ],
+                    "body-regular": [
+                            "16px",
+                            {
+                                    "lineHeight": "1.6",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "headline-xl": [
+                            "32px",
+                            {
+                                    "lineHeight": "1.2",
+                                    "letterSpacing": "-0.02em",
+                                    "fontWeight": "700"
+                            }
+                    ],
+                    "body-bold": [
+                            "16px",
+                            {
+                                    "lineHeight": "1.6",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "headline-lg-mobile": [
+                            "22px",
+                            {
+                                    "lineHeight": "1.3",
+                                    "fontWeight": "600"
+                            }
+                    ]
+            }
+    },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+          font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen relative overflow-x-hidden font-body-regular selection:bg-primary-container selection:text-on-primary-container">
+<!-- Background Shader -->
+<div class="fixed inset-0 z-0 pointer-events-none opacity-40 mix-blend-multiply">
+<!-- STITCH_SHADER_START:ANIMATION_24 class="absolute inset-0 w-full h-full" -->
+<div class="absolute inset-0 w-full h-full" style="display:block;">
+<canvas id="shader-canvas-ANIMATION_24" style="display:block;width:100%;height:100%"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('shader-canvas-ANIMATION_24');
+
+  // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
+  // This fires on initial layout and whenever the element is resized.
+  function syncSize() {
+    const w = canvas.clientWidth  || 1280;
+    const h = canvas.clientHeight || 720;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width  = w;
+      canvas.height = h;
+    }
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncSize).observe(canvas);
+  }
+  syncSize();
+
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return;
+  const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+  const fs = `precision highp float;
+uniform float u_time;
+uniform vec2 u_resolution;
+
+varying vec2 v_texCoord;
+
+// Saan Tayo Kakain Brand Palette (Ube & Mango)
+const vec3 ube = vec3(0.388, 0.231, 0.573);        // #633b92
+const vec3 mango = vec3(1.0, 0.757, 0.027);       // #ffc107
+const vec3 surface = vec3(1.0, 0.969, 1.0);      // #fff7ff
+
+void main() {
+    vec2 uv = v_texCoord;
+    
+    // Create a flowing, organic background with moving noise
+    float t = u_time * 0.4;
+    
+    float noise = sin(uv.x * 3.0 + t) * 0.5 + 0.5;
+    noise += sin(uv.y * 4.0 - t * 1.2) * 0.3;
+    noise += sin((uv.x + uv.y) * 2.0 + t * 0.8) * 0.2;
+    
+    // Normalize noise
+    noise = noise * 0.5 + 0.2;
+    
+    // Blend colors based on noise and position
+    vec3 color = mix(surface, ube * 0.1, uv.y); // Subtle gradient base
+    color = mix(color, ube, smoothstep(0.4, 0.8, noise) * 0.15);
+    color = mix(color, mango, smoothstep(0.7, 1.0, noise) * 0.05);
+    
+    gl_FragColor = vec4(color, 1.0);
+}`;
+  function cs(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(prog, 'a_position');
+  gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_resolution');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  // u_mouse is in pixel coordinates matching u_resolution (ShaderToy convention).
+  // Shaders that need normalized coords should use: u_mouse / u_resolution.
+  let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+  window.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height) {
+      const nx = (event.clientX - rect.left) / rect.width;
+      const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+      mouse.x = nx * canvas.width;
+      mouse.y = ny * canvas.height;
+    }
+  });
+
+  function render(t) {
+    if (typeof ResizeObserver === 'undefined') syncSize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t * 0.001);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render(0);
+})();
+</script>
+</div>
+<!-- STITCH_SHADER_END:ANIMATION_24 -->
+</div>
+<!-- TopAppBar -->
+<header class="w-full sticky top-0 z-50 bg-surface dark:bg-on-background shadow-sm flex items-center justify-between px-gutter py-4 h-16">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden bg-surface-variant flex items-center justify-center shrink-0">
+<img class="w-full h-full object-cover" data-alt="A close-up, softly lit portrait of a young Filipino man smiling, looking directly at the camera. He is wearing a casual, light-colored t-shirt. The background is a slightly blurred, warm cafe setting with subtle hints of sunlight filtering through a window, creating a modern, friendly 'Decisive Best Friend' app aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBanz7_KG6h2AQChUCc9qemkoNTV0VNGDJWWQ0Yf60ZDm5VgHQN5ScHnoNSGvomfDzcKlur4fZXQ7_LedKJfeB4LR-jWzEdocagUz2Er1tEsoH21_5en48hb-NXM0WSPZxTi_C-smQ2fOCtMG9W3j144EriXbJASpeeO0zT4tyGaeLWSNpeaexiYN9Ihk_znd-K5gtcm6k-mrGplrKVD8aKQAmd41yuP5tIRKahGaI9jMXGv1_YqYU-"/>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-primary dark:text-inverse-primary tracking-tight">Saan Tayo?</h1>
+</div>
+<button class="w-10 h-10 flex items-center justify-center text-primary dark:text-primary-fixed-dim hover:bg-surface-variant/50 dark:hover:bg-surface-variant/20 rounded-full active:scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">notifications</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="relative z-10 px-gutter pt-stack-gap pb-[120px] max-w-md mx-auto flex flex-col gap-8">
+<!-- Share Section -->
+<section class="bg-surface-container-low rounded-[1.5rem] p-6 shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-variant flex flex-col gap-4">
+<div class="text-center">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-1">Share with the Squad</h2>
+<p class="font-body-regular text-body-regular text-on-surface-variant">Send this link so they can join the lobby and help decide!</p>
+</div>
+<div class="flex flex-col gap-3 mt-2">
+<button class="w-full h-[56px] rounded-xl bg-[#0084FF] text-white font-body-bold text-body-bold flex items-center justify-center gap-2 shadow-md active:scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">send</span>
+                    Send via Messenger
+                </button>
+<button class="w-full h-[56px] rounded-xl bg-surface-container-high text-on-surface font-body-bold text-body-bold flex items-center justify-center gap-2 active:scale-95 transition-transform duration-150 border border-outline-variant hover:border-outline transition-colors">
+<span class="material-symbols-outlined">content_copy</span>
+                    Copy Link
+                </button>
+</div>
+</section>
+<!-- The Squad (Live Lobby) -->
+<section class="flex flex-col gap-4">
+<div class="flex items-center justify-between px-2">
+<h3 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">The Squad</h3>
+<div class="bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full font-label-sm text-label-sm flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[14px]">group</span>
+                    3/4 Ready
+                </div>
+</div>
+<ul class="flex flex-col gap-3">
+<!-- Host -->
+<li class="bg-surface rounded-xl p-4 flex items-center justify-between shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-variant">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-primary-container p-0.5 shadow-inner">
+<img class="w-full h-full rounded-full object-cover border-2 border-surface" data-alt="A vibrant, stylized illustration of a cheerful young woman with glasses, rendered in a modern flat design style using a palette of deep ube purple, bright mango yellow, and soft pandan green. The avatar should look friendly, energetic, and perfectly suited for a modern food-finding app." src="https://lh3.googleusercontent.com/aida-public/AB6AXuALOWGozeiAH1UKwC05Grx5fJTKfvd51B_pYho5tTdQswKrALWUxl2nBL1ltJZjKVJlWP4RCB5xVBNP3J3tTN0QlJX4Ch3t9Cnuo5c0I-jecDALDy1ePeay9w4xG-G6sQI4lLlQOfJGDcYP3G2HvjfWVFAQ30FYsKvrXv5U7iXNhIjDSthc4WbvvvxD3C7fRSQX-WDJUhWpYToLixZM6Jl2LfCojxeDXlWW8m_M1DEiMYOLEJLM4-aP"/>
+</div>
+<div class="flex flex-col">
+<span class="font-body-bold text-body-bold text-on-surface flex items-center gap-1">
+                                Mark J. 
+                                <span class="bg-primary/10 text-primary px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">Host</span>
+</span>
+</div>
+</div>
+<div class="bg-primary-container text-on-primary-container px-2.5 py-1 rounded-full font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                        Ready
+                    </div>
+</li>
+<!-- You -->
+<li class="bg-primary/5 rounded-xl p-4 flex items-center justify-between shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-primary/20">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-surface-variant flex items-center justify-center shrink-0 border-2 border-primary">
+<img class="w-full h-full object-cover" data-alt="A close-up, softly lit portrait of a young Filipino man smiling, looking directly at the camera. He is wearing a casual, light-colored t-shirt. The background is a slightly blurred, warm cafe setting with subtle hints of sunlight filtering through a window, creating a modern, friendly 'Decisive Best Friend' app aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC8g4rOPtVKv7A4ApaTHnZRQ3uxF18h1BO_lWOu1AUfjJTECScor8VEBYikJ-eaF19d8YDXDOwWqvw_mKXhmaf4k-wKE2JB0IzXJNFdBe_emN-OE3kqwP76K38IFDxV-82DES9qQfeeATh8wAb_Ty2PBhKfNd8YtGIQxj7Y_Q9l6cwEXCg6aHmYLfJR5LZwxdgeVnHWxstDyzBtzbgSq4BAY2YPSeCjTGYtxf4NPkKohm6KajGVsnLR"/>
+</div>
+<div class="flex flex-col">
+<span class="font-body-bold text-body-bold text-on-surface flex items-center gap-1">
+                                Alex <span class="text-on-surface-variant font-normal">(You)</span>
+</span>
+</div>
+</div>
+<div class="bg-primary-container text-on-primary-container px-2.5 py-1 rounded-full font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                        Ready
+                    </div>
+</li>
+<!-- Ready Participant -->
+<li class="bg-surface rounded-xl p-4 flex items-center justify-between shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-variant">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-secondary-container p-0.5">
+<img class="w-full h-full rounded-full object-cover border-2 border-surface" data-alt="A minimalist, geometric avatar of a young person with short hair, using a warm color palette of mango yellow and deep ube purple, set against a soft pandan green background. The style is modern, approachable, and vector-based, fitting for a casual food app interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBKVIqs0LFWt_RwMjOripp3NRyG8tUseCKPvnthIf3GO0E_Q7hLXuBlgt-NUKfsebe88ATEGYsZzK58DSccMssUL1-lVGxuHP5Z45xv6NiMRro6JQkbichkwKB5Zh3rJLoRYoZuvXDi-bg4H5vIyhFVgGsM6ffmhF0QcugkU4JlcX8U8ZxBRFAZ2bBZxSTr7_KLljKMTBxtXnlCjYL6D7cpvqOf7OJqIqwticJTPCS--dzj_XotG18p"/>
+</div>
+<div class="flex flex-col">
+<span class="font-body-bold text-body-bold text-on-surface">Sarah L.</span>
+</div>
+</div>
+<div class="bg-primary-container text-on-primary-container px-2.5 py-1 rounded-full font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                        Ready
+                    </div>
+</li>
+<!-- Deciding Participant -->
+<li class="bg-surface rounded-xl p-4 flex items-center justify-between shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-variant opacity-80">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-surface-variant flex items-center justify-center p-0.5">
+<span class="material-symbols-outlined text-outline text-[24px]">person</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body-bold text-body-bold text-on-surface">Kevin N.</span>
+</div>
+</div>
+<div class="bg-surface-variant text-on-surface-variant px-2.5 py-1 rounded-full font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] animate-spin">sync</span>
+                        Deciding...
+                    </div>
+</li>
+</ul>
+</section>
+<!-- Decider Button Area (Fixed near bottom, above nav) -->
+<div class="fixed bottom-[88px] left-0 w-full px-gutter z-40 md:hidden flex justify-center pointer-events-none">
+<button class="pointer-events-auto w-full max-w-md h-[64px] bg-surface-variant text-outline rounded-[1.5rem] font-headline-lg-mobile text-headline-lg-mobile shadow-sm flex items-center justify-center gap-2 cursor-not-allowed opacity-70" disabled="">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">restaurant</span>
+                PICK FOR US!
+            </button>
+</div>
+<!-- Desktop Decider Button (Inline) -->
+<div class="hidden md:flex mt-4 justify-center">
+<button class="w-full max-w-md h-[64px] bg-surface-variant text-outline rounded-[1.5rem] font-headline-lg text-headline-lg shadow-sm flex items-center justify-center gap-2 cursor-not-allowed opacity-70" disabled="">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">restaurant</span>
+                PICK FOR US!
+            </button>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 rounded-t-xl bg-surface dark:bg-on-background shadow-[0px_-4px_12px_rgba(0,0,0,0.05)] flex justify-around items-center px-2 pt-2 pb-6 min-h-[80px] md:hidden">
+<!-- Join (Inactive) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-4 py-2 hover:bg-surface-container-high dark:hover:bg-surface-container-highest rounded-xl active:scale-90 transition-all duration-200 ease-out group" href="#">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform">group_add</span>
+<span class="font-label-sm text-label-sm mt-1">Join</span>
+</a>
+<!-- Pick (Inactive) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-4 py-2 hover:bg-surface-container-high dark:hover:bg-surface-container-highest rounded-xl active:scale-90 transition-all duration-200 ease-out group" href="#">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform">restaurant_menu</span>
+<span class="font-label-sm text-label-sm mt-1">Pick</span>
+</a>
+<!-- Share (Active - Context: Host Lobby & Sharing) -->
+<a class="flex flex-col items-center justify-center bg-primary-container dark:bg-on-primary-container text-on-primary-container dark:text-primary-container rounded-xl px-4 py-2 hover:bg-surface-container-high dark:hover:bg-surface-container-highest active:scale-90 transition-all duration-200 ease-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">share</span>
+<span class="font-label-sm text-label-sm mt-1">Share</span>
+</a>
+<!-- History (Inactive) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-4 py-2 hover:bg-surface-container-high dark:hover:bg-surface-container-highest rounded-xl active:scale-90 transition-all duration-200 ease-out group" href="#">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform">history</span>
+<span class="font-label-sm text-label-sm mt-1">History</span>
+</a>
+</nav>
+</body></html>

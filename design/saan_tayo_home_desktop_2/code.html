@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Saan Tayo Kakain - Home</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Lexend:wght@400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Config from Brand Anchors -->
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-background": "#1e1a20",
+                      "tertiary-fixed": "#ffdf96",
+                      "secondary-fixed": "#ffdf9e",
+                      "secondary-container": "#fdc003",
+                      "primary-container": "#633b92",
+                      "on-secondary-container": "#6c5000",
+                      "outline-variant": "#cdc3d2",
+                      "on-primary-fixed-variant": "#5a3289",
+                      "on-error-container": "#93000a",
+                      "surface-container-lowest": "#ffffff",
+                      "background": "#fff7ff",
+                      "secondary-fixed-dim": "#fabd00",
+                      "on-surface": "#1e1a20",
+                      "surface-container-highest": "#e8e0e8",
+                      "on-surface-variant": "#4b4450",
+                      "surface-tint": "#734ba2",
+                      "on-tertiary-fixed": "#251a00",
+                      "tertiary": "#483600",
+                      "inverse-on-surface": "#f6eef7",
+                      "surface": "#fff7ff",
+                      "error": "#ba1a1a",
+                      "on-secondary-fixed-variant": "#5b4300",
+                      "inverse-primary": "#dab9ff",
+                      "error-container": "#ffdad6",
+                      "on-primary-container": "#d6b2ff",
+                      "primary-fixed-dim": "#dab9ff",
+                      "primary": "#4b2279",
+                      "tertiary-fixed-dim": "#e5c370",
+                      "surface-container-low": "#f9f1fa",
+                      "on-tertiary-fixed-variant": "#594400",
+                      "on-primary": "#ffffff",
+                      "surface-container": "#f3ebf4",
+                      "outline": "#7c7481",
+                      "on-error": "#ffffff",
+                      "secondary": "#785900",
+                      "surface-dim": "#dfd8e0",
+                      "on-tertiary": "#ffffff",
+                      "on-secondary-fixed": "#261a00",
+                      "surface-variant": "#e8e0e8",
+                      "primary-fixed": "#eedbff",
+                      "on-secondary": "#ffffff",
+                      "tertiary-container": "#644c00",
+                      "on-tertiary-container": "#e0be6c",
+                      "on-primary-fixed": "#2a0053",
+                      "inverse-surface": "#332f35",
+                      "surface-bright": "#fff7ff",
+                      "surface-container-high": "#eee6ee"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "safe-area-bottom": "80px",
+                      "gutter": "1rem",
+                      "stack-gap": "1.5rem",
+                      "touch-target-min": "48px"
+              },
+              "fontFamily": {
+                      "headline-lg": ["Lexend"],
+                      "body-bold": ["Be Vietnam Pro"],
+                      "label-sm": ["Be Vietnam Pro"],
+                      "headline-xl": ["Lexend"],
+                      "body-regular": ["Be Vietnam Pro"],
+                      "headline-lg-mobile": ["Lexend"]
+              },
+              "fontSize": {
+                      "headline-lg": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                      "body-bold": ["16px", { "lineHeight": "1.6", "fontWeight": "600" }],
+                      "label-sm": ["13px", { "lineHeight": "1", "letterSpacing": "0.01em", "fontWeight": "500" }],
+                      "headline-xl": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                      "body-regular": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                      "headline-lg-mobile": ["22px", { "lineHeight": "1.3", "fontWeight": "600" }]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        /* Ambient shadow utility for tactile feel */
+        .shadow-ambient-lift {
+            box-shadow: 0px 8px 24px rgba(99, 59, 146, 0.15);
+        }
+        .bento-hover {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .bento-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0px 12px 32px rgba(99, 59, 146, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-regular selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopNavBar (Desktop Nav Shell) -->
+<!-- Applying exact styles from JSON style_* keys -->
+<nav class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-gutter h-16 bg-surface dark:bg-surface-dim border-b border-outline-variant shadow-sm docked full-width top-0 hidden md:flex">
+<!-- Brand -->
+<div class="flex items-center gap-2">
+<span class="font-headline-lg text-headline-lg font-black text-primary dark:text-inverse-primary">
+                Saan Tayo Kakain
+            </span>
+</div>
+<!-- Navigation Links -->
+<div class="flex items-center gap-stack-gap">
+<!-- No active state applied as this is Home, not History or Share -->
+<a class="text-on-surface-variant dark:text-on-surface-variant font-medium hover:bg-primary-container/10 dark:hover:bg-primary-container/20 transition-colors px-3 py-2 rounded-lg flex items-center gap-2 active:scale-95 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">history</span>
+                History
+            </a>
+<a class="text-on-surface-variant dark:text-on-surface-variant font-medium hover:bg-primary-container/10 dark:hover:bg-primary-container/20 transition-colors px-3 py-2 rounded-lg flex items-center gap-2 active:scale-95 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">share</span>
+                Share
+            </a>
+<!-- Profile Placeholder -->
+<div class="w-10 h-10 rounded-full bg-surface-container-high overflow-hidden ml-4 border border-outline-variant cursor-pointer active:scale-95 transition-transform duration-200">
+<img alt="User profile photo" class="w-full h-full object-cover" data-alt="A brightly lit, modern portrait photograph of a young Filipino professional smiling warmly. High quality, soft studio lighting, light mode aesthetic, matching the playful yet clean design language of a contemporary food app." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCx27MZcFXMVp3zbtl-4N9OsPEANzw_YK-zK7eSFSt8wbLrXYnGP4pOXeJVPUMkyJlM6QkvtZhpcLhx6Nt1LIBtgtPQAjtebZN_e8u4BUj3TeYfVLaBDZ2YEmPNgXVUN2yzdFFmeA7beTxRaXr2Mon-TEsqm0i1UvBLBq5A2566A2LgYmlHQycRbZM1M8bYdPsBXoYg1Z2TpZx7-vI25tm9vJSC79qYPZw0_mPUsdlkTHsM5D0STmaD"/>
+</div>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="flex-grow pt-24 pb-safe-area-bottom px-gutter max-w-7xl mx-auto w-full flex flex-col gap-12">
+<!-- Hero Section -->
+<section class="flex flex-col md:flex-row items-center gap-12 py-8">
+<div class="flex-1 flex flex-col gap-6 text-center md:text-left">
+<h1 class="font-headline-xl text-headline-xl text-primary text-5xl md:text-7xl tracking-tight leading-tight">
+                    Decide where to eat in 60 seconds.
+                </h1>
+<p class="font-body-regular text-body-regular text-on-surface-variant text-lg md:text-xl max-w-2xl">
+                    Wala nang "Kahit saan." O "Ikaw bahala." Stop the endless scrolling and let's pick a place fast so you can eat sooner.
+                </p>
+</div>
+<div class="flex-1 relative w-full aspect-video md:aspect-square max-h-[400px] rounded-[2rem] overflow-hidden shadow-ambient-lift">
+<img class="w-full h-full object-cover absolute inset-0" data-alt="A vibrant, top-down view of a modern dining table filled with a diverse spread of delicious Filipino fusion dishes. High contrast, bright sunny lighting, colorful plates, emphasizing a joyful, shared eating experience. Clean, modern aesthetic suitable for a high-end food app landing page." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBr2w7YGLnluRfNaFzZm_SGjo_31to1MWsryc5nCeHS87K054m-5F4W4LQEwRQlrmEDZPJWSE3ePNQ2iILc06URXAS1NAgVzN5IM3POnhcLG_AF8ATsjaTWoG5pVEtW4Z6aLcdM7FAyurFhwww5XB5YGuJ8CcAHv6WdxoAMc6cIx8BIZ8xWZfoLuzbPPsDkQ28S72AUxX-0V3FJAZcas6PPEEDumn4iCVl6USABQw_8_ku5Vtab8yH"/>
+<!-- Overlay Gradient for legibility if needed -->
+<div class="absolute inset-0 bg-gradient-to-tr from-primary/20 to-transparent"></div>
+</div>
+</section>
+<!-- Primary Actions (Bento Grid) -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Start a Group Session (Primary Focus) -->
+<div class="col-span-1 md:col-span-2 bg-primary-container text-on-primary-container rounded-[1.5rem] p-8 flex flex-col justify-between min-h-[280px] relative overflow-hidden bento-hover cursor-pointer group">
+<div class="absolute -right-12 -top-12 w-64 h-64 bg-white/10 rounded-full blur-3xl group-hover:bg-white/20 transition-colors"></div>
+<div class="relative z-10">
+<span class="material-symbols-outlined text-5xl mb-4" style="font-variation-settings: 'FILL' 1;">group_add</span>
+<h2 class="font-headline-lg text-headline-lg mb-2">Start a Group Session</h2>
+<p class="font-body-regular text-body-regular opacity-90 max-w-sm">
+                        Invite your friends, swipe on cravings, and let the app find the perfect match for everyone.
+                    </p>
+</div>
+<div class="relative z-10 mt-8">
+<button class="bg-on-primary-container text-primary-container font-body-bold text-body-bold px-8 py-4 rounded-full flex items-center gap-2 hover:bg-white transition-colors active:scale-95 touch-action-none min-h-[56px]">
+<span>Start Swiping</span>
+<span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Pick for Me (Solo) -->
+<div class="col-span-1 bg-secondary-container text-on-secondary-container rounded-[1.5rem] p-8 flex flex-col justify-between min-h-[280px] bento-hover cursor-pointer">
+<div>
+<span class="material-symbols-outlined text-4xl mb-4" style="font-variation-settings: 'FILL' 1;">restaurant_menu</span>
+<h2 class="font-headline-lg text-headline-lg text-[22px] mb-2">Pick for Me (Solo)</h2>
+<p class="font-body-regular text-body-regular text-sm opacity-90">
+                        Eating alone? Spin the wheel and let fate decide your next meal.
+                    </p>
+</div>
+<div class="mt-8 flex justify-end">
+<div class="w-12 h-12 rounded-full bg-on-secondary-container text-secondary-container flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined">casino</span>
+</div>
+</div>
+</div>
+<!-- Join with Code -->
+<div class="col-span-1 md:col-span-3 bg-surface-container rounded-[1.5rem] p-6 border border-outline-variant shadow-sm flex flex-col md:flex-row items-center gap-6 md:justify-between">
+<div class="flex items-center gap-4 w-full md:w-auto">
+<div class="w-12 h-12 rounded-full bg-tertiary-container text-on-tertiary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">key</span>
+</div>
+<div>
+<h3 class="font-body-bold text-body-bold text-on-surface">Got an invite?</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Enter the code to join your friends.</p>
+</div>
+</div>
+<div class="flex w-full md:w-auto gap-2">
+<input class="flex-grow md:w-64 h-14 bg-surface rounded-xl border border-outline-variant px-4 font-body-bold text-body-bold text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all placeholder:font-body-regular placeholder:font-normal" placeholder="e.g. KAIN-123" type="text" uppercase=""/>
+<button class="h-14 px-6 bg-primary text-on-primary rounded-xl font-body-bold text-body-bold hover:bg-primary/90 transition-colors active:scale-95 shrink-0">
+                        Join
+                    </button>
+</div>
+</div>
+</section>
+<!-- Trust Building: 'Already Tried' Mechanic Preview -->
+<section class="mt-8 bg-surface-container-low rounded-[2rem] p-8 md:p-12 relative overflow-hidden border border-surface-variant">
+<!-- Decorative background element -->
+<div class="absolute -right-20 -bottom-20 w-96 h-96 bg-primary-fixed rounded-full blur-3xl opacity-50 pointer-events-none"></div>
+<div class="relative z-10 flex flex-col md:flex-row items-center gap-12">
+<div class="flex-1">
+<div class="inline-flex items-center gap-2 px-3 py-1 bg-surface rounded-full border border-outline-variant mb-4 shadow-sm">
+<span class="material-symbols-outlined text-primary text-sm">verified</span>
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Smart Filters</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-4">
+                        Say goodbye to eating at the same place twice.
+                    </h2>
+<p class="font-body-regular text-body-regular text-on-surface-variant mb-6">
+                        Our <strong>'Already Tried'</strong> feature tracks where your group has been recently, ensuring you always discover something new (unless you really want that same Sisig again).
+                    </p>
+</div>
+<!-- Abstract UI Preview -->
+<div class="flex-1 w-full flex justify-center">
+<div class="w-full max-w-sm bg-surface rounded-[1.5rem] p-4 shadow-ambient-lift border border-outline-variant/50 transform rotate-2">
+<div class="flex items-center justify-between mb-4 px-2">
+<span class="font-body-bold text-body-bold text-on-surface">Recent Group Picks</span>
+<span class="material-symbols-outlined text-outline">history</span>
+</div>
+<!-- List Item 1 (Crossed out) -->
+<div class="flex items-center gap-3 p-3 rounded-xl bg-surface-container-highest/50 mb-2 opacity-60 grayscale">
+<div class="w-12 h-12 rounded-lg bg-outline-variant overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A close-up shot of a classic Filipino adobo dish, styled modernly in a minimalist bowl. Lighting is bright but desaturated to indicate a past or unavailable state in the UI." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA6TBV_zUnars_mrJj0KnDsVfrugaZrTmnsdl0iI0EV0gR1B9h3gCdidltELTN2W6L89c8izHd8h5mVx92Lgx1uN4kh6EglTzFBQiF_0ToooFsM82IW2jx9PQjS2u67qu6PCqc68X_MJuBjpgF_OwXdz1L3uGltJms7RqTmnf4xBQ5xPqjJRhTM8z4F61FCCLsRTcnOvQCkEY_FPUzmm0M_yOBusiWdEkeVBj89W6daa29Zmxb6kX0m"/>
+</div>
+<div class="flex-grow">
+<div class="font-body-bold text-body-bold text-on-surface line-through">Lola's Kusina</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Tried 2 days ago</div>
+</div>
+<span class="material-symbols-outlined text-error">block</span>
+</div>
+<!-- List Item 2 (Active/New) -->
+<div class="flex items-center gap-3 p-3 rounded-xl bg-primary-fixed shadow-sm border border-primary/10 transform -rotate-1 scale-105 relative z-10">
+<div class="w-12 h-12 rounded-lg bg-surface overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A vibrant, delicious-looking plate of modern fusion tacos on a wooden table. High contrast, warm lighting, very appetizing, representing a fresh new choice in a food app." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAwViRBPquDQxROvlSP_sFa4gJA2Bv8SQx43PAblPFjI3_gOU1snPrErr96u5zyDzPU0jpNlQ1GLUjgKNgFVd4xKcJnpQbLV2AlLw9oGkYykcv6l3hO4INIfHK3yAqYaawmZccyDWqVd6tNRNXOufkc-P5YGBLYiY1RVQYyiYCDFvEwKlDy_MO7ptPmQXnTfylaUJS_XaZnwk-Z2OAuxdMZoyCQqssko5VdSwmEqtgkiL1wQp4PqPON"/>
+</div>
+<div class="flex-grow">
+<div class="font-body-bold text-body-bold text-primary">Taco Hermanos</div>
+<div class="font-label-sm text-label-sm text-on-primary-fixed-variant">New Discovery!</div>
+</div>
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+</body></html>

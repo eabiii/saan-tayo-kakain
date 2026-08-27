@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Saan Tayo? - Food History</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&amp;family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed-variant": "#5a3289",
+                        "inverse-surface": "#332f35",
+                        "on-primary-fixed": "#2a0053",
+                        "surface-container-high": "#eee6ee",
+                        "on-primary-container": "#d6b2ff",
+                        "primary-container": "#633b92",
+                        "outline-variant": "#cdc3d2",
+                        "inverse-primary": "#dab9ff",
+                        "on-secondary-fixed": "#261a00",
+                        "primary-fixed-dim": "#dab9ff",
+                        "surface": "#fff7ff",
+                        "tertiary": "#483600",
+                        "surface-variant": "#e8e0e8",
+                        "inverse-on-surface": "#f6eef7",
+                        "error-container": "#ffdad6",
+                        "on-secondary-fixed-variant": "#5b4300",
+                        "surface-bright": "#fff7ff",
+                        "tertiary-fixed": "#ffdf96",
+                        "error": "#ba1a1a",
+                        "secondary-fixed-dim": "#fabd00",
+                        "background": "#fff7ff",
+                        "outline": "#7c7481",
+                        "on-tertiary-fixed": "#251a00",
+                        "primary": "#4b2279",
+                        "on-surface-variant": "#4b4450",
+                        "on-background": "#1e1a20",
+                        "surface-container-lowest": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "secondary-container": "#fdc003",
+                        "surface-container-low": "#f9f1fa",
+                        "surface-container-highest": "#e8e0e8",
+                        "secondary": "#785900",
+                        "on-error": "#ffffff",
+                        "surface-dim": "#dfd8e0",
+                        "surface-container": "#f3ebf4",
+                        "on-secondary-container": "#6c5000",
+                        "surface-tint": "#734ba2",
+                        "secondary-fixed": "#ffdf9e",
+                        "on-primary": "#ffffff",
+                        "primary-fixed": "#eedbff",
+                        "on-tertiary-container": "#e0be6c",
+                        "on-tertiary-fixed-variant": "#594400",
+                        "on-secondary": "#ffffff",
+                        "on-surface": "#1e1a20",
+                        "tertiary-container": "#644c00",
+                        "tertiary-fixed-dim": "#e5c370",
+                        "on-tertiary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "1rem",
+                        "stack-gap": "1.5rem",
+                        "safe-area-bottom": "80px",
+                        "touch-target-min": "48px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Lexend"],
+                        "label-sm": ["Be Vietnam Pro"],
+                        "body-regular": ["Be Vietnam Pro"],
+                        "headline-xl": ["Lexend"],
+                        "body-bold": ["Be Vietnam Pro"],
+                        "headline-lg-mobile": ["Lexend"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "label-sm": ["13px", { "lineHeight": "1", "letterSpacing": "0.01em", "fontWeight": "500" }],
+                        "body-regular": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "headline-xl": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-bold": ["16px", { "lineHeight": "1.6", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["22px", { "lineHeight": "1.3", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Custom scrollbar hiding for a cleaner mobile look */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+        html {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-regular min-h-screen flex flex-col pb-safe-area-bottom antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="w-full sticky top-0 z-50 bg-surface shadow-sm">
+<div class="flex items-center justify-between px-gutter py-4 h-16">
+<!-- Leading: Avatar -->
+<button class="active:scale-95 transition-transform duration-150 rounded-full hover:bg-surface-variant/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary w-10 h-10 flex items-center justify-center overflow-hidden">
+<img alt="User profile photo" class="w-full h-full object-cover" data-alt="A close-up profile portrait of a smiling young person with a warm, friendly expression, illuminated by soft natural sunlight. The background is a slightly blurred, vibrant modern cafe setting. The overall style matches a clean, modern SaaS app aesthetic with a warm light-mode vibe." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAvvNVEFXg7TIIuIngBpzLGub6Pc-jxtrSLV7ETR81p2OlGu6t6OlM_21KpAdZfymnvbo8lR4iHkJF0BJBa9J46qS20TKq7BoZCxdDFRzx2ZEf9YR4cduapntEGBoSqcbQYQ67_dDBh0tEb5ouz_93QBw5aVx2DuT3pHKQAWBeWJpJylnbj35XusevTq_hOrTZ759u08AXsMqB-qw7W0zgZQhPL4c_6lBaTX_jQwIK3SvS4yOX4nqmh"/>
+</button>
+<!-- Headline / Brand -->
+<h1 class="font-headline-xl text-headline-xl text-primary tracking-tight">Saan Tayo?</h1>
+<!-- Trailing: Icon -->
+<button class="active:scale-95 transition-transform duration-150 rounded-full hover:bg-surface-variant/50 text-primary w-10 h-10 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+<span class="material-symbols-outlined" data-icon="notifications" data-weight="fill">notifications</span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 px-gutter py-stack-gap flex flex-col gap-stack-gap">
+<!-- Page Header & Summary -->
+<div class="flex flex-col gap-2">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">Our Food History</h2>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center gap-1 bg-secondary-container text-on-secondary-container px-3 py-1.5 rounded-full font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]">local_fire_department</span>
+                    Group Total: Tried 5 times
+                </span>
+</div>
+</div>
+<!-- History List (Rich Cards) -->
+<div class="flex flex-col gap-4">
+<!-- Card 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-4 flex gap-4 items-center shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-variant relative overflow-hidden active:scale-[0.98] transition-transform duration-200">
+<div class="w-20 h-20 rounded-lg overflow-hidden shrink-0 shadow-sm relative">
+<img alt="Tapsi ni Vivi food" class="w-full h-full object-cover" data-alt="A mouth-watering overhead shot of a classic Filipino Tapsilog breakfast dish on a modern ceramic plate. Cured beef, garlic fried rice, and a perfectly sunny-side-up egg. The lighting is bright and warm, emphasizing the textures of the food, fitting a vibrant, modern food-app light-mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCIRR1Js6k7O9Wutuj6vVzLuhaIBsBIBqU79SLXPagFko4HI3fiSBQL2soQ0jcGEuuT4N09g8v1yBvnAaNntdJCD_ZUHGQLgpiBAgr4nw2qg3tT3HzsJINrN_-CHhB8RU1JrwR7ZnQtj0LBLktyp3cG1dY_I5HAYlhohgB0bjboCPchgvIOLEs_8aeEt1M9WNDt-UztBXDbRZX2GBVH_zVkd-DznBDhYwWh2qhJtjsJpGQUtj9QuUCE"/>
+<!-- Subtle inner glow effect for images as per design system -->
+<div class="absolute inset-0 ring-1 ring-inset ring-black/10 rounded-lg"></div>
+</div>
+<div class="flex-1 flex flex-col gap-1">
+<div class="flex justify-between items-start">
+<h3 class="font-body-bold text-body-bold text-on-surface leading-tight">Tapsi ni Vivi</h3>
+<!-- Sentiment Icon -->
+<div class="bg-primary-container text-on-primary-container w-8 h-8 rounded-full flex items-center justify-center shadow-sm shrink-0">
+<span class="material-symbols-outlined text-[18px]">favorite</span>
+</div>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[14px]">calendar_today</span>
+                        2 days ago
+                    </p>
+<div class="flex gap-2 mt-2">
+<span class="bg-surface-container-high text-on-surface-variant px-2 py-0.5 rounded-md font-label-sm text-[11px] uppercase tracking-wider">Liked</span>
+<span class="bg-tertiary-container text-on-tertiary-container px-2 py-0.5 rounded-md font-label-sm text-[11px] uppercase tracking-wider">Breakfast</span>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-4 flex gap-4 items-center shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-variant relative overflow-hidden active:scale-[0.98] transition-transform duration-200">
+<div class="w-20 h-20 rounded-lg overflow-hidden shrink-0 shadow-sm relative">
+<img alt="Kape Kabayan coffee" class="w-full h-full object-cover" data-alt="A beautifully crafted cup of artisanal coffee with delicate latte art, sitting on a light oak wooden table beside a flaky pastry. The lighting is soft and diffused, creating a cozy and inviting morning atmosphere. The color palette is warm and natural, aligning with a premium light-mode mobile interface design." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCNdVSIc7PRobS7ACKCrOs8NQhAsYyiTjkvJvsSTX9VooEvFUoFqCSD26Q3njKX96enDy7JIPWwcJohQAO3F7usc6fxAP_K9iVBJRa4XGoKFpF_ktaYkl8oz6sy2kUktoQmhifoVqH8oBhvo5Az4rFoVSM_NfvUSwqdynzryeLdLdc2s9xcs96lTa0e3oMzfvVYGyUg4vdJB7D_dEuBvURMfQJG7lIC5ghilyJmkOPuDKMw-uKSn5SI"/>
+<div class="absolute inset-0 ring-1 ring-inset ring-black/10 rounded-lg"></div>
+</div>
+<div class="flex-1 flex flex-col gap-1">
+<div class="flex justify-between items-start">
+<h3 class="font-body-bold text-body-bold text-on-surface leading-tight">Kape Kabayan</h3>
+<!-- Sentiment Icon -->
+<div class="bg-surface-variant text-on-surface-variant w-8 h-8 rounded-full flex items-center justify-center shadow-sm shrink-0">
+<span class="material-symbols-outlined text-[18px]">thumb_up</span>
+</div>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[14px]">calendar_today</span>
+                        Last week
+                    </p>
+<div class="flex gap-2 mt-2">
+<span class="bg-surface-container-high text-on-surface-variant px-2 py-0.5 rounded-md font-label-sm text-[11px] uppercase tracking-wider">Ok</span>
+<span class="bg-surface-container-high text-on-surface-variant px-2 py-0.5 rounded-md font-label-sm text-[11px] uppercase tracking-wider">Coffee</span>
+</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-container-lowest rounded-xl p-4 flex gap-4 items-center shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-variant relative overflow-hidden active:scale-[0.98] transition-transform duration-200">
+<div class="w-20 h-20 rounded-lg overflow-hidden shrink-0 shadow-sm relative">
+<img alt="Sisig Hooray food" class="w-full h-full object-cover" data-alt="A vibrant, close-up shot of a sizzling plate of Sisig, garnished with fresh calamansi and chili, served in a cast iron skillet. The colors are rich and appetizing, with dynamic highlights suggesting heat and freshness. The image perfectly complements a lively, tactile food-discovery app in light mode." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDQZrak-SzygJx8VVU2NhSjbQD8JJ8QBKQOlmbao4Z9E3Tbf7Y2AXTqwAbLuGnxZ51M50D6JuIvEoGyhYahTa153SmWc7FOY2CABKLqiDIH3Wdn6oS-SDJ2uSnydeocTn4lxQJ9thd7q74cWQefEZ5k-NcaklU4JcrajLsq5mRm0PM3oSjeN3ODXX2icYLDwPqz5rScWezye56eOp8KTDG7oHT6c8r_kztvQvQ5oqZ_hVW8lAr9YX4o"/>
+<div class="absolute inset-0 ring-1 ring-inset ring-black/10 rounded-lg"></div>
+</div>
+<div class="flex-1 flex flex-col gap-1">
+<div class="flex justify-between items-start">
+<h3 class="font-body-bold text-body-bold text-on-surface leading-tight">Sisig Hooray</h3>
+<!-- Sentiment Icon -->
+<div class="bg-primary-container text-on-primary-container w-8 h-8 rounded-full flex items-center justify-center shadow-sm shrink-0">
+<span class="material-symbols-outlined text-[18px]">sentiment_very_satisfied</span>
+</div>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[14px]">calendar_today</span>
+                        2 weeks ago
+                    </p>
+<div class="flex gap-2 mt-2">
+<span class="bg-surface-container-high text-on-surface-variant px-2 py-0.5 rounded-md font-label-sm text-[11px] uppercase tracking-wider">Loved</span>
+<span class="bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-md font-label-sm text-[11px] uppercase tracking-wider">Sulit</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 rounded-t-xl bg-surface shadow-[0px_-4px_12px_rgba(0,0,0,0.05)]">
+<div class="flex justify-around items-center w-full px-2 pt-2 pb-6 min-h-[80px]">
+<!-- Join (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:bg-surface-container-high rounded-xl active:scale-90 transition-all duration-200 ease-out min-w-[min(48px,100%)] min-h-[min(48px,100%)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+<span class="material-symbols-outlined mb-1" data-icon="group_add">group_add</span>
+<span class="font-label-sm text-label-sm">Join</span>
+</button>
+<!-- Pick (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:bg-surface-container-high rounded-xl active:scale-90 transition-all duration-200 ease-out min-w-[min(48px,100%)] min-h-[min(48px,100%)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+<span class="material-symbols-outlined mb-1" data-icon="restaurant_menu">restaurant_menu</span>
+<span class="font-label-sm text-label-sm">Pick</span>
+</button>
+<!-- Share (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:bg-surface-container-high rounded-xl active:scale-90 transition-all duration-200 ease-out min-w-[min(48px,100%)] min-h-[min(48px,100%)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+<span class="material-symbols-outlined mb-1" data-icon="share">share</span>
+<span class="font-label-sm text-label-sm">Share</span>
+</button>
+<!-- History (Active) -->
+<button class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl px-4 py-2 hover:bg-surface-container-high active:scale-90 transition-all duration-200 ease-out min-w-[min(48px,100%)] min-h-[min(48px,100%)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-sm">
+<span class="material-symbols-outlined mb-1" data-icon="history" data-weight="fill">history</span>
+<span class="font-label-sm text-label-sm font-semibold">History</span>
+</button>
+</div>
+</nav>
+</body></html>

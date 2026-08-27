@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Saan Tayo Kakain - Waiting for Pick</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Lexend:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-high": "#eee6ee",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-variant": "#e8e0e8",
+                        "on-tertiary-fixed-variant": "#594400",
+                        "error-container": "#ffdad6",
+                        "primary": "#4b2279",
+                        "surface-dim": "#dfd8e0",
+                        "on-secondary-container": "#6c5000",
+                        "outline": "#7c7481",
+                        "inverse-primary": "#dab9ff",
+                        "secondary-container": "#fdc003",
+                        "on-primary-fixed": "#2a0053",
+                        "primary-fixed-dim": "#dab9ff",
+                        "surface": "#fff7ff",
+                        "on-background": "#1e1a20",
+                        "on-secondary-fixed-variant": "#5b4300",
+                        "inverse-surface": "#332f35",
+                        "on-tertiary-fixed": "#251a00",
+                        "on-secondary-fixed": "#261a00",
+                        "on-primary-fixed-variant": "#5a3289",
+                        "on-error": "#ffffff",
+                        "primary-container": "#633b92",
+                        "on-primary": "#ffffff",
+                        "surface-tint": "#734ba2",
+                        "tertiary-fixed": "#ffdf96",
+                        "on-error-container": "#93000a",
+                        "surface-container": "#f3ebf4",
+                        "on-primary-container": "#d6b2ff",
+                        "secondary-fixed": "#ffdf9e",
+                        "surface-bright": "#fff7ff",
+                        "surface-container-low": "#f9f1fa",
+                        "tertiary": "#483600",
+                        "error": "#ba1a1a",
+                        "background": "#fff7ff",
+                        "on-tertiary-container": "#e0be6c",
+                        "on-secondary": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "secondary-fixed-dim": "#fabd00",
+                        "on-surface": "#1e1a20",
+                        "outline-variant": "#cdc3d2",
+                        "tertiary-container": "#644c00",
+                        "tertiary-fixed-dim": "#e5c370",
+                        "primary-fixed": "#eedbff",
+                        "on-surface-variant": "#4b4450",
+                        "inverse-on-surface": "#f6eef7",
+                        "secondary": "#785900",
+                        "surface-container-highest": "#e8e0e8"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-gap": "1.5rem",
+                        "gutter": "1rem",
+                        "safe-area-bottom": "80px",
+                        "touch-target-min": "48px"
+                    },
+                    "fontFamily": {
+                        "headline-xl": ["Lexend"],
+                        "headline-lg-mobile": ["Lexend"],
+                        "body-bold": ["Be Vietnam Pro"],
+                        "headline-lg": ["Lexend"],
+                        "body-regular": ["Be Vietnam Pro"],
+                        "label-sm": ["Be Vietnam Pro"]
+                    },
+                    "fontSize": {
+                        "headline-xl": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-lg-mobile": ["22px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "body-bold": ["16px", { "lineHeight": "1.6", "fontWeight": "600" }],
+                        "headline-lg": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "body-regular": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "label-sm": ["13px", { "lineHeight": "1", "letterSpacing": "0.01em", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="bg-background min-h-screen flex flex-col text-on-background font-body-regular text-body-regular">
+<!-- TopNavBar Shared Component -->
+<nav class="bg-surface w-full top-0 sticky border-b border-outline-variant shadow-sm z-50">
+<div class="flex justify-between items-center px-gutter py-4 max-w-7xl mx-auto w-full">
+<div class="font-headline-lg text-headline-lg font-bold text-primary cursor-default">
+                Saan Tayo Kakain
+            </div>
+<div class="hidden md:flex gap-8">
+<!-- Navigation links set to inactive as this is a transient waiting screen, not a main destination -->
+<a class="text-on-surface-variant font-body-regular hover:text-primary transition-colors duration-200 cursor-pointer" href="#">History</a>
+<a class="text-on-surface-variant font-body-regular hover:text-primary transition-colors duration-200 cursor-pointer" href="#">Share</a>
+</div>
+<div class="flex items-center">
+<span class="material-symbols-outlined text-primary text-2xl hover:text-primary-container transition-colors duration-200 cursor-pointer" data-icon="account_circle">account_circle</span>
+</div>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="flex-grow max-w-7xl mx-auto px-gutter py-8 w-full flex flex-col gap-stack-gap">
+<!-- Header Section -->
+<header class="flex flex-col gap-2">
+<h1 class="font-headline-xl text-headline-xl text-on-background">Keep tight, Alex!</h1>
+<p class="font-body-regular text-body-regular text-on-surface-variant">Host is picking soon...</p>
+</header>
+<!-- Split Layout Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-stack-gap flex-grow items-start">
+<!-- Left Column: The Squad & Action -->
+<div class="lg:col-span-4 flex flex-col gap-stack-gap w-full">
+<!-- The Squad Card -->
+<div class="bg-surface-container-lowest rounded-xl shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-variant p-6 flex flex-col gap-6">
+<div class="flex justify-between items-center">
+<h2 class="font-headline-lg text-headline-lg text-primary">The Squad</h2>
+<span class="material-symbols-outlined text-primary-container bg-primary/10 rounded-full p-2" data-icon="group">group</span>
+</div>
+<ul class="flex flex-col gap-4">
+<!-- Host - Deciding -->
+<li class="flex items-center justify-between p-3 bg-surface-container-low rounded-lg border border-transparent hover:border-surface-variant transition-all">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-body-bold text-body-bold">
+                                    MJ
+                                </div>
+<div class="flex flex-col">
+<span class="font-body-bold text-body-bold text-on-background">Mark J.</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Host</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 bg-primary/10 text-primary-container px-3 py-1 rounded-full border border-primary/20">
+<span class="material-symbols-outlined text-[16px] animate-spin" data-icon="sync">sync</span>
+<span class="font-label-sm text-label-sm font-semibold">Deciding</span>
+</div>
+</li>
+<!-- Current User - Ready -->
+<li class="flex items-center justify-between p-3 bg-surface-container-low rounded-lg border border-transparent hover:border-surface-variant transition-all">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed font-body-bold text-body-bold ring-2 ring-tertiary-fixed ring-offset-2 ring-offset-surface-container-low">
+                                    AL
+                                </div>
+<div class="flex flex-col">
+<span class="font-body-bold text-body-bold text-on-background">Alex (You)</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 bg-tertiary-fixed/30 text-on-tertiary-fixed-variant px-3 py-1 rounded-full">
+<span class="material-symbols-outlined text-[16px]" data-icon="check_circle">check_circle</span>
+<span class="font-label-sm text-label-sm font-semibold">Ready</span>
+</div>
+</li>
+<!-- Squad Member - Ready -->
+<li class="flex items-center justify-between p-3 bg-surface-container-low rounded-lg border border-transparent hover:border-surface-variant transition-all">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant font-body-bold text-body-bold">
+                                    SL
+                                </div>
+<div class="flex flex-col">
+<span class="font-body-bold text-body-bold text-on-background">Sarah L.</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 bg-tertiary-fixed/30 text-on-tertiary-fixed-variant px-3 py-1 rounded-full">
+<span class="material-symbols-outlined text-[16px]" data-icon="check_circle">check_circle</span>
+<span class="font-label-sm text-label-sm font-semibold">Ready</span>
+</div>
+</li>
+<!-- Squad Member - Ready -->
+<li class="flex items-center justify-between p-3 bg-surface-container-low rounded-lg border border-transparent hover:border-surface-variant transition-all">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant font-body-bold text-body-bold">
+                                    KN
+                                </div>
+<div class="flex flex-col">
+<span class="font-body-bold text-body-bold text-on-background">Kevin N.</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 bg-tertiary-fixed/30 text-on-tertiary-fixed-variant px-3 py-1 rounded-full">
+<span class="material-symbols-outlined text-[16px]" data-icon="check_circle">check_circle</span>
+<span class="font-label-sm text-label-sm font-semibold">Ready</span>
+</div>
+</li>
+</ul>
+</div>
+<!-- Disabled Action Button Block -->
+<div class="bg-surface-container-lowest rounded-xl shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-variant p-6 flex flex-col gap-3 text-center sticky top-24">
+<button class="w-full h-[56px] min-h-[48px] rounded-full bg-surface-variant text-on-surface-variant font-body-bold text-body-bold flex items-center justify-center opacity-50 cursor-not-allowed transition-all uppercase tracking-wide" disabled="">
+<span class="material-symbols-outlined mr-2" data-icon="restaurant">restaurant</span>
+                        Pick For Us!
+                    </button>
+<p class="font-label-sm text-label-sm text-on-surface-variant flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="lock">lock</span>
+                        Only the host can trigger the pick.
+                    </p>
+</div>
+</div>
+<!-- Right Column: Map Area -->
+<div class="lg:col-span-8 bg-surface-container-lowest rounded-xl shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-variant flex flex-col overflow-hidden h-[600px] w-full relative">
+<!-- Map Header Overlay -->
+<div class="absolute top-4 left-4 right-4 z-10 flex justify-between items-center bg-surface-container-lowest/90 backdrop-blur-md border border-outline-variant p-4 rounded-lg shadow-sm">
+<div class="flex flex-col">
+<h3 class="font-body-bold text-body-bold text-on-background">Search Area</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="my_location">my_location</span>
+                            Within 1km of Ayala Ave
+                        </p>
+</div>
+<div class="bg-primary-container text-on-primary-container p-2 rounded-full shadow-sm flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="map">map</span>
+</div>
+</div>
+<!-- Map Canvas -->
+<div class="flex-grow w-full h-full relative bg-surface-variant">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A stylized, modern, light-mode map interface displaying the Ayala Avenue area in Makati City. The map features a clean, minimalist aesthetic reminiscent of high-end SaaS applications, utilizing very soft pastel gray and off-white tones for blocks and roads. A distinct 1km radius circle is overlaid on the center, rendered with a highly transparent, subtle Ube Purple tint and a thin, glowing primary purple border to indicate the active search zone. The overall vibe is premium, uncluttered, and highly legible." data-location="Ayala Ave, Makati, Philippines" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6MjepfY5--ok5CNAR-8HiM6law_QtlUKOYwxIgv7mRerClOnen3wxs-8HfdvfpwqdPHGhYGLjc_WEjXppys9WtvcfnB0J_ULvHqjoNh0VenR6qaSZN-AlPi8CZ0IkedgbTF4OfkK9B69OZOomBX8SlVTd0xPEE50kY9-noFxlL3ssynYo_luLWwNJg4JHKZN5t3JNVk8_0k0FBgIeJZq7F5v-Ule9f8dJVRWnv2dHdc5Wy7SuHOnM')">
+</div>
+<!-- Pulsing center indicator -->
+<div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex items-center justify-center w-48 h-48 rounded-full bg-primary/5 border border-primary/20 pointer-events-none">
+<div class="w-6 h-6 bg-primary rounded-full animate-pulse shadow-[0_0_24px_rgba(75,34,121,0.8)] relative flex items-center justify-center">
+<div class="absolute w-full h-full bg-primary rounded-full animate-ping opacity-75"></div>
+<span class="material-symbols-outlined text-on-primary text-[14px] z-10" data-icon="restaurant_menu">restaurant_menu</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Joiner Waiting Lobby</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;family=Lexend:wght@600;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-tint": "#734ba2",
+                        "on-background": "#1e1a20",
+                        "on-surface-variant": "#4b4450",
+                        "on-primary-fixed-variant": "#5a3289",
+                        "primary-container": "#633b92",
+                        "on-secondary-container": "#6c5000",
+                        "surface-container": "#f3ebf4",
+                        "secondary-container": "#fdc003",
+                        "inverse-surface": "#332f35",
+                        "primary-fixed": "#eedbff",
+                        "on-secondary-fixed-variant": "#5b4300",
+                        "on-tertiary": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "on-primary-fixed": "#2a0053",
+                        "secondary": "#785900",
+                        "tertiary": "#483600",
+                        "outline-variant": "#cdc3d2",
+                        "error": "#ba1a1a",
+                        "on-secondary-fixed": "#261a00",
+                        "surface-container-highest": "#e8e0e8",
+                        "on-surface": "#1e1a20",
+                        "tertiary-fixed-dim": "#e5c370",
+                        "outline": "#7c7481",
+                        "on-primary-container": "#d6b2ff",
+                        "on-error-container": "#93000a",
+                        "on-tertiary-container": "#e0be6c",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-bright": "#fff7ff",
+                        "primary": "#4b2279",
+                        "surface-container-low": "#f9f1fa",
+                        "on-error": "#ffffff",
+                        "secondary-fixed-dim": "#fabd00",
+                        "primary-fixed-dim": "#dab9ff",
+                        "on-secondary": "#ffffff",
+                        "inverse-primary": "#dab9ff",
+                        "on-tertiary-fixed-variant": "#594400",
+                        "on-tertiary-fixed": "#251a00",
+                        "error-container": "#ffdad6",
+                        "secondary-fixed": "#ffdf9e",
+                        "tertiary-container": "#644c00",
+                        "surface-dim": "#dfd8e0",
+                        "surface-container-high": "#eee6ee",
+                        "inverse-on-surface": "#f6eef7",
+                        "background": "#fff7ff",
+                        "surface-variant": "#e8e0e8",
+                        "surface": "#fff7ff",
+                        "tertiary-fixed": "#ffdf96"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "touch-target-min": "48px",
+                        "gutter": "1rem",
+                        "stack-gap": "1.5rem",
+                        "safe-area-bottom": "80px"
+                    },
+                    fontFamily: {
+                        "body-regular": ["Be Vietnam Pro"],
+                        "body-bold": ["Be Vietnam Pro"],
+                        "headline-lg": ["Lexend"],
+                        "label-sm": ["Be Vietnam Pro"],
+                        "headline-lg-mobile": ["Lexend"],
+                        "headline-xl": ["Lexend"]
+                    },
+                    fontSize: {
+                        "body-regular": ["16px", { lineHeight: "1.6", fontWeight: "400" }],
+                        "body-bold": ["16px", { lineHeight: "1.6", fontWeight: "600" }],
+                        "headline-lg": ["24px", { lineHeight: "1.3", fontWeight: "600" }],
+                        "label-sm": ["13px", { lineHeight: "1", letterSpacing: "0.01em", fontWeight: "500" }],
+                        "headline-lg-mobile": ["22px", { lineHeight: "1.3", fontWeight: "600" }],
+                        "headline-xl": ["32px", { lineHeight: "1.2", letterSpacing: "-0.02em", fontWeight: "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .pulse-anim {
+            animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(75, 34, 121, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(75, 34, 121, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(75, 34, 121, 0); }
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-regular min-h-screen flex flex-col pb-safe-area-bottom">
+<!-- Top Navigation -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-gutter h-16 bg-surface border-b border-outline-variant shadow-sm md:hidden">
+<div class="font-headline-lg-mobile text-headline-lg-mobile font-black text-primary">Saan Tayo Kakain</div>
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant font-medium hover:bg-primary-container/10 transition-colors p-2 rounded-full active:scale-95 duration-200">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+</button>
+<button class="text-on-surface-variant font-medium hover:bg-primary-container/10 transition-colors p-2 rounded-full active:scale-95 duration-200">
+<span class="material-symbols-outlined" data-icon="share">share</span>
+</button>
+</div>
+</header>
+<header class="hidden md:flex fixed top-0 left-0 w-full z-50 justify-between items-center px-gutter h-16 bg-surface shadow-sm">
+<div class="font-headline-lg text-headline-lg font-black text-primary">Saan Tayo Kakain</div>
+<nav class="flex items-center gap-6 h-full">
+<a class="h-full flex items-center text-on-surface-variant font-medium hover:bg-primary-container/10 transition-colors px-4 border-b-2 border-transparent" href="#">History</a>
+<a class="h-full flex items-center text-on-surface-variant font-medium hover:bg-primary-container/10 transition-colors px-4 border-b-2 border-transparent" href="#">Share</a>
+<button class="text-on-surface-variant p-2 rounded-full hover:bg-primary-container/10 transition-colors active:scale-95">
+<span class="material-symbols-outlined" data-icon="share">share</span>
+</button>
+</nav>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow pt-[80px] md:pt-[100px] px-gutter max-w-lg mx-auto w-full pb-32">
+<!-- Hero Section -->
+<div class="text-center mb-stack-gap">
+<div class="inline-flex items-center justify-center w-20 h-20 bg-primary-container rounded-full mb-4 pulse-anim shadow-[0px_8px_24px_rgba(99,59,146,0.2)]">
+<span class="material-symbols-outlined text-4xl text-on-primary-container" style="font-variation-settings: 'FILL' 1;"> hourglass_empty </span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-primary mb-2">Keep tight, Alex!</h1>
+<p class="font-body-regular text-body-regular text-on-surface-variant">Host is picking soon...</p>
+</div>
+<!-- Participants Card (Bento Style) -->
+<div class="bg-surface-container rounded-xl p-4 shadow-[0px_4px_12px_rgba(0,0,0,0.05)] mb-stack-gap border border-surface-variant relative overflow-hidden">
+<!-- Decorative subtle blur -->
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary-fixed/30 rounded-full blur-2xl -mr-16 -mt-16 pointer-events-none"></div>
+<div class="flex items-center justify-between mb-4 relative z-10">
+<h2 class="font-body-bold text-body-bold text-on-surface">The Squad</h2>
+<span class="bg-primary text-on-primary font-label-sm text-label-sm px-3 py-1 rounded-full">3/4 Ready</span>
+</div>
+<div class="flex flex-col gap-3 relative z-10">
+<!-- Participant: Ready -->
+<div class="flex items-center justify-between p-3 bg-surface rounded-lg border border-surface-variant shadow-sm">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center font-body-bold text-on-secondary-container">MJ</div>
+<div>
+<p class="font-body-bold text-body-bold text-on-surface text-sm">Mark J. <span class="text-xs font-body-regular text-on-surface-variant">(Host)</span></p>
+</div>
+</div>
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-label-sm text-label-sm">Ready!</span>
+</div>
+</div>
+<!-- Participant: Current User (Ready) -->
+<div class="flex items-center justify-between p-3 bg-primary-fixed/50 rounded-lg border border-primary/20 shadow-sm">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center font-body-bold text-on-primary">AL</div>
+<div>
+<p class="font-body-bold text-body-bold text-on-surface text-sm">Alex (You)</p>
+</div>
+</div>
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-label-sm text-label-sm">Ready!</span>
+</div>
+</div>
+<!-- Participant: Ready -->
+<div class="flex items-center justify-between p-3 bg-surface rounded-lg border border-surface-variant shadow-sm">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="A portrait photography style photo of a modern Filipino woman with a slight smile, bright natural lighting, modern minimalist background with a hint of warm Ube purple tones to match the UI aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgwifQZbRsHxZlXC7o5JgZoTRDsm_B1Tv0iHHl_aPOAsNvWOhzeZ_3BN2H68qmUwFqeKdgDz-JumcHbljMxS-Hu0CLMAwKZRjHJFRQh4URGbvGheEbgA63Z9GvjZ460_Pbuhld7gYWYV7d-ELzwB5aZhtojCV5sbeI_gHjmQbkwIzScYxqAgMj965i2y-3MRqHiwKp8b-kztVoB87QlO22e_38dxA7uHqDBLmvRWAxB7Bw0clUrXUH"/>
+<div>
+<p class="font-body-bold text-body-bold text-on-surface text-sm">Sarah L.</p>
+</div>
+</div>
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-label-sm text-label-sm">Ready!</span>
+</div>
+</div>
+<!-- Participant: Deciding -->
+<div class="flex items-center justify-between p-3 bg-surface-variant/50 rounded-lg border border-surface-variant/50 border-dashed">
+<div class="flex items-center gap-3 opacity-60">
+<div class="w-10 h-10 rounded-full bg-outline-variant flex items-center justify-center font-body-bold text-on-surface-variant">KN</div>
+<div>
+<p class="font-body-bold text-body-bold text-on-surface text-sm">Kevin N.</p>
+</div>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant opacity-80">
+<span class="material-symbols-outlined text-sm animate-spin">sync</span>
+<span class="font-label-sm text-label-sm italic">Deciding...</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Area Preview Card -->
+<div class="bg-surface rounded-xl overflow-hidden shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-variant group relative">
+<div class="h-32 w-full relative bg-surface-variant">
+<!-- Using placeholder with data-location for map as requested in prompt instructions, though generic map placeholder might be needed -->
+<div class="w-full h-full bg-cover bg-center" data-location="Makati City" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAqBXu_wJBpZdMXCStxALyMUEfhVFljPDfryvWHDDF3vf6C0KRxK7MbCx2A_xYpCyUvuR8y04m1m2EQJMgnJHh48CMMmVqdD8nJxuyv6wFqAfzXVHnKji-m5TAWxgEFeHnHbOv9BOq-9qAobGKrFA2Pjko5yOo1CdcKp3Warw20_UH_XNVIvPDBQLDcN5hWd99--_yArtQ1y7IGl9SDZZedplSVN-yQPPv8cucDVDcXYtExjNTvhELJ')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface to-transparent"></div>
+<!-- Map Pin overlay -->
+<div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+<div class="w-8 h-8 bg-secondary/20 rounded-full flex items-center justify-center animate-ping absolute"></div>
+<div class="w-4 h-4 bg-secondary rounded-full shadow-md z-10 relative border-2 border-surface"></div>
+</div>
+</div>
+<div class="p-4 relative z-10 -mt-8">
+<div class="bg-surface-container-high rounded-lg p-3 flex items-start gap-3 shadow-sm border border-surface-variant">
+<span class="material-symbols-outlined text-secondary mt-0.5" style="font-variation-settings: 'FILL' 1;">explore</span>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Search Area</p>
+<p class="font-body-bold text-body-bold text-on-surface">Within 1km of Ayala Ave</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Fixed Bottom Action Area (Thumb Zone) -->
+<div class="fixed bottom-0 left-0 w-full bg-gradient-to-t from-surface via-surface to-transparent pt-12 pb-6 px-gutter z-40 mb-[80px] md:mb-0">
+<div class="max-w-lg mx-auto">
+<button class="w-full h-[56px] bg-surface-variant text-on-surface-variant font-headline-lg-mobile text-headline-lg-mobile rounded-full shadow-sm flex items-center justify-center gap-2 cursor-not-allowed opacity-70" disabled="">
+<span class="material-symbols-outlined">lock</span>
+                PICK FOR US!
+            </button>
+<p class="text-center font-label-sm text-label-sm text-on-surface-variant mt-3">Only the host can trigger the pick.</p>
+</div>
+</div>
+<!-- Bottom Navigation Shell -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 pb-safe-area-bottom h-[80px] bg-surface-container shadow-[0px_-4px_12px_rgba(0,0,0,0.05)] rounded-t-xl md:hidden">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-all duration-150 active:scale-90 w-16 h-16 rounded-xl" href="#">
+<span class="material-symbols-outlined mb-1">play_circle</span>
+<span class="font-label-sm text-label-sm">Start</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 hover:bg-surface-container-high transition-all duration-150 active:scale-90" href="#">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">group_add</span>
+<span class="font-label-sm text-label-sm">Join</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-all duration-150 active:scale-90 w-16 h-16 rounded-xl" href="#">
+<span class="material-symbols-outlined mb-1">history</span>
+<span class="font-label-sm text-label-sm">History</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-all duration-150 active:scale-90 w-16 h-16 rounded-xl" href="#">
+<span class="material-symbols-outlined mb-1">share</span>
+<span class="font-label-sm text-label-sm">Share</span>
+</a>
+</nav>
+</body></html>

@@ -1,0 +1,104 @@
+/**
+ * Domain vocabulary. Every name here is defined in CONTEXT.md — if you need a
+ * word that isn't, add it there first.
+ *
+ * No framework imports in this directory (enforced by eslint.config.mjs).
+ */
+
+/** Mood: the single thing a Participant is feeling. Fixed set of six. */
+export const MOODS = [
+  "tipid",
+  "gutom-na-gutom",
+  "masarap-lang",
+  "something-new",
+  "mabilis-lang",
+  "comfort-food",
+] as const;
+export type Mood = (typeof MOODS)[number];
+
+/** Cuisine: closed set of eight. Additive — never excludes. */
+export const CUISINES = [
+  "filipino",
+  "japanese",
+  "korean",
+  "chinese",
+  "western",
+  "fast-food",
+  "cafe",
+  "desserts",
+] as const;
+export type Cuisine = (typeof CUISINES)[number];
+
+/** Reach: three named distances, not a number. */
+export const REACH = {
+  lakad: 500,
+  malapit: 1500,
+  sakay: 5000,
+} as const;
+export type Reach = keyof typeof REACH;
+export type ReachMetres = (typeof REACH)[Reach];
+
+/** Sentiment: optional, frequently absent. Nothing load-bearing depends on it. */
+export const SENTIMENTS = ["loved", "ok", "bad"] as const;
+export type Sentiment = (typeof SENTIMENTS)[number];
+
+/**
+ * Dietary: belongs to a Person, not an occasion. Absolute — the only thing
+ * that can eliminate a Place outright.
+ *
+ * This is a taxonomy of categories, not verified ingredients. The interface
+ * may say "we hid seafood places". It may never say "safe for your allergy".
+ */
+export const DIETARY = [
+  "halal",
+  "vegetarian",
+  "vegan",
+  "no-pork",
+  "no-beef",
+  "no-shellfish",
+  "no-nuts",
+  "no-dairy",
+] as const;
+export type Dietary = (typeof DIETARY)[number];
+
+/** A Place. Every attribute except identity may be missing. */
+export interface Place {
+  id: string;
+  /** Google's place id — the one field we may retain indefinitely (ADR-0005). */
+  googlePlaceId: string | null;
+  name: string;
+  lat: number;
+  lng: number;
+  /** Metres from the Session centre. Computed by the corpus query. */
+  distanceM: number;
+  cuisines: Cuisine[];
+  /** 1–4, or null. Sparse in the carinderia tier. */
+  priceBand: number | null;
+  rating: number | null;
+  ratingCount: number | null;
+  /** Corpus-derived flags the mood rules read. */
+  isFullMeal: boolean;
+  isQuickService: boolean;
+  /** Dietary categories this Place is known to conflict with. */
+  dietaryConflicts: Dietary[];
+}
+
+/** A Person: durable, identified by their device, carries Dietary forever. */
+export interface Person {
+  id: string;
+  displayName: string | null;
+  dietary: Dietary[];
+}
+
+/** A Participant: a Person's role in one Session. */
+export interface Participant {
+  person: Person;
+  mood: Mood;
+  cuisines: Cuisine[];
+  /** Session-scoped and soft. Never enough on its own to eliminate a Place. */
+  avoid: Cuisine[];
+  /** Place ids this Participant has a Visit to. Feeds Novelty. */
+  visitedPlaceIds: ReadonlySet<string>;
+  /** Place ids this Participant marked `loved`. Feeds the Comfort Food rule. */
+  lovedPlaceIds: ReadonlySet<string>;
+}

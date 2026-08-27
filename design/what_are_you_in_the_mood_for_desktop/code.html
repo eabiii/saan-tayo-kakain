@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Saan Tayo Kakain - Mood &amp; Preferences</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;900&amp;family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-lowest": "#ffffff",
+                        "primary-fixed": "#eedbff",
+                        "secondary-container": "#fdc003",
+                        "on-secondary-container": "#6c5000",
+                        "on-surface-variant": "#4b4450",
+                        "tertiary-container": "#644c00",
+                        "surface": "#fff7ff",
+                        "inverse-on-surface": "#f6eef7",
+                        "on-secondary-fixed": "#261a00",
+                        "surface-tint": "#734ba2",
+                        "on-primary-fixed-variant": "#5a3289",
+                        "on-tertiary-container": "#e0be6c",
+                        "on-tertiary-fixed-variant": "#594400",
+                        "surface-bright": "#fff7ff",
+                        "inverse-primary": "#dab9ff",
+                        "on-error": "#ffffff",
+                        "outline-variant": "#cdc3d2",
+                        "on-surface": "#1e1a20",
+                        "surface-container-high": "#eee6ee",
+                        "background": "#fff7ff",
+                        "on-tertiary": "#ffffff",
+                        "secondary-fixed-dim": "#fabd00",
+                        "primary-fixed-dim": "#dab9ff",
+                        "tertiary": "#483600",
+                        "primary": "#4b2279",
+                        "on-secondary-fixed-variant": "#5b4300",
+                        "error": "#ba1a1a",
+                        "on-error-container": "#93000a",
+                        "tertiary-fixed-dim": "#e5c370",
+                        "surface-container": "#f3ebf4",
+                        "on-primary-container": "#d6b2ff",
+                        "secondary": "#785900",
+                        "on-primary-fixed": "#2a0053",
+                        "inverse-surface": "#332f35",
+                        "error-container": "#ffdad6",
+                        "surface-container-highest": "#e8e0e8",
+                        "surface-dim": "#dfd8e0",
+                        "tertiary-fixed": "#ffdf96",
+                        "surface-variant": "#e8e0e8",
+                        "on-tertiary-fixed": "#251a00",
+                        "primary-container": "#633b92",
+                        "on-background": "#1e1a20",
+                        "on-primary": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "secondary-fixed": "#ffdf9e",
+                        "outline": "#7c7481",
+                        "surface-container-low": "#f9f1fa"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-gap": "1.5rem",
+                        "safe-area-bottom": "80px",
+                        "touch-target-min": "48px",
+                        "gutter": "1rem"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Lexend"],
+                        "body-bold": ["Be Vietnam Pro"],
+                        "body-regular": ["Be Vietnam Pro"],
+                        "headline-xl": ["Lexend"],
+                        "headline-lg-mobile": ["Lexend"],
+                        "label-sm": ["Be Vietnam Pro"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "body-bold": ["16px", { "lineHeight": "1.6", "fontWeight": "600" }],
+                        "body-regular": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "headline-xl": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-lg-mobile": ["22px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "label-sm": ["13px", { "lineHeight": "1", "letterSpacing": "0.01em", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .card-shadow { box-shadow: 0px 4px 12px rgba(0,0,0,0.05); }
+        .fab-shadow { box-shadow: 0px 8px 24px rgba(99, 59, 146, 0.2); }
+        
+        .mood-card {
+            transition: all 0.2s ease-in-out;
+        }
+        .mood-card:hover {
+            transform: translateY(-2px);
+        }
+        .mood-card.selected {
+            border: 2px solid theme('colors.primary');
+            background-color: theme('colors.primary-fixed');
+        }
+        
+        .cuisine-chip {
+            transition: all 0.2s ease;
+        }
+        .cuisine-chip.selected {
+            background-color: theme('colors.primary-container');
+            color: theme('colors.on-primary-container');
+            border-color: theme('colors.primary-container');
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-regular antialiased">
+<!-- TopNavBar (Web Context - Hidden on Mobile in this specific layout due to structural requirements, but present semantically) -->
+<nav class="hidden md:flex fixed top-0 left-0 w-full z-50 justify-between items-center px-gutter h-16 bg-surface border-b border-outline-variant shadow-sm">
+<div class="flex items-center gap-4">
+<span class="font-headline-lg text-headline-lg font-black text-primary">Saan Tayo Kakain</span>
+</div>
+<div class="flex items-center gap-6">
+<a class="text-on-surface-variant font-medium hover:bg-primary-container/10 transition-colors px-3 py-2 rounded-lg flex items-center gap-2" href="#">
+<span class="material-symbols-outlined">history</span> History
+            </a>
+<a class="text-on-surface-variant font-medium hover:bg-primary-container/10 transition-colors px-3 py-2 rounded-lg flex items-center gap-2" href="#">
+<span class="material-symbols-outlined">share</span> Share
+            </a>
+<button class="w-10 h-10 rounded-full overflow-hidden border border-outline-variant">
+<img alt="User profile photo" class="w-full h-full object-cover" data-alt="A small, stylized profile avatar illustration of a user smiling warmly, rendered in a modern vector art style matching a food app interface, set against a clean, light surface background with subtle purple accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDIXkSGW_Q-HFmkCCH5Aysi597G-O0MlHxBj5RJhbV7hLK5oTWoQLmgdI_8Uv_WVESDeRNi3aXFG1RT4QJ0pOp-TIX5F_ffRlTNWBR2qxUEEfT3gkg-0TquS5TKEe9A5wJFNJsWaCuBQtVawRSKddx6GvStrCnJ_IuM-foWEPnogOdTvYbw2a-aN9oFhclNMhqhooQyi0cCcYf0Wq5Ok84OM08xdW8CrHkbRREBRYqTGYLNkaI1wV-i"/>
+</button>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="flex-grow pt-8 md:pt-24 pb-[140px] px-gutter md:px-8 max-w-7xl mx-auto w-full flex flex-col md:flex-row gap-12">
+<!-- Left Column: Mood Selection (Bento Grid Style) -->
+<section class="flex-1">
+<div class="mb-8">
+<h1 class="font-headline-xl text-headline-xl text-primary mb-2">Ano trip mo ngayon?</h1>
+<p class="text-on-surface-variant font-body-regular">Pick a mood. We'll handle the rest.</p>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-3 gap-4 auto-rows-[120px]">
+<!-- Mood Cards -->
+<button class="mood-card bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col items-start justify-between card-shadow text-left" onclick="this.classList.toggle('selected')">
+<span class="material-symbols-outlined text-secondary-container" style="font-variation-settings: 'FILL' 1; font-size: 32px;">savings</span>
+<span class="font-body-bold text-body-bold">Tipid</span>
+</button>
+<button class="mood-card bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col items-start justify-between card-shadow text-left col-span-2 md:col-span-1" onclick="this.classList.toggle('selected')">
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1; font-size: 32px;">restaurant</span>
+<span class="font-body-bold text-body-bold">Gutom na Gutom</span>
+</button>
+<button class="mood-card bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col items-start justify-between card-shadow text-left" onclick="this.classList.toggle('selected')">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1; font-size: 32px;">favorite</span>
+<span class="font-body-bold text-body-bold">Masarap Lang</span>
+</button>
+<button class="mood-card bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col items-start justify-between card-shadow text-left" onclick="this.classList.toggle('selected')">
+<span class="material-symbols-outlined text-tertiary-fixed-dim" style="font-variation-settings: 'FILL' 1; font-size: 32px;">new_releases</span>
+<span class="font-body-bold text-body-bold">Bago</span>
+</button>
+<button class="mood-card bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col items-start justify-between card-shadow text-left md:row-span-2 md:h-full" onclick="this.classList.toggle('selected')">
+<div class="h-full flex flex-col justify-between">
+<span class="material-symbols-outlined text-secondary-container" style="font-variation-settings: 'FILL' 1; font-size: 48px;">soup_kitchen</span>
+<span class="font-body-bold text-body-bold mt-auto">Comfort Food</span>
+</div>
+</button>
+<button class="mood-card bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col items-start justify-between card-shadow text-left" onclick="this.classList.toggle('selected')">
+<span class="material-symbols-outlined text-on-surface" style="font-variation-settings: 'FILL' 1; font-size: 32px;">bolt</span>
+<span class="font-body-bold text-body-bold">Mabilis Lang</span>
+</button>
+</div>
+</section>
+<!-- Right Column: Preferences & Cuisine -->
+<section class="flex-1 md:max-w-md flex flex-col gap-stack-gap">
+<div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant card-shadow">
+<h2 class="font-headline-lg text-headline-lg text-primary mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined">filter_list</span> Cuisines
+                </h2>
+<div class="flex flex-wrap gap-2">
+<button class="cuisine-chip border border-outline px-4 py-2 rounded-full font-label-sm text-label-sm text-on-surface hover:bg-surface-container-high" onclick="this.classList.toggle('selected')">Filipino</button>
+<button class="cuisine-chip border border-outline px-4 py-2 rounded-full font-label-sm text-label-sm text-on-surface hover:bg-surface-container-high" onclick="this.classList.toggle('selected')">Japanese</button>
+<button class="cuisine-chip border border-outline px-4 py-2 rounded-full font-label-sm text-label-sm text-on-surface hover:bg-surface-container-high" onclick="this.classList.toggle('selected')">Korean</button>
+<button class="cuisine-chip border border-outline px-4 py-2 rounded-full font-label-sm text-label-sm text-on-surface hover:bg-surface-container-high" onclick="this.classList.toggle('selected')">Chinese</button>
+<button class="cuisine-chip border border-outline px-4 py-2 rounded-full font-label-sm text-label-sm text-on-surface hover:bg-surface-container-high" onclick="this.classList.toggle('selected')">Western</button>
+<button class="cuisine-chip border border-outline px-4 py-2 rounded-full font-label-sm text-label-sm text-on-surface hover:bg-surface-container-high" onclick="this.classList.toggle('selected')">Fast Food</button>
+<button class="cuisine-chip border border-outline px-4 py-2 rounded-full font-label-sm text-label-sm text-on-surface hover:bg-surface-container-high" onclick="this.classList.toggle('selected')">Cafe / Desserts</button>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant card-shadow">
+<h2 class="font-headline-lg text-headline-lg text-primary mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined">tune</span> Details
+                </h2>
+<div class="flex flex-col gap-4">
+<label class="flex items-center gap-3 cursor-pointer">
+<input class="w-5 h-5 rounded border-outline text-primary focus:ring-primary" type="checkbox"/>
+<span class="font-body-regular text-body-regular">Open Now</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer">
+<input class="w-5 h-5 rounded border-outline text-primary focus:ring-primary" type="checkbox"/>
+<span class="font-body-regular text-body-regular">Within Walking Distance</span>
+</label>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Action Area (Fixed for easy reachability) -->
+<div class="fixed bottom-0 left-0 w-full z-40 px-gutter pb-6 pt-4 bg-gradient-to-t from-surface via-surface to-transparent pointer-events-none md:pb-8 md:px-8">
+<div class="max-w-7xl mx-auto flex justify-end md:justify-end">
+<!-- Decider Button -->
+<button class="pointer-events-auto w-full md:w-auto min-h-[56px] px-8 py-4 bg-primary text-on-primary rounded-xl font-headline-lg text-headline-lg hover:bg-on-primary-fixed-variant transition-colors fab-shadow flex items-center justify-center gap-2 active:scale-95">
+                Dito na 'ko!
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">arrow_forward</span>
+</button>
+</div>
+</div>
+</body></html>

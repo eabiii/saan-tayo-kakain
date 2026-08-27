@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Result Detail Screen - Saan Tayo?</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;family=Lexend:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Config -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-lowest": "#ffffff",
+                    "primary-fixed": "#eedbff",
+                    "secondary-container": "#fdc003",
+                    "on-secondary-container": "#6c5000",
+                    "on-surface-variant": "#4b4450",
+                    "tertiary-container": "#644c00",
+                    "surface": "#fff7ff",
+                    "inverse-on-surface": "#f6eef7",
+                    "on-secondary-fixed": "#261a00",
+                    "surface-tint": "#734ba2",
+                    "on-primary-fixed-variant": "#5a3289",
+                    "on-tertiary-container": "#e0be6c",
+                    "on-tertiary-fixed-variant": "#594400",
+                    "surface-bright": "#fff7ff",
+                    "inverse-primary": "#dab9ff",
+                    "on-error": "#ffffff",
+                    "outline-variant": "#cdc3d2",
+                    "on-surface": "#1e1a20",
+                    "surface-container-high": "#eee6ee",
+                    "background": "#fff7ff",
+                    "on-tertiary": "#ffffff",
+                    "secondary-fixed-dim": "#fabd00",
+                    "primary-fixed-dim": "#dab9ff",
+                    "tertiary": "#483600",
+                    "primary": "#4b2279",
+                    "on-secondary-fixed-variant": "#5b4300",
+                    "error": "#ba1a1a",
+                    "on-error-container": "#93000a",
+                    "tertiary-fixed-dim": "#e5c370",
+                    "surface-container": "#f3ebf4",
+                    "on-primary-container": "#d6b2ff",
+                    "secondary": "#785900",
+                    "on-primary-fixed": "#2a0053",
+                    "inverse-surface": "#332f35",
+                    "error-container": "#ffdad6",
+                    "surface-container-highest": "#e8e0e8",
+                    "surface-dim": "#dfd8e0",
+                    "tertiary-fixed": "#ffdf96",
+                    "surface-variant": "#e8e0e8",
+                    "on-tertiary-fixed": "#251a00",
+                    "primary-container": "#633b92",
+                    "on-background": "#1e1a20",
+                    "on-primary": "#ffffff",
+                    "on-secondary": "#ffffff",
+                    "secondary-fixed": "#ffdf9e",
+                    "outline": "#7c7481",
+                    "surface-container-low": "#f9f1fa"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack-gap": "1.5rem",
+                    "safe-area-bottom": "80px",
+                    "touch-target-min": "48px",
+                    "gutter": "1rem"
+            },
+            "fontFamily": {
+                    "headline-lg": [
+                            "Lexend"
+                    ],
+                    "body-bold": [
+                            "Be Vietnam Pro"
+                    ],
+                    "body-regular": [
+                            "Be Vietnam Pro"
+                    ],
+                    "headline-xl": [
+                            "Lexend"
+                    ],
+                    "headline-lg-mobile": [
+                            "Lexend"
+                    ],
+                    "label-sm": [
+                            "Be Vietnam Pro"
+                    ]
+            },
+            "fontSize": {
+                    "headline-lg": [
+                            "24px",
+                            {
+                                    "lineHeight": "1.3",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "body-bold": [
+                            "16px",
+                            {
+                                    "lineHeight": "1.6",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "body-regular": [
+                            "16px",
+                            {
+                                    "lineHeight": "1.6",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "headline-xl": [
+                            "32px",
+                            {
+                                    "lineHeight": "1.2",
+                                    "letterSpacing": "-0.02em",
+                                    "fontWeight": "700"
+                            }
+                    ],
+                    "headline-lg-mobile": [
+                            "22px",
+                            {
+                                    "lineHeight": "1.3",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "label-sm": [
+                            "13px",
+                            {
+                                    "lineHeight": "1",
+                                    "letterSpacing": "0.01em",
+                                    "fontWeight": "500"
+                            }
+                    ]
+            }
+        }
+        }
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.fill {
+            font-variation-settings: 'FILL' 1;
+        }
+        /* Touch target minimums */
+        button, a, .touch-target {
+            min-height: 48px;
+            min-width: 48px;
+        }
+        
+        /* High contrast for sunlight readability */
+        .sunlight-contrast {
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+        }
+        
+        /* Hide scrollbar for clean UI */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background antialiased selection:bg-primary selection:text-on-primary md:hidden overflow-x-hidden">
+<!-- Top Navigation Canvas - High Contrast for Results -->
+<header class="fixed top-0 left-0 w-full z-40 bg-surface-container-lowest/90 backdrop-blur-md shadow-sm">
+<div class="flex justify-between items-center px-gutter py-2 w-full h-14">
+<button aria-label="Go back" class="text-on-surface hover:bg-surface-variant rounded-full p-2 flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">Dito na tayo!</h1>
+<div class="w-12"></div> <!-- Spacer for centering -->
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="pt-16 pb-safe-area-bottom px-gutter flex flex-col gap-stack-gap">
+<!-- Hero Section: Restaurant Image & Primary Details -->
+<section class="relative w-full rounded-[1.5rem] overflow-hidden shadow-[0px_4px_12px_rgba(0,0,0,0.05)] bg-surface-container-lowest">
+<!-- Hero Image with High Contrast Vignette -->
+<div class="relative h-[397px] min-h-[300px] w-full bg-surface-variant">
+<div class="absolute inset-0 bg-cover bg-center w-full h-full" data-alt="A vibrant, high-contrast, mouth-watering close-up of Filipino cuisine, perhaps a sizzling plate of Sisig or a colorful Halo-Halo, served in a modern, well-lit restaurant setting. The lighting is bright and summery, perfect for clear visibility in sunlight. The overall aesthetic is appetizing and high-quality, fitting a premium dining app." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDkeXNqH9BuqwpPS2JRtT3CE6mIYqiCbbc8LJmOPExz6KM-jn2uNFNNrtm7vB_ZCuO83XhIHvCX6H8uIoF3-L5Mnmdb73o9NBPqAx7RdVR6VIv5Upd08BS9i8zaIC9aNXoGmFTKA-63w1qn3N-ryXQXqy0mi0iOB1fIIufhmsP0ckTmyqWcwtFXsvrPy339NRsDhq-5Xo_8ZuTUwnZ1fgsOHnxLLBoR7mefjFLiwXn_iRzozkIfGHdt')"></div>
+<!-- Inner glow overlay to prevent flatness -->
+<div class="absolute inset-0 shadow-[inset_0_0_40px_rgba(0,0,0,0.1)]"></div>
+<!-- Status Chips (Top Right) -->
+<div class="absolute top-4 right-4 flex flex-col gap-2 items-end">
+<span class="inline-flex items-center gap-1 bg-secondary-container text-on-secondary-container px-3 py-1.5 rounded-full font-label-sm text-label-sm shadow-md border border-secondary/20">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+                        Open Now
+                    </span>
+<span class="inline-flex items-center gap-1 bg-surface-container-lowest text-on-surface px-3 py-1.5 rounded-full font-label-sm text-label-sm shadow-md">
+                        $$
+                    </span>
+</div>
+<!-- Gradient Overlay for Text Readability -->
+<div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+<!-- Title & Core Details anchored to bottom of image -->
+<div class="absolute bottom-0 left-0 w-full p-4 text-on-primary">
+<h2 class="font-headline-xl text-headline-xl mb-1 text-white drop-shadow-md">Manam Comfort Filipino</h2>
+<p class="font-body-bold text-body-bold text-white/90 drop-shadow flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">restaurant</span>
+                        Modern Filipino
+                    </p>
+</div>
+</div>
+<!-- Bento-style Info Bar directly below image -->
+<div class="grid grid-cols-2 gap-px bg-outline-variant/30">
+<div class="bg-surface-container-lowest p-4 flex flex-col items-center justify-center gap-1 text-center">
+<span class="material-symbols-outlined text-primary mb-1">directions_walk</span>
+<span class="font-body-bold text-body-bold text-on-surface">5 min</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">400m away</span>
+</div>
+<div class="bg-surface-container-lowest p-4 flex flex-col items-center justify-center gap-1 text-center">
+<span class="material-symbols-outlined text-primary mb-1">directions_car</span>
+<span class="font-body-bold text-body-bold text-on-surface">12 min</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Traffic: Light</span>
+</div>
+</div>
+</section>
+<!-- Social Proof / Context Section -->
+<section class="bg-surface-container-low rounded-xl p-4 shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-dim flex items-center gap-4">
+<div class="shrink-0 flex -space-x-3">
+<img alt="Friend 1" class="w-10 h-10 rounded-full border-2 border-surface-container-lowest object-cover z-30 relative" data-alt="A small, circular avatar portrait of a smiling young adult of Asian descent, well-lit against a bright background, perfect for a high-contrast UI profile picture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBD90_7xHmdPJZ1sn_nfETaAeInATVw_U8jwNJReaDTbmnDKDqTUAvnWW-CNcCq0phE7jxXmCkna0GeWjZBOoULYQgAE288D7dPm07oDowhdcEDBPt5m_KN6GvyRI9JjOzDVv7LDsXnBLpVBYg6hydlcsHqtMG_lmfeVdwBjhm9AegddOXdHKC1umjlRoBGI0p_IJfgTH4ziamxnHbPfuUaHi5-fTNlL-khq2LLETsF3ZwEwZH3nZ93"/>
+<img alt="Friend 2" class="w-10 h-10 rounded-full border-2 border-surface-container-lowest object-cover z-20 relative" data-alt="A small, circular avatar portrait of a cheerful person of Asian descent, well-lit against a bright background, perfect for a high-contrast UI profile picture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuARiWDI9M3d6Xpdm_xV9QAZkscz62jm7ArVPy1qu89MhRfFaoKMFd0KHU2WmI5CNdd9FEj0vGCnFUhdlm6NwaoJufPOnnkpK3rf1BPIXKXObFASm6u7mBS9WfN3MNE3xvaBOhkBbfSLJO_b9lufDe2UapbiPxhHJKOw5tc-QlTKiqaeVFbTJNHbRPCShRpxwXk4bv9IuGQX76gK5z-vZ-d0bT-a1OL9eUGYp2JUKDbCgI5LPC84aryB"/>
+<div class="w-10 h-10 rounded-full border-2 border-surface-container-lowest bg-surface-variant flex items-center justify-center font-label-sm text-label-sm text-on-surface-variant z-10 relative">
+                    +3
+                </div>
+</div>
+<div class="flex-1">
+<p class="font-body-bold text-body-bold text-on-surface">Already Tried Badge</p>
+<p class="font-body-regular text-body-regular text-on-surface-variant text-sm">Carlo, Bea, and 3 others from your group have eaten here.</p>
+</div>
+<span class="material-symbols-outlined text-secondary-container fill text-3xl">workspace_premium</span>
+</section>
+<!-- Address & Mini Map Bento Box -->
+<section class="bg-surface-container-lowest rounded-[1.5rem] shadow-[0px_4px_12px_rgba(0,0,0,0.05)] overflow-hidden border border-outline-variant/30 flex flex-col">
+<div class="p-4 flex gap-4 items-start border-b border-outline-variant/30">
+<span class="material-symbols-outlined text-primary mt-1">location_on</span>
+<div>
+<p class="font-body-bold text-body-bold text-on-surface">Net Park Building, 5th Avenue</p>
+<p class="font-body-regular text-body-regular text-on-surface-variant">Bonifacio Global City, Taguig</p>
+</div>
+</div>
+<div class="h-32 w-full bg-surface-variant relative">
+<div class="absolute inset-0 bg-cover bg-center w-full h-full opacity-80 mix-blend-multiply" data-location="Bonifacio Global City, Taguig" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAvv2DzXYIP5-rm6PJCTouwisq3vSVU5rXWz37uBHhvDQrIeVsWfmT3Q96BrZ4gUd2-b1Mcai6avj_kSH6eQ_LgHkAdVEI5qR9lveq8mejOjIHfzah1UJ9XOEXmg6M4wcfPTOgt4ABDVpSm2vXM0auDv3Q5SUK0P9BcXMSn-JSYQe4aR0UhS58lDV_kQT4pI6O8jy7uujz9mh61xfL-AP091wLqpQx3bHcPDKpbjvLaqHSs4VVMIc82')"></div>
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<span class="material-symbols-outlined text-error fill text-4xl drop-shadow-lg">location_pin</span>
+</div>
+</div>
+</section>
+<!-- Spacer for Reachability-Driven Layout (Push actions to bottom 33%) -->
+<div class="flex-grow min-h-[40px]"></div>
+<!-- Action Area (Thumb Zone anchored to bottom) -->
+<section class="fixed bottom-0 left-0 w-full bg-surface-container-lowest/95 backdrop-blur-lg border-t border-outline-variant/20 px-gutter pt-4 pb-[80px] z-50 flex flex-col gap-3 shadow-[0px_-8px_24px_rgba(0,0,0,0.08)]">
+<!-- Primary Action: Open in Maps -->
+<button class="w-full bg-primary text-on-primary font-body-bold text-body-bold py-4 rounded-xl flex items-center justify-center gap-2 shadow-[0px_8px_24px_rgba(75,34,121,0.2)] active:scale-[0.98] transition-transform touch-target">
+<span class="material-symbols-outlined">map</span>
+                Open in Maps
+            </button>
+<div class="grid grid-cols-2 gap-3 w-full">
+<!-- Secondary Action: Confirm Arrival -->
+<button class="bg-secondary-container text-on-secondary-container font-body-bold text-body-bold py-3 rounded-xl flex items-center justify-center gap-2 shadow-sm border border-secondary-container/50 active:scale-[0.98] transition-transform touch-target">
+<span class="material-symbols-outlined">check_circle</span>
+                    We're Here
+                </button>
+<!-- Tertiary Action: Re-roll -->
+<button class="bg-surface text-on-surface font-body-bold text-body-bold py-3 rounded-xl flex items-center justify-center gap-2 shadow-sm border border-outline-variant active:scale-[0.98] transition-transform touch-target hover:bg-surface-variant">
+<span class="material-symbols-outlined">casino</span>
+                    Re-roll
+                </button>
+</div>
+</section>
+</main>
+<!-- Navigation Shell suppressed as per 'Task-Focused/Destination' rule for a Detail Screen. 
+         The user is at a decision end-point. -->
+<script>
+        // Simple script to handle interaction feedback
+        document.querySelectorAll('button').forEach(button => {
+            button.addEventListener('touchstart', () => {
+                button.classList.add('opacity-80');
+            });
+            button.addEventListener('touchend', () => {
+                button.classList.remove('opacity-80');
+            });
+        });
+    </script>
+</body></html>

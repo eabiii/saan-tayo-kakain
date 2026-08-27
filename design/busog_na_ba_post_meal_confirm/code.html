@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Saan Tayo Kakain - Post Meal Confirmation</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Lexend:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .icon-fill {
+            font-variation-settings: 'FILL' 1, 'wght' 400;
+        }
+        
+        /* Custom Toggle Switch Styles */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #4b2279; /* primary */
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #4b2279; /* primary */
+        }
+    </style>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "outline-variant": "#cdc3d2",
+                    "surface-container-high": "#eee6ee",
+                    "on-tertiary": "#ffffff",
+                    "on-secondary-fixed-variant": "#5b4300",
+                    "on-background": "#1e1a20",
+                    "on-error": "#ffffff",
+                    "error": "#ba1a1a",
+                    "surface-container": "#f3ebf4",
+                    "background": "#fff7ff",
+                    "surface-container-highest": "#e8e0e8",
+                    "primary": "#4b2279",
+                    "surface-container-lowest": "#ffffff",
+                    "surface-variant": "#e8e0e8",
+                    "outline": "#7c7481",
+                    "tertiary-container": "#644c00",
+                    "on-primary": "#ffffff",
+                    "surface-container-low": "#f9f1fa",
+                    "primary-fixed-dim": "#dab9ff",
+                    "error-container": "#ffdad6",
+                    "surface-bright": "#fff7ff",
+                    "surface": "#fff7ff",
+                    "secondary-fixed": "#ffdf9e",
+                    "on-primary-fixed-variant": "#5a3289",
+                    "tertiary": "#483600",
+                    "surface-tint": "#734ba2",
+                    "inverse-on-surface": "#f6eef7",
+                    "on-secondary-container": "#6c5000",
+                    "on-secondary": "#ffffff",
+                    "on-tertiary-fixed": "#251a00",
+                    "secondary-container": "#fdc003",
+                    "primary-fixed": "#eedbff",
+                    "secondary": "#785900",
+                    "on-error-container": "#93000a",
+                    "on-surface-variant": "#4b4450",
+                    "primary-container": "#633b92",
+                    "on-secondary-fixed": "#261a00",
+                    "on-primary-fixed": "#2a0053",
+                    "inverse-primary": "#dab9ff",
+                    "on-tertiary-fixed-variant": "#594400",
+                    "surface-dim": "#dfd8e0",
+                    "tertiary-fixed-dim": "#e5c370",
+                    "inverse-surface": "#332f35",
+                    "tertiary-fixed": "#ffdf96",
+                    "on-tertiary-container": "#e0be6c",
+                    "secondary-fixed-dim": "#fabd00",
+                    "on-primary-container": "#d6b2ff",
+                    "on-surface": "#1e1a20"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack-gap": "1.5rem",
+                    "gutter": "1rem",
+                    "touch-target-min": "48px",
+                    "safe-area-bottom": "80px"
+            },
+            "fontFamily": {
+                    "headline-lg": [
+                            "Lexend"
+                    ],
+                    "headline-lg-mobile": [
+                            "Lexend"
+                    ],
+                    "label-sm": [
+                            "Be Vietnam Pro"
+                    ],
+                    "body-regular": [
+                            "Be Vietnam Pro"
+                    ],
+                    "body-bold": [
+                            "Be Vietnam Pro"
+                    ],
+                    "headline-xl": [
+                            "Lexend"
+                    ]
+            },
+            "fontSize": {
+                    "headline-lg": [
+                            "24px",
+                            {
+                                    "lineHeight": "1.3",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "headline-lg-mobile": [
+                            "22px",
+                            {
+                                    "lineHeight": "1.3",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "label-sm": [
+                            "13px",
+                            {
+                                    "lineHeight": "1",
+                                    "letterSpacing": "0.01em",
+                                    "fontWeight": "500"
+                            }
+                    ],
+                    "body-regular": [
+                            "16px",
+                            {
+                                    "lineHeight": "1.6",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "body-bold": [
+                            "16px",
+                            {
+                                    "lineHeight": "1.6",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "headline-xl": [
+                            "32px",
+                            {
+                                    "lineHeight": "1.2",
+                                    "letterSpacing": "-0.02em",
+                                    "fontWeight": "700"
+                            }
+                    ]
+            }
+        },
+        },
+      }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-regular antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- Main Viewport Container (Mobile First) -->
+<main class="w-full max-w-md mx-auto flex-1 flex flex-col h-[884px] relative overflow-hidden">
+<!-- Top Decorative Gradient / Image Header area -->
+<div class="absolute top-0 left-0 w-full h-64 bg-surface-container-high -z-10 rounded-b-[2rem] overflow-hidden">
+<div class="bg-cover bg-center w-full h-full opacity-40 mix-blend-overlay" data-alt="A vibrant, mouth-watering close-up of Filipino comfort food, specifically sizzling sisig and a rich kare-kare, served in authentic dark clay pots on a wooden table. The lighting is warm and inviting, highlighting the glossy textures of the food and the steam rising slightly. The mood is festive and hearty, reflecting a modern, colorful, and energetic culinary experience consistent with a bright, sun-lit dining aesthetic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCtfldmux0qTPGxMS0TwtLqa_at6Y87hX-j1RcgxKgGHsDd5QIbxOKTYZ9F2sU_9L-5t6qnZK3EZaRpOUTl2pxpyApTs3T7h4xtHcPitZ_Oj1N6V82QodZOnwXEKN1kHiW8MZhxKSk-pMrvrhy0k5jzwhkfmvDGjSfx-JSEDjWuvg5DM9ULR9RT3VMlr_rUI0bg0CjnriGTa4FL9QrscD7YKM8lMLjCPwNowk8AaCUuwcYGYytM8mdx')"></div>
+<div class="absolute inset-0 bg-gradient-to-b from-transparent to-background"></div>
+</div>
+<!-- Content Canvas -->
+<div class="flex-1 flex flex-col px-gutter pt-12 pb-safe-area-bottom z-10">
+<!-- Headline -->
+<div class="mb-stack-gap text-center mt-8">
+<h1 class="font-headline-xl text-headline-xl text-primary mb-2">Busog na ba?</h1>
+<p class="font-body-regular text-body-regular text-on-surface-variant">How was your visit to this spot?</p>
+</div>
+<!-- Restaurant Card (Glassmorphism / Ambient Shadow) -->
+<div class="bg-surface-container-lowest rounded-[1.5rem] p-4 shadow-[0px_8px_24px_rgba(99,59,146,0.08)] mb-stack-gap border border-surface-variant flex items-center gap-4">
+<div class="w-20 h-20 rounded-xl overflow-hidden shrink-0 shadow-sm relative">
+<img class="w-full h-full object-cover" data-alt="A brightly lit, modern storefront of a popular Filipino restaurant in Metro Manila, featuring clean wooden signage, lush tropical plants near the entrance, and inviting warm lighting spilling out onto the pavement. The overall aesthetic is clean, modern-tactile, and appetizing." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAz4vxQGqo0WL7wDe5gRi9SZQ47PPpgjzgo73QE64w_rU5tD-1QBDt-ERZNMplaKd9SgKf9tXXrTpKyq3dImtxzOSojTKuQQCgjTEd4ebZNUN01kgbYfHbyc1EXXFpAjoXHWeavQpr-R4tGceRKxOXzGNdju3iwWWhLxEpul9DiLniWcbFC3bBHklbaukVGgd1l-Qu4KHALS1LYvOfSupN6j2gYMD1tmuO6Tooz2_XfdHVG8qtnNtPM"/>
+<!-- Inner glow overlay -->
+<div class="absolute inset-0 rounded-xl border border-white/20 pointer-events-none"></div>
+</div>
+<div class="flex-1">
+<div class="inline-flex items-center gap-1 bg-secondary-container text-on-secondary-container px-2 py-1 rounded-md mb-1">
+<span class="material-symbols-outlined text-[14px]">restaurant</span>
+<span class="font-label-sm text-label-sm">Visited Today</span>
+</div>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-background line-clamp-1">Manam Comfort Filipino</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">location_on</span> BGC, Taguig
+                    </p>
+</div>
+</div>
+<!-- Sentiment Picker (Reachability Zone) -->
+<div class="bg-surface-container-lowest rounded-[1.5rem] p-6 shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-variant flex-1 flex flex-col justify-center">
+<h3 class="font-body-bold text-body-bold text-center text-on-background mb-6">Rate your experience</h3>
+<div class="flex justify-between gap-3 mb-8" id="sentiment-group">
+<!-- Loved it -->
+<button class="sentiment-btn group flex-1 flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-surface-variant bg-surface hover:bg-surface-container-high transition-all duration-200 active:scale-95" data-value="loved" type="button">
+<span class="material-symbols-outlined text-4xl mb-2 text-outline group-[.active]:text-primary group-[.active]:icon-fill transition-colors">sentiment_very_satisfied</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant group-[.active]:text-primary group-[.active]:font-bold">Loved it</span>
+</button>
+<!-- Ok lang -->
+<button class="sentiment-btn group flex-1 flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-surface-variant bg-surface hover:bg-surface-container-high transition-all duration-200 active:scale-95" data-value="ok" type="button">
+<span class="material-symbols-outlined text-4xl mb-2 text-outline group-[.active]:text-primary group-[.active]:icon-fill transition-colors">sentiment_satisfied</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant group-[.active]:text-primary group-[.active]:font-bold">Ok lang</span>
+</button>
+<!-- Not for us -->
+<button class="sentiment-btn group flex-1 flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-surface-variant bg-surface hover:bg-surface-container-high transition-all duration-200 active:scale-95" data-value="bad" type="button">
+<span class="material-symbols-outlined text-4xl mb-2 text-outline group-[.active]:text-primary group-[.active]:icon-fill transition-colors">sentiment_dissatisfied</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant group-[.active]:text-primary group-[.active]:font-bold">Not for us</span>
+</button>
+</div>
+<div class="h-px w-full bg-outline-variant/30 mb-6"></div>
+<!-- Secondary Action: Favorite Toggle -->
+<div class="flex items-center justify-between px-2">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined icon-fill">favorite</span>
+</div>
+<div>
+<p class="font-body-bold text-body-bold text-on-background leading-tight">Add to favorites</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Save this for next time</p>
+</div>
+</div>
+<!-- Toggle Switch UI -->
+<div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
+<input class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 border-surface-variant appearance-none cursor-pointer transition-transform duration-200 ease-in-out z-10 focus:ring-0 focus:outline-none" id="toggle" name="toggle" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-6 rounded-full bg-surface-variant cursor-pointer transition-colors duration-200 ease-in-out" for="toggle"></label>
+</div>
+</div>
+</div>
+</div>
+<!-- Fixed Bottom Action Area (The "Decider" Button variant for Confirmation) -->
+<div class="absolute bottom-0 left-0 w-full bg-background pt-4 pb-safe-area-bottom px-gutter z-20 shadow-[0px_-8px_24px_rgba(255,247,255,0.9)]">
+<button class="w-full h-[56px] min-h-[56px] bg-primary text-on-primary font-body-bold text-body-bold rounded-full flex items-center justify-center shadow-[0px_8px_24px_rgba(99,59,146,0.3)] active:scale-[0.98] transition-transform duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+                Tapos na!
+            </button>
+</div>
+</main>
+<!-- JavaScript for Interactions -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sentimentBtns = document.querySelectorAll('.sentiment-btn');
+            
+            sentimentBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Remove active class from all
+                    sentimentBtns.forEach(b => {
+                        b.classList.remove('active', 'border-primary', 'bg-primary-container/10');
+                        b.classList.add('border-surface-variant', 'bg-surface');
+                    });
+                    
+                    // Add active class to clicked
+                    btn.classList.add('active', 'border-primary', 'bg-primary-container/10');
+                    btn.classList.remove('border-surface-variant', 'bg-surface');
+                    
+                    // Add a subtle pop animation
+                    btn.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        btn.style.transform = 'scale(1)';
+                    }, 150);
+                });
+            });
+
+            // Toggle styling logic
+            const toggleInput = document.getElementById('toggle');
+            toggleInput.addEventListener('change', (e) => {
+                if(e.target.checked) {
+                    e.target.classList.add('translate-x-6', 'border-primary');
+                    e.target.classList.remove('border-surface-variant');
+                } else {
+                    e.target.classList.remove('translate-x-6', 'border-primary');
+                    e.target.classList.add('border-surface-variant');
+                }
+            });
+        });
+    </script>
+</body></html>

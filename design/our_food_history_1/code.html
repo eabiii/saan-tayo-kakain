@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Saan Tayo? - History</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts: Lexend & Be Vietnam Pro -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;family=Lexend:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Config injected from Design System -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-low": "#f9f1fa",
+                    "secondary-fixed-dim": "#fabd00",
+                    "on-tertiary": "#ffffff",
+                    "on-primary-fixed-variant": "#5a3289",
+                    "surface-container-lowest": "#ffffff",
+                    "secondary": "#785900",
+                    "inverse-on-surface": "#f6eef7",
+                    "on-primary": "#ffffff",
+                    "on-primary-fixed": "#2a0053",
+                    "on-secondary": "#ffffff",
+                    "error-container": "#ffdad6",
+                    "on-primary-container": "#d6b2ff",
+                    "outline": "#7c7481",
+                    "background": "#fff7ff",
+                    "error": "#ba1a1a",
+                    "on-tertiary-container": "#e0be6c",
+                    "inverse-primary": "#dab9ff",
+                    "tertiary-container": "#644c00",
+                    "surface-variant": "#e8e0e8",
+                    "tertiary": "#483600",
+                    "surface-container-high": "#eee6ee",
+                    "on-tertiary-fixed": "#251a00",
+                    "primary": "#4b2279",
+                    "surface-tint": "#734ba2",
+                    "secondary-fixed": "#ffdf9e",
+                    "surface-container-highest": "#e8e0e8",
+                    "on-secondary-container": "#6c5000",
+                    "on-error": "#ffffff",
+                    "primary-fixed-dim": "#dab9ff",
+                    "on-tertiary-fixed-variant": "#594400",
+                    "on-background": "#1e1a20",
+                    "tertiary-fixed-dim": "#e5c370",
+                    "outline-variant": "#cdc3d2",
+                    "primary-container": "#633b92",
+                    "on-secondary-fixed-variant": "#5b4300",
+                    "on-surface-variant": "#4b4450",
+                    "surface-dim": "#dfd8e0",
+                    "on-secondary-fixed": "#261a00",
+                    "secondary-container": "#fdc003",
+                    "surface-container": "#f3ebf4",
+                    "surface": "#fff7ff",
+                    "primary-fixed": "#eedbff",
+                    "tertiary-fixed": "#ffdf96",
+                    "inverse-surface": "#332f35",
+                    "on-surface": "#1e1a20",
+                    "surface-bright": "#fff7ff",
+                    "on-error-container": "#93000a"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "gutter": "1rem",
+                    "stack-gap": "1.5rem",
+                    "safe-area-bottom": "80px",
+                    "touch-target-min": "48px"
+            },
+            "fontFamily": {
+                    "headline-xl": ["Lexend"],
+                    "headline-lg": ["Lexend"],
+                    "headline-lg-mobile": ["Lexend"],
+                    "label-sm": ["Be Vietnam Pro"],
+                    "body-regular": ["Be Vietnam Pro"],
+                    "body-bold": ["Be Vietnam Pro"]
+            },
+            "fontSize": {
+                    "headline-xl": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                    "headline-lg": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                    "headline-lg-mobile": ["22px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                    "label-sm": ["13px", { "lineHeight": "1", "letterSpacing": "0.01em", "fontWeight": "500" }],
+                    "body-regular": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                    "body-bold": ["16px", { "lineHeight": "1.6", "fontWeight": "600" }]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        /* Hide scrollbar for clean UI but keep functionality */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-regular antialiased min-h-screen flex flex-col selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-background dark:bg-background flat no-shadows border-none shadow-none">
+<div class="flex justify-between items-center px-gutter py-2 w-full max-w-7xl mx-auto min-h-[64px]">
+<!-- Leading Content -->
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary dark:text-primary-fixed-dim" style="font-variation-settings: 'FILL' 1;">restaurant_menu</span>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-primary dark:text-primary-fixed-dim tracking-tight">Saan Tayo?</h1>
+</div>
+<!-- Web Navigation Cluster (Hidden on Mobile) -->
+<nav class="hidden md:flex items-center gap-6">
+<!-- Inactive Web Links -->
+<a class="text-on-surface-variant hover:opacity-80 transition-opacity duration-200 flex items-center gap-1 font-label-sm text-label-sm" href="#">
+<span class="material-symbols-outlined text-[18px]">group_add</span> Join
+                </a>
+<a class="text-on-surface-variant hover:opacity-80 transition-opacity duration-200 flex items-center gap-1 font-label-sm text-label-sm" href="#">
+<span class="material-symbols-outlined text-[18px]">ads_click</span> Pick
+                </a>
+<a class="text-on-surface-variant hover:opacity-80 transition-opacity duration-200 flex items-center gap-1 font-label-sm text-label-sm" href="#">
+<span class="material-symbols-outlined text-[18px]">share</span> Share
+                </a>
+<!-- Active Web Link -->
+<a class="text-primary font-bold hover:opacity-80 transition-opacity duration-200 flex items-center gap-1 font-label-sm text-label-sm border-b-2 border-primary pb-1" href="#">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">history</span> History
+                </a>
+</nav>
+<!-- Trailing Content -->
+<div class="flex items-center justify-center w-10 h-10 rounded-full bg-surface-variant overflow-hidden border-2 border-surface cursor-pointer hover:opacity-80 transition-opacity duration-200">
+<img class="w-full h-full object-cover" data-alt="A brightly lit, professional headshot of a young adult user smiling warmly. The background is a soft, blurred modern cafe setting with natural sunlight streaming in, perfectly fitting the lively, modern-tactile aesthetic of a food discovery app. High-key lighting, vibrant colors." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAkcSyMiuGscE6POWB_Htq29T_E-E4rIwqS0pEbm35l_m3czh2Ykp2psP5EvMaFKEbYCHEa4Y9659DxP6LMQbeXjn1PmXM9Ja90XS3H4QvDCxL2iZb-vxWf6ycJULCNKoAh77HCszcO83w7WzdzISsZ1oZjWfshXjo6iIZyIuuEMT_acjo2iDY2vF5r5QmDy9H-MOMEGTTEiNLu_SjinzFlNGrF-_ZLKzj0YBxttQ4rFhaQwRU0xI-b"/>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow w-full max-w-7xl mx-auto px-gutter pt-6 pb-[100px] md:pb-12 flex flex-col gap-stack-gap">
+<!-- Page Header & Context -->
+<div class="flex flex-col gap-2 mb-2">
+<h2 class="font-headline-xl text-headline-xl text-on-background">San na tayo kumain?</h2>
+<p class="font-body-regular text-body-regular text-on-surface-variant max-w-md">Your past decisions and culinary adventures. Revisit the spots that hit the spot.</p>
+</div>
+<!-- Populated State: Card Grid/List -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 auto-rows-max">
+<!-- Restaurant Card 1 -->
+<article class="bg-surface-container-lowest rounded-xl shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-variant/50 flex flex-col overflow-hidden relative group hover:shadow-[0px_8px_24px_rgba(99,59,146,0.1)] transition-all duration-300">
+<!-- Image Header -->
+<div class="h-32 w-full relative">
+<img class="w-full h-full object-cover" data-alt="A highly stylized, mouth-watering close-up shot of traditional Filipino chicken adobo served in a rustic clay bowl. The dark, savory soy sauce glaze glistens under warm, directional dining lighting. Garnished with fresh green scallions and sitting beside a mound of steaming white rice. The aesthetic is modern culinary photography, rich in contrast and appetizing textures." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBG9f-ndedLFb5RI6THxYFENs822DXJft1LxGrpIBvXx_x9CY78gCiS4VjuFPwmqzsJVsbkBM5ZhZxP7YW_kSk1EdAZCesuNcotnbya_pS9Zw7JUzx-AgTUk1iva7RfCUx7om-ECGx6XyAF1jVg9_Vc85GEI9OtgVOv5hOBaNxTeBDlRA3YottbZAYQfoIwn6OC2fk6XTOmhDRO0vNGS_xmbLQPQEjS916oe0AsFsuV5hjKHPkjSByI"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-black/0"></div>
+<!-- Already Tried Indicator (Pandan/Green thematic chip) -->
+<div class="absolute top-3 right-3 bg-[#4ade80] text-[#064e3b] px-3 py-1 rounded-full flex items-center gap-1 shadow-md backdrop-blur-sm bg-opacity-90">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-label-sm text-label-sm font-bold tracking-wider uppercase text-[10px]">Tried</span>
+</div>
+</div>
+<!-- Card Body -->
+<div class="p-4 flex flex-col gap-3">
+<div class="flex justify-between items-start gap-2">
+<div>
+<h3 class="font-headline-lg-mobile text-headline-lg-mobile text-on-background line-clamp-1">Kainan sa Kanto</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">Visited: Oct 24, 2023</p>
+</div>
+</div>
+<div class="h-[1px] w-full bg-surface-variant/60 my-1"></div>
+<!-- Group Members -->
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Decided with:</span>
+<div class="flex -space-x-2">
+<img class="w-8 h-8 rounded-full border-2 border-surface-container-lowest object-cover z-30" data-alt="A small circular avatar portrait of a smiling person with dark hair, lit by warm ambient light, matching a modern social app style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAw-6NBR4RohIwTcTI1vZDTHNuTzP25jK6E9mnRhuZ_8yIsvA1IBMNxjkyCQRQevhwe_y8mrnOiY3sjLuZD-GOtezPBW22pua4WhAS4VLOU1Cca83Evik0jUsZz3bS9rG8TlmqIXNv9ZIKVIZHxkhvoHz--v5-jiKEJ_4eEKMEQcgMcJ-va0VO9fghb4dAbQRBErE6A6d-N39qgm97Ff2Vc9bFSts7cAsg7aUFIutY44_Z7IYk4FkyY"/>
+<img class="w-8 h-8 rounded-full border-2 border-surface-container-lowest object-cover z-20" data-alt="A small circular avatar portrait of a person wearing glasses, lit by cool daylight, matching a modern social app style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDlt_MUVx4C68hKHVIBXQ4_xa261-6A8l1yoyt1DgWKLLTd34j7oR3CYerKjsM6sQrJfNhEhslOLm3B4K26G4F7hmGpmzOtomiOaTIS2kD67V8_zXq0ApNp02igItEPm6sK7MLAnHGMM92H2G90Mf1SMHO7MrxQZraiivXnbbt_bmpivW6k4_LrfXIqMevOpdCr_pKrM1IfCvLI4msAooEk12_UtBQoSD0MCatUloHG0U5WRix2-44p"/>
+<div class="w-8 h-8 rounded-full border-2 border-surface-container-lowest bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-sm text-label-sm z-10">+2</div>
+</div>
+</div>
+</div>
+</article>
+<!-- Restaurant Card 2 -->
+<article class="bg-surface-container-lowest rounded-xl shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-variant/50 flex flex-col overflow-hidden relative group hover:shadow-[0px_8px_24px_rgba(99,59,146,0.1)] transition-all duration-300">
+<div class="h-32 w-full relative">
+<img class="w-full h-full object-cover" data-alt="A vibrant, overhead food photography shot of a classic Filipino boodle fight spread laid out on fresh, bright green banana leaves. Mounds of garlic rice, grilled pork liempo, fresh tomatoes, and salted eggs are artfully arranged. The lighting is bright and summery, evoking a sense of festive, communal dining in a modern setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA22fP2PWo6tIfom1KZWSKL-fem6xSCq82NaG4n7ScIgynPOuwrLo1F0d5HfiUa6aot7yigdKIMqQTpZU672JSIi6CV3Ktn4Dvjm-8JuORioOTCka1FIlok0JOV2TevMQP5BnijI0yWHNP6YGyfXAhgeFWz3H4gj-d9yEzf-XcPDndyJIAjHag0Ed7wmPF0AhPbJ0EPd9XGODvMY-6V2tcfad4TqRbgXmRHwIqQfrUk1nWIX79rTIfl"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-black/0"></div>
+<div class="absolute top-3 right-3 bg-[#4ade80] text-[#064e3b] px-3 py-1 rounded-full flex items-center gap-1 shadow-md backdrop-blur-sm bg-opacity-90">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-label-sm text-label-sm font-bold tracking-wider uppercase text-[10px]">Tried</span>
+</div>
+</div>
+<div class="p-4 flex flex-col gap-3">
+<div class="flex justify-between items-start gap-2">
+<div>
+<h3 class="font-headline-lg-mobile text-headline-lg-mobile text-on-background line-clamp-1">Salo-Salo Grill</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">Visited: Sep 12, 2023</p>
+</div>
+</div>
+<div class="h-[1px] w-full bg-surface-variant/60 my-1"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Decided with:</span>
+<div class="flex -space-x-2">
+<img class="w-8 h-8 rounded-full border-2 border-surface-container-lowest object-cover z-20" data-alt="A small circular avatar portrait of a person laughing, outdoors in a park setting, warm lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBnutwxHsxiBI4iWElhKZdcAbKwrrItTk2VFH1tC8u4wSh0fFBJHM--MAYjbKuHYt6BUVRx0gs3JlW3u3tFYMmhHicWuqTxssC93S2jinyxscMV3M7E73Q0kO3GZC8TUeEUBstYxNR9wlNVzJn090MkFYcUf4LWwFuZxWTE-Jj77RuHf9RLU5oY681G8aAuQd-_I438Jg4eQ81PGkEIJ8EnjHU47XXWwZA24ZL1Oe9ckR8RvhZErylO"/>
+<img class="w-8 h-8 rounded-full border-2 border-surface-container-lowest object-cover z-10" data-alt="A small circular avatar portrait of a user looking thoughtful, studio lighting against a clean background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAjq17Y7KGJhgXUmr7ex0fLtovbAqAej1OwUDCOj_QAfuwW0OQw8_AgaLfDQY5TXzR6DsBXfg4A5-r4g4FDwFbRsuxFYKKqryOUoqWXOG4aQx4pDYO1lw_nKJnzS_i-_J1pN2tCpDkFARRvHjdaQ5yoO7Sz0PXISAE-L7Bxy1XlGjwH3uFDZ5tOy3lsENK0ps3LDL-vjAEi6GLmWslSghABmLjyb9IN0gkmXOh3vuZBz8JMGs1PwDv4"/>
+</div>
+</div>
+</div>
+</article>
+<!-- Restaurant Card 3 -->
+<article class="bg-surface-container-lowest rounded-xl shadow-[0px_4px_12px_rgba(0,0,0,0.05)] border border-surface-variant/50 flex flex-col overflow-hidden relative group hover:shadow-[0px_8px_24px_rgba(99,59,146,0.1)] transition-all duration-300">
+<div class="h-32 w-full relative">
+<img class="w-full h-full object-cover" data-alt="A beautifully plated slice of vibrant purple Ube cake on a minimalist white ceramic plate, accompanied by a steaming cup of artisan coffee. The setting is a bright, aesthetic cafe with soft natural light creating delicate shadows. The overall mood is relaxed, modern, and highly appetizing." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC5Zv4e1pV34kUszW2KOMXSvVondgVIV7rS3RR5cc02pkmOLTomtjoerMUKAEHdsVtSW1DE32-qqQoflvKJzwPW9RKmgyA83Msy8P4JKCF1n2U8Ljhtpt7qMU7lIXloPucSDzsy8FIFWWuqdc9yRIdUkXIn7DsXlkAd6-tPU1zepojXY2A0NHvK4yAT3uqxEt3Q2IPzJPSR_0yVsSUqkuCJT8d0scWyyc0r1F9VYwuPwemxsdzxVrae"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-black/0"></div>
+<div class="absolute top-3 right-3 bg-[#4ade80] text-[#064e3b] px-3 py-1 rounded-full flex items-center gap-1 shadow-md backdrop-blur-sm bg-opacity-90">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-label-sm text-label-sm font-bold tracking-wider uppercase text-[10px]">Tried</span>
+</div>
+</div>
+<div class="p-4 flex flex-col gap-3">
+<div class="flex justify-between items-start gap-2">
+<div>
+<h3 class="font-headline-lg-mobile text-headline-lg-mobile text-on-background line-clamp-1">Cafe Ube</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">Visited: Aug 05, 2023</p>
+</div>
+</div>
+<div class="h-[1px] w-full bg-surface-variant/60 my-1"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Decided with:</span>
+<div class="flex -space-x-2">
+<img class="w-8 h-8 rounded-full border-2 border-surface-container-lowest object-cover z-10" data-alt="A small circular avatar portrait of a user with a friendly smile, bathed in warm sunset lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBs_7tRZ8EAzvTNnWtxIDHG1mbf3HmtrzKZiGNMYFBXi0cBHxxLYcmZjLWWwrA45RrPqE-cHA71QXzgV-LUXDmXNLSj1WQBPSC5lZ_6s8k1wLltmy0VkvpaBxDdg5ESfIVaEA2VC3zmhT6ogIeNjDe0d5Is8hn8o_-tE-MLlt41M3yRZ3Ql7Tz78VxhC5vM_GoVrnv7nLAGWmd0N4dfV7cEZQ7TyHKdDOGDiiVfuP2UPaXxEoKksxdH"/>
+</div>
+</div>
+</div>
+</article>
+</div>
+<!-- Empty State Example (Visually distinct, conceptually what would show if list was empty) -->
+<div class="mt-8 bg-surface-container border border-dashed border-outline-variant rounded-xl p-8 flex flex-col items-center justify-center text-center gap-4 opacity-70">
+<div class="w-16 h-16 bg-secondary-container rounded-full flex items-center justify-center mb-2">
+<span class="material-symbols-outlined text-3xl text-on-secondary-container">search_off</span>
+</div>
+<h3 class="font-headline-lg-mobile text-headline-lg-mobile text-on-background">Wala pa? Tara na!</h3>
+<p class="font-body-regular text-body-regular text-on-surface-variant max-w-sm">You haven't locked in any dining decisions yet. Time to gather the group and let the app pick your next meal!</p>
+<button class="mt-2 bg-primary text-on-primary px-6 py-3 rounded-full font-label-sm text-label-sm flex items-center gap-2 hover:opacity-90 transition-opacity shadow-[0px_8px_24px_rgba(99,59,146,0.2)]">
+<span class="material-symbols-outlined text-[18px]">ads_click</span> Start a Decision
+            </button>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden docked full-width bottom-0 rounded-t-xl shadow-lg shadow-[0px_-4px_12px_rgba(0,0,0,0.05)] bg-surface-container dark:bg-surface-container-highest fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 pb-safe-area-bottom h-[calc(48px+env(safe-area-inset-bottom,0px))] pt-2 border-none">
+<!-- Tab 1: Join (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-4 py-1 hover:bg-surface-variant dark:hover:bg-on-surface-variant scale-95 active:scale-90 transition-transform duration-150 rounded-full group">
+<span class="material-symbols-outlined mb-1 group-hover:scale-110 transition-transform">group_add</span>
+<span class="font-label-sm text-label-sm text-[10px]">Join</span>
+</button>
+<!-- Tab 2: Pick (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-4 py-1 hover:bg-surface-variant dark:hover:bg-on-surface-variant scale-95 active:scale-90 transition-transform duration-150 rounded-full group">
+<span class="material-symbols-outlined mb-1 group-hover:scale-110 transition-transform">ads_click</span>
+<span class="font-label-sm text-label-sm text-[10px]">Pick</span>
+</button>
+<!-- Tab 3: Share (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-4 py-1 hover:bg-surface-variant dark:hover:bg-on-surface-variant scale-95 active:scale-90 transition-transform duration-150 rounded-full group">
+<span class="material-symbols-outlined mb-1 group-hover:scale-110 transition-transform">share</span>
+<span class="font-label-sm text-label-sm text-[10px]">Share</span>
+</button>
+<!-- Tab 4: History (Active) -->
+<button class="flex flex-col items-center justify-center bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-full px-4 py-1 hover:bg-surface-variant dark:hover:bg-on-surface-variant scale-95 active:scale-90 transition-transform duration-150 relative">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">history</span>
+<span class="font-label-sm text-label-sm text-[10px] font-bold">History</span>
+<!-- Active indicator dot -->
+<div class="absolute -top-1 right-2 w-2 h-2 bg-primary rounded-full border border-surface-container"></div>
+</button>
+</nav>
+</body></html>

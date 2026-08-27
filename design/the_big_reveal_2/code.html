@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Saan Tayo? - The Reveal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed-variant": "#5a3289",
+                        "inverse-surface": "#332f35",
+                        "on-primary-fixed": "#2a0053",
+                        "surface-container-high": "#eee6ee",
+                        "on-primary-container": "#d6b2ff",
+                        "primary-container": "#633b92",
+                        "outline-variant": "#cdc3d2",
+                        "inverse-primary": "#dab9ff",
+                        "on-secondary-fixed": "#261a00",
+                        "primary-fixed-dim": "#dab9ff",
+                        "surface": "#fff7ff",
+                        "tertiary": "#483600",
+                        "surface-variant": "#e8e0e8",
+                        "inverse-on-surface": "#f6eef7",
+                        "error-container": "#ffdad6",
+                        "on-secondary-fixed-variant": "#5b4300",
+                        "surface-bright": "#fff7ff",
+                        "tertiary-fixed": "#ffdf96",
+                        "error": "#ba1a1a",
+                        "secondary-fixed-dim": "#fabd00",
+                        "background": "#fff7ff",
+                        "outline": "#7c7481",
+                        "on-tertiary-fixed": "#251a00",
+                        "primary": "#4b2279",
+                        "on-surface-variant": "#4b4450",
+                        "on-background": "#1e1a20",
+                        "surface-container-lowest": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "secondary-container": "#fdc003",
+                        "surface-container-low": "#f9f1fa",
+                        "surface-container-highest": "#e8e0e8",
+                        "secondary": "#785900",
+                        "on-error": "#ffffff",
+                        "surface-dim": "#dfd8e0",
+                        "surface-container": "#f3ebf4",
+                        "on-secondary-container": "#6c5000",
+                        "surface-tint": "#734ba2",
+                        "secondary-fixed": "#ffdf9e",
+                        "on-primary": "#ffffff",
+                        "primary-fixed": "#eedbff",
+                        "on-tertiary-container": "#e0be6c",
+                        "on-tertiary-fixed-variant": "#594400",
+                        "on-secondary": "#ffffff",
+                        "on-surface": "#1e1a20",
+                        "tertiary-container": "#644c00",
+                        "tertiary-fixed-dim": "#e5c370",
+                        "on-tertiary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "1rem",
+                        "stack-gap": "1.5rem",
+                        "safe-area-bottom": "80px",
+                        "touch-target-min": "48px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Lexend", "sans-serif"],
+                        "label-sm": ["Be Vietnam Pro", "sans-serif"],
+                        "body-regular": ["Be Vietnam Pro", "sans-serif"],
+                        "headline-xl": ["Lexend", "sans-serif"],
+                        "body-bold": ["Be Vietnam Pro", "sans-serif"],
+                        "headline-lg-mobile": ["Lexend", "sans-serif"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "label-sm": ["13px", { "lineHeight": "1", "letterSpacing": "0.01em", "fontWeight": "500" }],
+                        "body-regular": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "headline-xl": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-bold": ["16px", { "lineHeight": "1.6", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["22px", { "lineHeight": "1.3", "fontWeight": "600" }]
+                    },
+                    "boxShadow": {
+                        "ambient-1": "0px 4px 12px rgba(0,0,0,0.05)",
+                        "ambient-2": "0px 8px 24px rgba(99, 59, 146, 0.2)"
+                    }
+                }
+            }
+        }
+    </script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;family=Lexend:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.8) translateY(20px); opacity: 0; }
+            60% { transform: scale(1.05) translateY(-5px); opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .animate-pop-in {
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-regular overflow-hidden h-screen w-screen relative select-none antialiased md:hidden flex flex-col justify-between">
+<!-- Ambient Background Shader -->
+<!-- STITCH_SHADER_START:ANIMATION_24 class="absolute inset-0 w-full h-full z-0 object-cover" -->
+<div class="absolute inset-0 w-full h-full z-0 object-cover" style="display:block;">
+<canvas id="shader-canvas-ANIMATION_24" style="display:block;width:100%;height:100%"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('shader-canvas-ANIMATION_24');
+
+  // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
+  // This fires on initial layout and whenever the element is resized.
+  function syncSize() {
+    const w = canvas.clientWidth  || 1280;
+    const h = canvas.clientHeight || 720;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width  = w;
+      canvas.height = h;
+    }
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncSize).observe(canvas);
+  }
+  syncSize();
+
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return;
+  const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+  const fs = `precision highp float;
+uniform float u_time;
+uniform vec2 u_resolution;
+
+varying vec2 v_texCoord;
+
+// Saan Tayo Kakain Brand Palette (Ube & Mango)
+const vec3 ube = vec3(0.388, 0.231, 0.573);        // #633b92
+const vec3 mango = vec3(1.0, 0.757, 0.027);       // #ffc107
+const vec3 surface = vec3(1.0, 0.969, 1.0);      // #fff7ff
+
+void main() {
+    vec2 uv = v_texCoord;
+    
+    // Create a flowing, organic background with moving noise
+    float t = u_time * 0.4;
+    
+    float noise = sin(uv.x * 3.0 + t) * 0.5 + 0.5;
+    noise += sin(uv.y * 4.0 - t * 1.2) * 0.3;
+    noise += sin((uv.x + uv.y) * 2.0 + t * 0.8) * 0.2;
+    
+    // Normalize noise
+    noise = noise * 0.5 + 0.2;
+    
+    // Blend colors based on noise and position
+    vec3 color = mix(surface, ube * 0.1, uv.y); // Subtle gradient base
+    color = mix(color, ube, smoothstep(0.4, 0.8, noise) * 0.15);
+    color = mix(color, mango, smoothstep(0.7, 1.0, noise) * 0.05);
+    
+    gl_FragColor = vec4(color, 1.0);
+}`;
+  function cs(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(prog, 'a_position');
+  gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_resolution');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  // u_mouse is in pixel coordinates matching u_resolution (ShaderToy convention).
+  // Shaders that need normalized coords should use: u_mouse / u_resolution.
+  let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+  window.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height) {
+      const nx = (event.clientX - rect.left) / rect.width;
+      const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+      mouse.x = nx * canvas.width;
+      mouse.y = ny * canvas.height;
+    }
+  });
+
+  function render(t) {
+    if (typeof ResizeObserver === 'undefined') syncSize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t * 0.001);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render(0);
+})();
+</script>
+</div>
+<!-- STITCH_SHADER_END:ANIMATION_24 -->
+<!-- Top Bar (Minimal for Reveal) -->
+<div class="relative z-10 w-full flex items-center justify-between px-gutter py-4 h-16 bg-transparent">
+<div class="font-headline-lg-mobile text-headline-lg-mobile text-inverse-primary drop-shadow-md">
+            Saan Tayo?
+        </div>
+<button class="w-10 h-10 flex items-center justify-center bg-surface/20 backdrop-blur-md rounded-full text-inverse-primary">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<!-- Main Content Canvas -->
+<main class="relative z-10 flex-1 flex flex-col items-center justify-center px-gutter pb-safe-area-bottom">
+<!-- Decisive Headline -->
+<h1 class="font-headline-xl text-headline-xl text-inverse-primary mb-6 drop-shadow-lg text-center animate-float">
+            Dito na tayo!
+        </h1>
+<!-- The Reveal Card -->
+<div class="w-full max-w-sm bg-surface rounded-[1.5rem] shadow-ambient-2 overflow-hidden animate-pop-in border border-surface-variant/50 flex flex-col">
+<!-- Hero Image Section -->
+<div class="relative w-full h-64">
+<img class="w-full h-full object-cover" data-alt="A mouth-watering, high-resolution close-up photo of a sizzling plate of Sisig, a classic Filipino pork dish. The meat is crispy and golden brown, topped with a fresh, bright yellow egg, chopped green chilies, and red onions. The dish is presented in a black cast-iron skillet resting on a rustic wooden table. The lighting is warm and inviting, highlighting the steam rising from the hot plate and the glossy texture of the food. The overall aesthetic is rich, appetizing, and culturally authentic, fitting a modern food app." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZPBdUJ7WpzOE_0lTuiW1uF0RraY6P_YCKuLwJtGeBB8Szw3N5gnSs0MDeNSUaeIhCaaLxaZzapSBRLmTMSHUTPqdhZQJOD-G7wdVaC9SNQ6fdJB536O2AuZGdmEplMwK6IAJfoXdgLkLrhcj7oxO1d1mTagH3XvrlVxC4vOfxjk-U4deDJlbyNXWbr5aDGNUzeoHou81187nvvKO9u9VNZLcG266Oc82_Q9Qf9MNHpIuVWz3ypfmt"/>
+<!-- Inner Glow Overlay -->
+<div class="absolute inset-0 shadow-[inset_0_0_40px_rgba(0,0,0,0.3)] pointer-events-none"></div>
+<!-- Match Badge -->
+<div class="absolute top-4 left-4 bg-primary text-on-primary font-label-sm text-label-sm px-3 py-1.5 rounded-full flex items-center gap-1 shadow-md">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+                    Match!
+                </div>
+<!-- Cuisine Tag -->
+<div class="absolute top-4 right-4 bg-secondary-container text-on-secondary-container font-label-sm text-label-sm px-3 py-1.5 rounded-full shadow-md">
+                    Modern Filipino
+                </div>
+</div>
+<!-- Card Content -->
+<div class="p-6 flex flex-col gap-stack-gap">
+<!-- Header Info -->
+<div>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-1">Manam Comfort Filipino</h2>
+<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-on-surface-variant font-label-sm text-label-sm">
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-bold">4.8</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+                            400m away (5 min walk)
+                        </div>
+</div>
+</div>
+<!-- Social Proof -->
+<div class="flex items-center gap-3 bg-surface-container-low p-3 rounded-xl border border-surface-variant">
+<div class="flex -space-x-2">
+<img class="w-8 h-8 rounded-full border-2 border-surface object-cover" data-alt="A small circular avatar profile picture of a young Filipino man smiling warmly. The photo is well-lit, showing his face clearly against a soft, blurred background. The style is casual and friendly, typical of a social media profile photo used in a modern mobile application." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHi4Fl4fz6EZyWa2RA4cjJNoeU4uFDBhhtC4ZvOzt0vK5vKPvxe9UbssPJqNkqfLR0ExLSQyHAjzguzWRwgo85IYRXS7f3j7wDICRt4unaWOziCEUUAvVNmxodCpjgYvuQG49RcJdadxCB8wVZk9EUFAoO6lsihyvOgiYaKPvJdwguR74cn24HacQj8zvvNtsegUF6vXWbb7GJLxsjxuEwHVAULdv1ZpJSPH2XbcPDjdZkBOOlc6s2"/>
+<div class="w-8 h-8 rounded-full border-2 border-surface bg-primary-container text-on-primary-container flex items-center justify-center font-label-sm text-label-sm">+3</div>
+</div>
+<p class="font-body-regular text-body-regular text-sm text-on-surface-variant leading-tight">
+<span class="font-body-bold text-on-surface">Carlo</span> and 3 others have eaten here.
+                    </p>
+</div>
+<!-- Action Buttons -->
+<div class="flex flex-col gap-3 mt-2">
+<!-- Primary Action -->
+<button class="w-full min-h-touch-target-min bg-secondary-container text-on-secondary-container font-body-bold text-body-bold rounded-xl shadow-sm flex items-center justify-center gap-2 active:scale-95 transition-transform">
+<span class="material-symbols-outlined">map</span>
+                        Open in Maps
+                    </button>
+<!-- Secondary Actions Row -->
+<div class="flex gap-3">
+<button class="flex-1 min-h-touch-target-min bg-primary text-on-primary font-body-bold text-body-bold rounded-xl shadow-sm flex items-center justify-center gap-2 active:scale-95 transition-transform">
+<span class="material-symbols-outlined">location_on</span>
+                            We're Here
+                        </button>
+<button class="flex-1 min-h-touch-target-min bg-surface-container-high text-on-surface font-body-bold text-body-bold rounded-xl border border-outline-variant flex items-center justify-center gap-2 active:scale-95 transition-transform">
+<span class="material-symbols-outlined">refresh</span>
+                            Re-roll
+                        </button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Shared Component) -->
+<!-- Destination Rule & Intent Logic applied: While this is a focused "Reveal" state, the prompt explicitly requires the BottomNavBar. 
+         Active tab logic: As a "deciding/picking" flow, "Pick" is the most semantically relevant active state. -->
+<nav class="fixed bottom-0 left-0 w-full z-50 rounded-t-xl bg-surface dark:bg-on-background shadow-[0px_-4px_12px_rgba(0,0,0,0.05)] flex justify-around items-center px-2 pt-2 pb-6 min-h-[80px]">
+<!-- Join (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-4 py-2 hover:bg-surface-container-high dark:hover:bg-surface-container-highest rounded-xl active:scale-90 transition-all duration-200 ease-out group">
+<span class="material-symbols-outlined mb-1 group-hover:scale-110 transition-transform">group_add</span>
+<span class="font-label-sm text-label-sm">Join</span>
+</button>
+<!-- Pick (Active) - Mapped to semantic intent of "Saan Tayo?" / deciding -->
+<button class="flex flex-col items-center justify-center bg-primary-container dark:bg-on-primary-container text-on-primary-container dark:text-primary-container rounded-xl px-4 py-2 hover:bg-surface-container-high dark:hover:bg-surface-container-highest active:scale-90 transition-all duration-200 ease-out shadow-sm">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">restaurant_menu</span>
+<span class="font-label-sm text-label-sm font-bold">Pick</span>
+</button>
+<!-- Share (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-4 py-2 hover:bg-surface-container-high dark:hover:bg-surface-container-highest rounded-xl active:scale-90 transition-all duration-200 ease-out group">
+<span class="material-symbols-outlined mb-1 group-hover:scale-110 transition-transform">share</span>
+<span class="font-label-sm text-label-sm">Share</span>
+</button>
+<!-- History (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-4 py-2 hover:bg-surface-container-high dark:hover:bg-surface-container-highest rounded-xl active:scale-90 transition-all duration-200 ease-out group">
+<span class="material-symbols-outlined mb-1 group-hover:scale-110 transition-transform">history</span>
+<span class="font-label-sm text-label-sm">History</span>
+</button>
+</nav>
+</body></html>
