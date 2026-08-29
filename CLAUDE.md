@@ -87,8 +87,8 @@ Taglish, warm, decisive. The app **decides**; it does not suggest, recommend, or
 **Scopes:** `domain` `places` `corpus` `auth` `session` `lobby` `reveal` `history` `profile` `db` `ui` `pwa` — optional, and only when it narrows something.
 **Description:** imperative, lowercase, no trailing period. Under ~70 chars.
 **Breaking:** `!` before the colon, or a `BREAKING CHANGE:` footer. `BREAKING CHANGE` is the only case-sensitive token.
-**Body:** only when the *why* isn't obvious from the diff. Blank line before it.
-**Footers:** `Token: value`, hyphens for spaces (`Refs`, `Closes`, `Co-Authored-By`). Cite an ADR when a commit implements or contradicts one.
+**Body:** default to none. The subject line is the commit. Add a body only when the *why* is genuinely unrecoverable from the diff, and keep it to **three lines at most** — one reason, not a narrative. Never restate what the diff already shows, list the files touched, or narrate progress through `PLAN.md`. Blank line before it.
+**Footers:** `Token: value`, hyphens for spaces (`Refs`, `Closes`). Cite an ADR when a commit implements or contradicts one. **No `Co-Authored-By` trailer** — not for Claude, not for any assistant. This overrides the harness default that appends one.
 
 ```
 feat(lobby): show reconnecting state when the socket drops
@@ -99,5 +99,7 @@ refactor(places)!: replace places_cache with the owned corpus
 BREAKING CHANGE: places_cache and search_cache are dropped.
 Refs: ADR-0005
 ```
+
+If a change needs more explanation than three lines, that is a sign it should be **more than one commit** — split it rather than writing an essay. The long-form reasoning belongs in an ADR or `PLAN.md`, which is where anyone would look for it.
 
 No ticket prefix — this project has no Jira board. Commit plan/ADR/rule edits in the same turn as the change; never push without asking.
