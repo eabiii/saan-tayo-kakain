@@ -250,7 +250,7 @@ Wall-clock time from session creation to Pick is tracked in PostHog, segmented s
 
 | Phase | Deliverable | Status |
 |---|---|---|
-| 0 | Repo, Tailwind + shadcn + token layer from `design/DESIGN.md`, Supabase project, schema, RLS, `lib/domain` ESLint boundary | **Mostly done** — everything but the live Supabase project (§12) |
+| 0 | Repo, Tailwind + shadcn + token layer from `design/DESIGN.md`, Supabase project, schema, RLS, `lib/domain` ESLint boundary | **Done** — live project and migrations verified 2026-09-02 (§12) |
 | 0.5 | **Corpus spike** — FSQ OS vs Overture vs Google over three real barangays. Gates Phase 1 | Not started |
 | 1 | Corpus import + PostGIS radius query + LLM cuisine normalisation onto the closed 8 | Not started · blocked by 0.5 |
 | 2 | Solo flow end to end: location → mood → pick → result, incl. Google enrichment on the winner and the attribution boundary | Not started |
@@ -349,3 +349,27 @@ plan, and anything that deviated from it.
 
 - **The live Supabase project.** Creating it needs the account holder. The three migrations are written and reviewable but **have never been executed**, so nothing in them is verified — the RLS policies and the three definer functions are unrun SQL until someone applies them against a real database.
 - Playwright is installed but has no config and no browsers downloaded; it lands with the first E2E in Phase 2.
+
+### 2026-09-02 — Phase 0 closed: the live Supabase project
+
+**Landed**
+
+| Area | What |
+|---|---|
+| Project | `saan-tayo-kakain`, ref `thctnwffouluecryzcev`, region `ap-southeast-1` (Singapore, matching Vercel `sin1`), Postgres 17.6 |
+| Migrations | All three applied. `supabase migration list` shows matching local and remote versions — the SQL described as "unrun" in the 2026-08-27 entry has now been executed |
+| PostGIS placement | Moved out of `public` into an `extensions` schema, with `search_path = public, extensions` on all four functions. Confirmed live: `places.geog` is typed `extensions.geography(Point,4326)` |
+| Migration filenames | Renamed `0001_…` → `20260827195401_…`. The CLI's documented format; sequential prefixes are not confirmed to work |
+| Env vars | `NEXT_PUBLIC_SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY` → `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` / `SUPABASE_SECRET_KEY`, matching current Supabase naming. Free to rename — nothing read them yet |
+| Verified | Against a `db dump` of the live schema, not the push's exit code: 6 tables, RLS on all 6, 14 policies, 4 `SECURITY DEFINER` functions, GiST index on `places.geog`, `radius_m` checked to {500, 1500, 5000}, and **no INSERT policy on `visits`** |
+
+**Deviations from this plan**
+
+- **`supabase link` and `db push` never needed the database password.** The CLI provisions a temporary login role through the management API from the access token. The password is still required for direct `psql` connections.
+- **The setup was done by hand, not by the `scripts/setup-supabase.sh` wizard.** The wizard was written first but the interactive `supabase login` needs a real TTY, so the manual path is what actually ran and what this entry records.
+
+**Not done**
+
+- `GOOGLE_PLACES_API_KEY` is still empty in `.env.local`. Not needed until Phase 2.
+- A stray auto-created project (`sioezvolnkhzdlvywrge`) is still active and occupies the second of two free-tier project slots.
+- Playwright still has no config and no browsers; unchanged from 2026-08-27.
