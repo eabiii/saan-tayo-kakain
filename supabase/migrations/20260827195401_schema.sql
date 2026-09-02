@@ -1,8 +1,16 @@
 -- Saan Tayo Kakain — initial schema.
 -- Reference: PLAN.md §4, ADR-0003 (personal memory), ADR-0005 (owned corpus).
 
-create extension if not exists postgis;
-create extension if not exists pgcrypto;
+-- PostGIS goes in `extensions`, not `public`: it installs ~1000 functions,
+-- and anything in `public` is exposed through PostgREST. This is Supabase's
+-- convention. The consequence is that every SECURITY DEFINER function below
+-- must carry `extensions` on its search_path, or geography types and st_*
+-- calls will not resolve.
+create schema if not exists extensions;
+create extension if not exists postgis with schema extensions;
+create extension if not exists pgcrypto with schema extensions;
+
+set search_path = public, extensions;
 
 -- ── Identity ───────────────────────────────────────────────────────────────
 -- A Person. Durable, identified by their device. Carries Dietary forever.

@@ -28,7 +28,7 @@ create policy places_read on places
 
 -- ── sessions ───────────────────────────────────────────────────────────────
 create or replace function is_participant(s uuid)
-returns boolean language sql stable security definer set search_path = public as $$
+returns boolean language sql stable security definer set search_path = public, extensions as $$
   select exists (
     select 1 from participants
     where session_id = s and user_id = auth.uid()

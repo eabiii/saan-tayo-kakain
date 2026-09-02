@@ -336,8 +336,8 @@ plan, and anything that deviated from it.
 | shadcn | `components.json` hand-written; `shadcn init` deliberately never run. `components/ui/README.md` carries the shadcn→MD3 retokenising table |
 | Domain boundary | `no-restricted-imports` over `lib/domain/**` blocking `next`, `react`, `@supabase/*`, `@/components/*`, `@/lib/supabase/*`. Verified with a deliberate `next/server` probe, which errored, then deleted |
 | Domain vocabulary | `lib/domain/types.ts` — Mood (6), Cuisine (8), Reach (3 named), Sentiment (3), Dietary, `Place`, `Person`, `Participant`. Every name traced to `CONTEXT.md` |
-| Schema | `supabase/migrations/0001_schema.sql` — PostGIS, `profiles.dietary`, lazy `join_code`, `expected_size`, no `mode` / `output_mode` / `seed`, `radius_m` checked to {500, 1500, 5000}, `participants.avoid`, owned `places` corpus with a GiST index, `visits.session_id on delete set null` |
-| Access control | `0002_rls.sql` — `visits` readable by owner only, with **no insert policy**; `0003_functions.sql` — `confirm_arrival`, `already_tried_counts`, `candidates_for_session`, each taking only a session id and deriving the rest |
+| Schema | `supabase/migrations/20260827195401_schema.sql` — PostGIS, `profiles.dietary`, lazy `join_code`, `expected_size`, no `mode` / `output_mode` / `seed`, `radius_m` checked to {500, 1500, 5000}, `participants.avoid`, owned `places` corpus with a GiST index, `visits.session_id on delete set null` |
+| Access control | `20260827195402_rls.sql` — `visits` readable by owner only, with **no insert policy**; `20260827195403_functions.sql` — `confirm_arrival`, `already_tried_counts`, `candidates_for_session`, each taking only a session id and deriving the rest |
 | Verified | `eslint` clean · `tsc --noEmit` clean · `vitest` 3/3 · `next build` clean |
 
 **Deviations from this plan**

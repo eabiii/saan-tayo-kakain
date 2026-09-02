@@ -11,7 +11,7 @@ create or replace function confirm_arrival(p_session_id uuid)
 returns int
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_place_id uuid;
@@ -62,7 +62,7 @@ returns table (place_id uuid, tried_count int)
 language sql
 stable
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
   select v.place_id, count(distinct v.user_id)::int
   from visits v
@@ -89,7 +89,7 @@ returns table (
 language sql
 stable
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
   select pl.id, pl.google_place_id, pl.name,
          st_y(pl.geog::geometry), st_x(pl.geog::geometry),
