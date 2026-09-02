@@ -102,4 +102,26 @@ Refs: ADR-0005
 
 If a change needs more explanation than three lines, that is a sign it should be **more than one commit** — split it rather than writing an essay. The long-form reasoning belongs in an ADR or `PLAN.md`, which is where anyone would look for it.
 
-No ticket prefix — this project has no Jira board. Commit plan/ADR/rule edits in the same turn as the change; never push without asking.
+### Never commit unless told to
+
+**Do not run `git commit` until the developer explicitly asks for it.** Make the
+edits, leave them in the working tree, and summarise what changed so the diff can
+be reviewed first. Then stop.
+
+A request to change files is not a request to commit them. "Add the rule", "fix
+X", "set that up", "save this" all mean *edit* — they do not authorise a commit.
+Wait for "commit", "commit this", or an equivalent instruction.
+
+**Leave changes unstaged** unless asked to stage them, so a bare `git diff` shows
+everything. If the developer has already staged something themselves, that is a
+deliberate signal: commit exactly those paths and nothing else.
+
+**Why:** a commit is a decision about what enters the history and how it is
+divided up. Committing unprompted takes that decision away and forces the review
+to happen backwards — reading a commit that already exists, and rewriting history
+to change it. Reviewing an uncommitted diff costs nothing.
+
+When a commit *is* requested, plan/ADR/rule edits belong in the same commit as the
+change they describe — that is about grouping, not about when to commit.
+
+**Never push without asking.** Separate from the above, and never relaxed.
