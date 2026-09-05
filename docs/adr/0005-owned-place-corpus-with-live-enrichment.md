@@ -27,3 +27,42 @@ Inverting the dependency solves all three problems at once. Candidate search bec
 - New recurring work: a corpus import and monthly refresh, plus a staleness story for closed establishments (Google's `businessStatus` catches the worst at display time).
 - The result screen must carry Google attribution, and Google-sourced content **must not be rendered on or beside a non-Google map** (§3.2.3(e), §14.2). This is worth enforcing with a boundary in the code rather than a convention.
 - **No provider solves the carinderia tier.** OSM has 142 explicitly-named carinderia/turo-turo POIs nationwide and 13.7% opening-hours completeness across Metro Manila's 12,179 eateries; Foursquare and Overture publish no PH figures at all. Which corpus is actually best for Metro Manila is unverified and unpublished — a one-day spike over three real barangays should settle it before Phase 1 locks in.
+
+## Update — 2026-09-02
+
+The Phase 0.5 spike ran (BGC, Poblacion, Kapitolyo). **The decision above stands unchanged**; three things underneath it do not.
+
+### The corpus is Overture, and the choice was made for us
+
+Foursquare OS Places is **no longer obtainable**. Every distribution channel now requires an account and a token; the anonymous S3 bucket holds `LICENSE.txt` and `NOTICE.txt` and nothing else. The Apache-2.0 licence is intact but irrelevant if the data cannot be fetched without agreeing to terms nobody has read. **Overture Maps (CDLA-Permissive)** is the corpus.
+
+### The last consequence above was wrong in kind, not in degree
+
+It claimed no provider solves the carinderia tier, on OSM's figures. Overture's are not comparable:
+
+| | Metro Manila eateries | Named carinderias |
+|---|---|---|
+| OSM (the figure cited above) | 12,179 | 142 *nationwide* |
+| Overture | **66,326** | **145 in Metro Manila alone** |
+
+Against 20 Google-Maps-derived names in Kapitolyo, Overture matched **16 (80%)**, clearing the spike's pre-registered 70% acceptance threshold. Two names are genuinely absent; two exist as brands with a missing branch.
+
+**The carinderia problem is a classification problem, not a coverage problem.** The rows are there. Overture's taxonomy has no carinderia concept at all, so 67 local-tier places across the three barangays scatter into seven generic buckets — including two that a category filter would discard outright: `Frankie's HQ` (a wings restaurant) filed as `event_or_party_service`, and `EA's Silog Factory` as `supplier_or_distributor`.
+
+**Consequence for Phase 1: cuisine normalisation must key off names, not provider categories.** The offline job was always going to run on our own data; this makes its input specific.
+
+Read the 80% as a ceiling rather than a floor. Ground truth came from Google Maps, so it measures Overture-vs-Google overlap and not reality; the sample also failed to stratify — the intended "local tier" half returned coffee shops and a bar, and only four genuinely carinderia-tier names were tested (all four matched). The tier is *not* formally measured.
+
+### "Purely Google" was re-examined and rejected again, on a new ground
+
+Prompted by the observation that Google Maps carries more restaurants than OSM — true, but the comparison that matters is now Google vs *Overture*, not Google vs OSM.
+
+Pricing re-verified 2026-09-02 and unchanged from the figures above: the pooled $200 credit ended 2025-02-28 and the replacement free tier is **per-SKU and non-pooling** — 10k Essentials, 5k Pro, **1k Enterprise**. `rating`, `userRatingCount`, `priceLevel` and `regularOpeningHours` are all Enterprise; `displayName` is Pro; only `location` and `types` are Essentials. Since a request bills at the **ceiling of its field mask**, every call that feeds scoring lands in the 1,000/month bucket. Nearby and Text Search have **no Essentials tier at all** (Pro $32/1k, Enterprise $35/1k); Place Details Enterprise is $20/1k. Pure Google at 10k sessions is ~$495/month against ~$180 for this ADR's design. The free tier covers roughly **1,000 sessions/month**, either way.
+
+The terms position is also unchanged: §14.3 still permits `place_id` indefinitely and lat/lng ≤30 days and nothing else, so a Google-only build has no corpus, and with no corpus the cuisine normalisation that fixes the classification problem above becomes illegal rather than merely unbuilt.
+
+**The new objection, which this ADR did not make and should have:** Nearby Search returns **at most 20 places**; Text Search reaches 60 across three separately-billed pages. The Sakay preset is a 5km radius over thousands of Metro Manila eateries. A decider that subtracts Already Tried, Avoid and Dietary from a 20-place pool can empty it, and an empty pool is the worst outcome this product has. **Google-only would surface fewer discoverable Places per Session than Overture despite indexing more of them.** This is an architectural objection, and it does not go away if the price does.
+
+### What remains unsolved
+
+The ~20% long-tail gap is real, and it is exactly the tier the product exists to serve. It is answered by first-party Submissions rather than by another provider — see **ADR-0008**.

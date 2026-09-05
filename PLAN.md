@@ -62,7 +62,7 @@ Almost nothing was wrong with the PRD's *mechanism*. The schema, the access-cont
                                 └──────────────────────────┘
                                           ▲
                             monthly ──────┘
-                            corpus import (FSQ OS / Overture)
+                            corpus import (Overture) + Submissions
 ```
 
 **The dependency arrow inverted.** The PRD treated Google as the source of truth with Postgres as a cache in front of it. Postgres is now the source of truth and Google is a live enrichment call on exactly one record. The terms-of-service problem, the cost problem and the cuisine-taxonomy problem all dissolve in that flip.
@@ -251,13 +251,14 @@ Wall-clock time from session creation to Pick is tracked in PostHog, segmented s
 | Phase | Deliverable | Status |
 |---|---|---|
 | 0 | Repo, Tailwind + shadcn + token layer from `design/DESIGN.md`, Supabase project, schema, RLS, `lib/domain` ESLint boundary | **Done** — live project and migrations verified 2026-09-02 (§12) |
-| 0.5 | **Corpus spike** — FSQ OS vs Overture vs Google over three real barangays. Gates Phase 1 | Not started |
-| 1 | Corpus import + PostGIS radius query + LLM cuisine normalisation onto the closed 8 | Not started · blocked by 0.5 |
+| 0.5 | **Corpus spike** — FSQ OS vs Overture vs Google over three real barangays. Gates Phase 1 | **Done** — Overture chosen; 80% against Google in Kapitolyo (§12, ADR-0005 §Update) |
+| 1 | Corpus import + PostGIS radius query + cuisine normalisation onto the closed 8, **keyed off names, not provider categories** | Not started |
 | 2 | Solo flow end to end: location → mood → pick → result, incl. Google enrichment on the winner and the attribution boundary | Not started |
 | 3 | Selection algorithm: six mood rules, per-Participant summing, dietary gate. Unit tests throughout | Not started |
 | 4 | Identity: anonymous auth on the cookie mechanism, verified on a real iOS device **and inside Messenger's in-app browser** | Not started |
 | 5 | Group sessions: create, share, join, lobby, Realtime, connection states, advisory gating, host-only pick and re-roll | Not started |
 | 6 | Memory: arrival, visits, already-tried counts, history, sentiment prompt on next open | Not started |
+| 6.5 | **Submissions** — `places.status`, dedup check, `submit_place`, promotion inside `confirm_arrival`, the dietary fail-closed gate, and the *"Wala dito? Idagdag."* flow | Not started · ADR-0008 |
 | 7 | Desktop layouts for the four missing screens; responsive pass | Not started |
 | 8 | Share polish: OG image, PWA manifest, offline shell | Not started |
 | 9 | Analytics, Sentry, performance pass against §7 | Not started |
@@ -265,6 +266,8 @@ Wall-clock time from session creation to Pick is tracked in PostHog, segmented s
 Phases 2–3 before group is deliberate and unchanged from the PRD's reasoning: solo exercises the whole pick pipeline without coordination complexity, and under the single-session model it genuinely is the same pipeline.
 
 Identity (4) moved **before** group mode, because the cookie mechanism is load-bearing for joiners and the Messenger in-app browser is the highest-uncertainty item in the build.
+
+Submissions (6.5) cannot come earlier: attribution needs identity (4), the Session-scoped visibility rule needs group Sessions (5), and promotion is a change to `confirm_arrival`, which lands in 6. It sits inside v1 and ahead of the polish phases because the ~20% long-tail gap is the product's problem, not a nice-to-have.
 
 ---
 
@@ -279,8 +282,13 @@ Identity (4) moved **before** group mode, because the cookie mechanism is load-b
 
 ## 10. Risks and open items — clear before merge
 
-- [ ] **Corpus coverage for Metro Manila is unverified.** No provider publishes PH figures and no published comparison exists. Run the Phase 0.5 spike over three barangays (a CBD, a residential barangay, a university belt); hand-check 20 known carinderias.
-- [ ] **The carinderia tier is unsolved by every provider.** OSM has 142 explicitly-named carinderia/turo-turo POIs nationwide; 13.7% opening-hours completeness across Metro Manila's 12,179 eateries. Decide whether v1 accepts this or plans first-party collection.
+- [x] **Corpus coverage for Metro Manila is unverified.** Discharged by the Phase 0.5 spike. Overture: 66,326 Metro Manila eateries against OSM's 12,179, and 16/20 (80%) against a Google-derived name list in Kapitolyo, clearing the pre-registered 70% threshold.
+- [ ] **The carinderia tier is a classification problem, not a coverage problem** — the earlier framing was wrong. Overture has no carinderia category, so 67 local-tier Places across the three barangays scatter into seven generic buckets, two of which a category filter would discard (`event_or_party_service`, `supplier_or_distributor`). **Phase 1 normalisation must key off names.** Verify on a name-keyed sample before the closed-8 mapping is locked.
+- [ ] **The 80% is a ceiling, not a floor.** Ground truth was Google Maps, so it measures overlap and not reality; the sample failed to stratify (the intended local-tier half returned coffee shops and a bar) and only four genuinely carinderia-tier names were tested. Re-run against a `carinderia`/`silog` term search in a residential barangay before treating the tier as measured.
+- [ ] **Submission dedup quality is unproven.** 150m + `jaro_winkler ≥ 0.85`. The spike's own false positive (`1C Coffee` ↔ `Pickup Coffee`, 0.835) sits just under it — thin margin. A missed duplicate splits a Place's Visit history permanently.
+- [ ] **The promotion threshold of 3 Arrivals is a guess.** Nothing measured it. Instrument how many Submissions reach it and how long they take.
+- [ ] **Submissions have no moderation surface.** `'rejected'` is a status nothing sets. Acceptable at launch scale; revisit if abuse volume appears.
+- [ ] **The dietary fail-closed gate costs real users access.** A Person with any Dietary restriction never sees a pending Submission. Correct direction to fail (see ADR-0008) but confirm the product agrees before Phase 6.5 ships.
 - [ ] **Messenger's in-app browser may defeat the cookie identity.** Test on a real device before Phase 5. If it uses an ephemeral jar, joiners are new anonymous people every time and the memory feature silently fails for the primary channel.
 - [ ] **Identity-linking id stability is undocumented** by Supabase. Verify empirically before anything depends on it — if the id changes on link, every Visit is orphaned.
 - [ ] **Never run the vendor's suggested cleanup of anonymous users older than 30 days.** Add a comment where it would plausibly be added.
@@ -296,7 +304,7 @@ Identity (4) moved **before** group mode, because the cookie mechanism is load-b
 - [x] **shadcn defaults shipping as-is.** Token layer landed in `app/globals.css` before any screen. `shadcn init` is deliberately never run (it rewrites the CSS); `components.json` is hand-written and `components/ui/README.md` carries the retokenising table.
 - [ ] **ADR-0001 and ADR-0002 were reconstructed retrospectively** from PRD v0.1's inline rationale. Their *considered alternatives* are inferred, not recorded — confirm with whoever made the calls, or accept them as-is and drop this item.
 - [ ] **Two-person sessions leak by arithmetic** — "1 of you has eaten here" identifies the other person. Accepted; confirm the product agrees.
-- [ ] **Cost monitoring from day one.** Alert on Google spend per session; the free cap is 1,000 Enterprise events/month, not 10,000.
+- [ ] **Cost monitoring from day one.** Alert on Google spend per session; the free cap is 1,000 Enterprise events/month, not 10,000 — and it does not pool across SKUs. Re-verified 2026-09-02; a call bills at the **ceiling of its field mask**, so one Enterprise field on an otherwise-Essentials mask quadruples that call.
 
 ---
 
@@ -315,7 +323,8 @@ Carried into the Code-Review hand-off comment so reviewers and PO see the bounda
 - **A feature-flag platform.** Two env kill switches instead.
 - **Countdown timers.** Expiry is silent; a ticking clock adds pressure the product does not need.
 - **Marketing landing page content beyond a rewrite** of what the two desktop homes already contain.
-- **First-party carinderia data collection.** Acknowledged as eventually necessary; not v1.
+- **Bulk or manual corpus curation.** Surveying barangays, cleaning imported rows by hand, running a moderation queue. **User Submissions are in v1** (Phase 6.5, ADR-0008) — this line covers everything *around* them that a maintainer would have to do by hand.
+- **Google as a live discovery fallback** when a candidate set comes back thin. Display-only and arguably inside §14.3, but it reintroduces per-session Search cost and a terms question the owned corpus was built to avoid.
 
 ---
 
@@ -373,3 +382,30 @@ plan, and anything that deviated from it.
 - `GOOGLE_PLACES_API_KEY` is still empty in `.env.local`. Not needed until Phase 2.
 - A stray auto-created project (`sioezvolnkhzdlvywrge`) is still active and occupies the second of two free-tier project slots.
 - Playwright still has no config and no browsers; unchanged from 2026-08-27.
+
+### 2026-09-02 — Phase 0.5: the corpus spike, and ADR-0005 revisited
+
+**Landed**
+
+| Area | What |
+|---|---|
+| Corpus decision | **Overture Maps** (CDLA-Permissive). Foursquare OS Places is gated behind an account on every channel — the anonymous bucket holds only `LICENSE.txt` and `NOTICE.txt` — so the alternative ADR-0005 left open no longer exists |
+| Coverage | Overture: **66,326** Metro Manila eateries against OSM's 12,179; **145** named carinderias in Metro Manila alone against OSM's 142 nationwide |
+| Hand-check | 20 Google-Maps names in Kapitolyo, matched with `jaro_winkler` (≥0.90 hit): **16/20 (80%)**, clearing the pre-registered 70% threshold. Two genuinely absent, two brands with a missing branch |
+| The real finding | **The carinderia tier is a classification problem, not a coverage problem.** No carinderia category exists in Overture; 67 local-tier Places scatter into seven generic buckets, including `Frankie's HQ` as `event_or_party_service` and `EA's Silog Factory` as `supplier_or_distributor`. Phase 1 normalisation keys off **names** |
+| ADR-0005 | Dated update appended. Original body kept — the reasoning for the flip is unchanged; the OSM figures and the "no provider solves it" consequence are corrected |
+| ADR-0008 | **New.** User Submissions: Session-scoped on write, promoted to global after 3 Arrivals. Answers the ~20% long-tail gap with first-party data |
+| Vocabulary | `CONTEXT.md` gains **Submission**, **Promotion** and the Taglish **Idagdag**; `lib/domain/types.ts` gains `PlaceStatus` and `Place.submittedBy` |
+| Plan | §8 gains Phase 6.5; §10's two corpus risks rewritten (one discharged, one reframed) plus four Submission risks; §11 narrowed — first-party collection is no longer out of scope |
+
+**Deviations from this plan**
+
+- **The spike's A/B stratification failed.** Sample A was meant to be the local tier and returned coffee shops and a bar; only four genuinely carinderia-tier names were tested (all four matched). Both samples scored 80%, which is what identical tiers look like. **The tier is not formally measured** — recorded as an open item rather than claimed as a pass.
+- **"Purely Google" was re-opened and rejected a second time.** Pricing re-verified (unchanged), but the decisive new objection is the **20-result cap** on Nearby Search: a decider subtracting Already Tried, Avoid and Dietary from 20 candidates can empty the pool. Google-only would surface *fewer* discoverable Places per Session than Overture despite indexing more of them. ADR-0005's original rejection rested on terms and cost alone and did not make this argument.
+- **A comment in an already-applied migration was edited** (`places.source`, dropping the dead `'fsq'`). Comment-only, so the live schema is untouched and the version is unchanged — but noted, because editing applied migrations is otherwise a smell.
+
+**Not done**
+
+- **No schema, functions or interface for Submissions.** All of it is Phase 6.5 work and sits behind four unbuilt phases; writing the migration now would contradict the phase table on the same page. The design is specified — `places.status` / `submitted_by`, the replaced `places_read` policy, `nearby_duplicates`, `submit_place`, promotion inside `confirm_arrival`, and the dietary fail-closed predicate in `candidates_for_session`.
+- **The corpus import itself.** Phase 1 — unblocked by this entry, not started.
+- Spike artefacts (DuckDB binary, `spike.db`, the truth list) were throwaway and are not in the repo. The Google-derived names stay out deliberately: ADR-0005 permits retaining `place_id` and lat/lng, not names.

@@ -61,11 +61,26 @@ export const DIETARY = [
 ] as const;
 export type Dietary = (typeof DIETARY)[number];
 
+/**
+ * Whether a Place is a candidate for everyone, or only within the Sessions of
+ * the Person who submitted it. `pending` is a Submission awaiting Promotion —
+ * three Arrivals, never an approval. See ADR-0008.
+ *
+ * Nothing in this file gates on it: a pending Place that reaches the domain is
+ * scored exactly like a live one. The gate lives in `candidates_for_session`,
+ * in SQL, so that no caller can forget it.
+ */
+export const PLACE_STATUSES = ["live", "pending", "rejected"] as const;
+export type PlaceStatus = (typeof PLACE_STATUSES)[number];
+
 /** A Place. Every attribute except identity may be missing. */
 export interface Place {
   id: string;
   /** Google's place id — the one field we may retain indefinitely (ADR-0005). */
   googlePlaceId: string | null;
+  status: PlaceStatus;
+  /** The Person who submitted it, when `source` is manual. Null for imports. */
+  submittedBy: string | null;
   name: string;
   lat: number;
   lng: number;

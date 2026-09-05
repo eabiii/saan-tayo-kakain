@@ -33,7 +33,9 @@ create table profiles (
 -- and nothing else. See ADR-0005.
 create table places (
   id              uuid primary key default gen_random_uuid(),
-  source          text not null,            -- 'fsq' | 'overture' | 'manual'
+  -- 'overture' (the import job) | 'manual' (a Submission). 'fsq' is dead:
+  -- Foursquare OS Places is gated behind an account. See ADR-0005 §Update.
+  source          text not null,
   source_id       text not null,
   -- Retained indefinitely under Maps Platform ToS 3.2.3(a)(iii).
   google_place_id text,

@@ -111,6 +111,14 @@ _Avoid_: Cache, database, index
 How far the Party is willing to travel, chosen as one of three named distances rather than a number: **Lakad** (walking), **Malapit** (nearby), **Sakay** (worth a ride).
 _Avoid_: Radius, distance, range
 
+**Submission**:
+A Place a Person adds themselves because the Corpus does not have it. Part of the Corpus from the moment it is written, not a queue waiting to join it.
+_Avoid_: Suggestion (the app never suggests), contribution, listing, UGC
+
+**Promotion**:
+The moment a Submission stops being visible only within its submitter's Sessions and becomes a candidate for everyone. Earned through Arrivals, never granted by approval.
+_Avoid_: Approval, moderation, **verification** — nothing about a Submission is verified, least of all its Dietary conflicts. See ADR-0008.
+
 ## Taglish in the interface
 
 The product speaks Taglish, and these are load-bearing brand terms rather than incidental copy:
@@ -121,5 +129,6 @@ The product speaks Taglish, and these are load-bearing brand terms rather than i
 - **Busog** — full, after eating. The post-meal moment.
 - **Gutom** — hungry. The pre-decision state.
 - **Tara!** — let's go. Joining.
+- **Idagdag** — add it. The entry point for a Submission, offered when the Corpus is missing a Kainan: *"Wala dito? Idagdag."*
 
 > **Tipid and Sulit are not the same thing** and should never be swapped. *Tipid* is about the Person's budget today; *Sulit* is about the Place's value regardless of who's paying.
