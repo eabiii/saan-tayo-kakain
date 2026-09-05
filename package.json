@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "corpus:download": "scripts/corpus/download-poc.sh",
+    "corpus:import": "node scripts/corpus/import-overture.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

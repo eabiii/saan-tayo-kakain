@@ -18,7 +18,7 @@ Almost nothing was wrong with the PRD's *mechanism*. The schema, the access-cont
 
 | Replaced | With | Where |
 |---|---|---|
-| `places_cache` + `search_cache` fronting Google | Owned Postgres corpus; Google called once, on the winner | ADR-0005 |
+| `places_cache` + `search_cache` fronting Google | Owned Postgres Corpus; Google called once, on the Pick | ADR-0005 |
 | Session in `localStorage` | Refresh token in a server-set HttpOnly cookie; access token in memory | ADR-0004 |
 | Softmax sampling over top N, persisted seed | Argmax over a deterministic score | ADR-0006 |
 | Six mood weight presets (30 coefficients) | Six named mood rules over one universal weight vector | ADR-0006 |
@@ -48,14 +48,16 @@ Almost nothing was wrong with the PRD's *mechanism*. The schema, the access-cont
               │  Next.js route handlers (sin1)   │
               │  · session token exchange        │
               │  · Session CRUD · Pick · Re-roll │
-              │  · Google enrichment (winner)    │
+              │  · Google enrichment (Pick)      │
               │  · OG image + meta for /join     │
               └──────┬──────────────────┬────────┘
                      │                  │
      ┌───────────────▼──────┐   ┌───────▼──────────────────┐
      │ Google Places (New)  │   │ Supabase Postgres        │
-     │ ONE Place Details    │   │ + PostGIS                │
-     │ call, on the winner. │   │ · owned places corpus    │
+     │ ONE Details call for │   │ + PostGIS                │
+     │ a resolved Pick,     │   │ · owned places corpus    │
+     │ or Text Search to    │   │                          │
+     │ resolve the Pick.    │   │                          │
      │ Displayed, never     │   │ · sessions/participants  │
      │ stored.              │   │ · picks · visits         │
      └──────────────────────┘   │ · Auth · Realtime · RLS  │
@@ -65,7 +67,7 @@ Almost nothing was wrong with the PRD's *mechanism*. The schema, the access-cont
                             corpus import (Overture) + Submissions
 ```
 
-**The dependency arrow inverted.** The PRD treated Google as the source of truth with Postgres as a cache in front of it. Postgres is now the source of truth and Google is a live enrichment call on exactly one record. The terms-of-service problem, the cost problem and the cuisine-taxonomy problem all dissolve in that flip.
+**The dependency arrow inverted.** The PRD treated Google as the source of truth with Postgres as a cache in front of it. Postgres is now the source of truth and Google is a live enrichment call on exactly one record. If that record has no retained Google Place ID, Text Search near its Corpus coordinates resolves it; only a unique name-and-distance match is enriched and only its Google Place ID is retained. The terms-of-service problem, the cost problem and the cuisine-taxonomy problem all dissolve in that flip.
 
 ---
 
@@ -221,7 +223,7 @@ Other notes:
 
 | Switch | Off behaviour | Why it exists |
 |---|---|---|
-| `ENRICH_WITH_GOOGLE=false` | Result screen falls back to corpus-only data; no live hours or rating | Caps a runaway bill or a terms dispute without a deploy |
+| `ENRICH_WITH_GOOGLE=false` | Reveal falls back to Corpus-only data; no live hours or rating | Caps a runaway bill or a terms dispute without a deploy |
 | `REALTIME_ENABLED=false` | Lobby falls back to refetch-on-focus | The async lobby rejected in ADR-0007 is the incident plan |
 
 Both degrade the product; neither breaks it. That is the bar for a kill switch.
@@ -252,9 +254,9 @@ Wall-clock time from session creation to Pick is tracked in PostHog, segmented s
 |---|---|---|
 | 0 | Repo, Tailwind + shadcn + token layer from `design/DESIGN.md`, Supabase project, schema, RLS, `lib/domain` ESLint boundary | **Done** — live project and migrations verified 2026-09-02 (§12) |
 | 0.5 | **Corpus spike** — FSQ OS vs Overture vs Google over three real barangays. Gates Phase 1 | **Done** — Overture chosen; 80% against Google in Kapitolyo (§12, ADR-0005 §Update) |
-| 1 | Corpus import + PostGIS radius query + cuisine normalisation onto the closed 8, **keyed off names, not provider categories** | Not started |
-| 2 | Solo flow end to end: location → mood → pick → result, incl. Google enrichment on the winner and the attribution boundary | Not started |
-| 3 | Selection algorithm: six mood rules, per-Participant summing, dietary gate. Unit tests throughout | Not started |
+| 1 | Corpus import + PostGIS radius query + cuisine normalisation onto the closed 8, **keyed off names, not provider categories** | **POC done and live-verified** — bounded BGC, Poblacion and Kapitolyo imported; broad ingestion and monthly refresh deferred |
+| 2 | Solo flow end to end: location → Mood → Pick → Reveal, incl. Google enrichment on the Pick and the attribution boundary | Partial — provider adapter and boundary done; solo flow not started |
+| 3 | Selection algorithm: six mood rules, per-Participant summing, dietary gate. Unit tests throughout | **POC done** — deterministic top-five ranking and unit coverage |
 | 4 | Identity: anonymous auth on the cookie mechanism, verified on a real iOS device **and inside Messenger's in-app browser** | Not started |
 | 5 | Group sessions: create, share, join, lobby, Realtime, connection states, advisory gating, host-only pick and re-roll | Not started |
 | 6 | Memory: arrival, visits, already-tried counts, history, sentiment prompt on next open | Not started |
@@ -278,6 +280,14 @@ Submissions (6.5) cannot come earlier: attribution needs identity (4), the Sessi
 - **E2E (Playwright):** joiner cold-open; multi-participant lobby with concurrent submissions; **socket drop and recovery, asserting the stale-state UI actually appears**; expired-link dead end.
 - **Manual, on real devices, early:** iOS Safari 7-day storage behaviour, Messenger in-app browser identity persistence, add-to-home-screen. These cannot be automated and are where the identity model actually lives or dies.
 
+### POC Places acceptance
+
+- `scripts/corpus/verify-poc.sql` fails any representative area with 20 or fewer Sakay candidates and any Corpus row outside the closed Cuisine or Dietary taxonomies.
+- **Passed against a disposable Supabase project on 2026-09-05:** all three representative areas had more than 20 Sakay candidates and the query returned no taxonomy failures.
+- Domain tests rank 75 Sakay candidates, exercise realistic Avoid and Dietary reductions, cover every Mood rule, and persist only the deterministic top five.
+- Provider tests require name-and-distance validation, reject ambiguous resolution to a Corpus-only Reveal, and prove the only persistence callback carries a Corpus Place ID and Google Place ID.
+- Every Google call emits its Session, request kind, SKU, resolution and persistence outcome, and list-price estimate. Phase 9 will route the structured event to PostHog and add the spend alert.
+
 ---
 
 ## 10. Risks and open items — clear before merge
@@ -292,8 +302,8 @@ Submissions (6.5) cannot come earlier: attribution needs identity (4), the Sessi
 - [ ] **Messenger's in-app browser may defeat the cookie identity.** Test on a real device before Phase 5. If it uses an ephemeral jar, joiners are new anonymous people every time and the memory feature silently fails for the primary channel.
 - [ ] **Identity-linking id stability is undocumented** by Supabase. Verify empirically before anything depends on it — if the id changes on link, every Visit is orphaned.
 - [ ] **Never run the vendor's suggested cleanup of anonymous users older than 30 days.** Add a comment where it would plausibly be added.
-- [ ] **Google attribution and the non-Google-map co-location rule** need a code-level boundary component, plus a check that the terms are still current at launch (ToS last modified 2026-06-23; service terms 2026-06-10).
-- [ ] **Corpus staleness** — closed establishments. `businessStatus` on the winner catches the worst; decide the refresh cadence and whether users can report a closure.
+- [ ] **Google attribution and the non-Google-map co-location rule** now have a code-level boundary component. Integrate it into the Phase 2 Reveal and check that the terms are still current at launch (ToS last modified 2026-06-23; service terms 2026-06-10).
+- [ ] **Corpus staleness** — closed establishments. `businessStatus` on the Pick catches the worst; decide the refresh cadence and whether users can report a closure.
 - [ ] **Mood rules will be wrong at first.** Instrument re-roll rate per mood; the trigger to revisit is a rate concentrated in one specific mood.
 - [ ] **iOS PWA quirks** — Realtime on a backgrounded Safari tab, add-to-home-screen. Test in Phase 5, not at the end.
 - [x] **`lib/domain` purity** — `no-restricted-imports` boundary in `eslint.config.mjs`, verified against a deliberate `next/server` probe before there was anything real to violate it.
@@ -304,7 +314,7 @@ Submissions (6.5) cannot come earlier: attribution needs identity (4), the Sessi
 - [x] **shadcn defaults shipping as-is.** Token layer landed in `app/globals.css` before any screen. `shadcn init` is deliberately never run (it rewrites the CSS); `components.json` is hand-written and `components/ui/README.md` carries the retokenising table.
 - [ ] **ADR-0001 and ADR-0002 were reconstructed retrospectively** from PRD v0.1's inline rationale. Their *considered alternatives* are inferred, not recorded — confirm with whoever made the calls, or accept them as-is and drop this item.
 - [ ] **Two-person sessions leak by arithmetic** — "1 of you has eaten here" identifies the other person. Accepted; confirm the product agrees.
-- [ ] **Cost monitoring from day one.** Alert on Google spend per session; the free cap is 1,000 Enterprise events/month, not 10,000 — and it does not pool across SKUs. Re-verified 2026-09-02; a call bills at the **ceiling of its field mask**, so one Enterprise field on an otherwise-Essentials mask quadruples that call.
+- [ ] **Cost monitoring from day one.** The provider adapter emits request kind, SKU, resolution outcome and list-price estimate. Connect that event to PostHog and alert on spend per Session in Phase 9; the free cap is 1,000 Enterprise events/month, not 10,000, and it does not pool across SKUs.
 
 ---
 
@@ -409,3 +419,13 @@ plan, and anything that deviated from it.
 - **No schema, functions or interface for Submissions.** All of it is Phase 6.5 work and sits behind four unbuilt phases; writing the migration now would contradict the phase table on the same page. The design is specified — `places.status` / `submitted_by`, the replaced `places_read` policy, `nearby_duplicates`, `submit_place`, promotion inside `confirm_arrival`, and the dietary fail-closed predicate in `candidates_for_session`.
 - **The corpus import itself.** Phase 1 — unblocked by this entry, not started.
 - Spike artefacts (DuckDB binary, `spike.db`, the truth list) were throwaway and are not in the repo. The Google-derived names stay out deliberately: ADR-0005 permits retaining `place_id` and lat/lng, not names.
+
+### 2026-09-05 — POC Places path
+
+**Landed:** the bounded Overture download/import pipeline for BGC, Poblacion and Kapitolyo; name-keyed normalisation onto the closed eight Cuisines; database constraints and a Sakay count check; deterministic per-Participant scoring; Pick-only Google resolution/enrichment; a Google-attributed rendering boundary; and structured request/cost observations.
+
+**Cost correction:** full Google is about $315 at 10,000 Enterprise Search requests when the Search response feeds the Reveal directly, not necessarily $495. The hybrid path is about $180 when every Pick has a retained Google Place ID and up to $315 when every Pick needs Text Search. The POC records the actual mix.
+
+**Live verification:** the current public Overture extracts accepted 1,533 records for BGC, 2,066 for Poblacion, and 1,479 for Kapitolyo. All three were applied to a disposable Supabase project. `scripts/corpus/verify-poc.sql` returned no failures, confirming more than 20 Sakay candidates around every representative centre and no values outside the owned Cuisine or Dietary taxonomies.
+
+**Still deferred:** broad Metro Manila ingestion, monthly refresh automation, the Phase 2 Reveal integration, and PostHog alerting.
