@@ -44,6 +44,40 @@ describe("Pick-only Google enrichment", () => {
     })).resolves.toMatchObject({ kind: "google" });
   });
 
+  it("accepts a nearby branch when its name replaces Corpus descriptors", async () => {
+    const fetch = vi.fn(() => response({ places: [{
+      id: "nearby-branch-id",
+      displayName: { text: "Luntian - Central Park" },
+      location: { latitude: 14.56615, longitude: 121.03008 },
+    }] }));
+
+    await expect(enrichPickWithGoogle({
+      ...PICK,
+      name: "Luntian Comfort Filipino",
+    }, {
+      apiKey: "secret",
+      sessionId: "session-id",
+      fetch,
+    })).resolves.toMatchObject({ kind: "google" });
+  });
+
+  it("does not treat a generic nearby descriptor as a brand match", async () => {
+    const fetch = vi.fn(() => response({ places: [{
+      id: "different-cafe-id",
+      displayName: { text: "Cafe Central" },
+      location: { latitude: PICK.lat, longitude: PICK.lng },
+    }] }));
+
+    await expect(enrichPickWithGoogle({
+      ...PICK,
+      name: "Cafe Manila",
+    }, {
+      apiKey: "secret",
+      sessionId: "session-id",
+      fetch,
+    })).resolves.toMatchObject({ kind: "corpus-only", reason: "no-match" });
+  });
+
   it("resolves an unknown Pick, remembers only its Google ID, and reports cost", async () => {
     const rememberGooglePlaceId = vi.fn();
     const observe = vi.fn();
@@ -96,6 +130,26 @@ describe("Pick-only Google enrichment", () => {
       requestKind: "place-details",
       estimatedUsd: 0.02,
     }));
+  });
+
+  it("maps the current Google Maps place link and opening status", async () => {
+    const fetch = vi.fn(() => response({
+      id: "known-id",
+      displayName: { text: PICK.name },
+      currentOpeningHours: { openNow: true },
+      googleMapsLinks: { placeUri: "https://maps.google.com/example" },
+    }));
+
+    const enriched = await enrichPickWithGoogle({ ...PICK, googlePlaceId: "known-id" }, {
+      apiKey: "secret",
+      sessionId: "session-id",
+      fetch,
+    });
+
+    expect(enriched).toMatchObject({
+      kind: "google",
+      google: { currentOpeningHours: { openNow: true }, googleMapsUri: "https://maps.google.com/example" },
+    });
   });
 
   it("falls back to a Corpus-only Reveal for an ambiguous match", async () => {

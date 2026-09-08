@@ -21,9 +21,29 @@ const DETAILS_FIELDS = [
   "userRatingCount",
   "priceLevel",
   "regularOpeningHours",
+  "currentOpeningHours",
+  "googleMapsLinks",
   "attributions",
 ].join(",");
 const SEARCH_FIELDS = DETAILS_FIELDS.split(",").map((field) => `places.${field}`).join(",");
+const GENERIC_PLACE_NAME_WORDS = new Set([
+  "bar",
+  "bakery",
+  "cafe",
+  "coffee",
+  "comfort",
+  "cuisine",
+  "dining",
+  "eatery",
+  "filipino",
+  "food",
+  "foods",
+  "grill",
+  "house",
+  "kitchen",
+  "restaurant",
+  "the",
+]);
 
 interface GooglePlaceResponse {
   id?: string;
@@ -35,6 +55,9 @@ interface GooglePlaceResponse {
   userRatingCount?: number;
   priceLevel?: string;
   regularOpeningHours?: { weekdayDescriptions?: string[] };
+  currentOpeningHours?: { openNow?: boolean; weekdayDescriptions?: string[] };
+  googleMapsUri?: string;
+  googleMapsLinks?: { placeUri?: string };
   attributions?: Array<{ provider?: string; providerUri?: string }>;
 }
 
@@ -46,6 +69,7 @@ interface GooglePlacesDependencies {
   /** Called only for a uniquely validated match, and only with its Google ID. */
   rememberGooglePlaceId?: (placeId: string, googlePlaceId: string) => Promise<void>;
   observe?: (metric: GoogleRequestMetric) => void | Promise<void>;
+  timeoutMs?: number;
 }
 
 function normalisedWords(value: string) {
@@ -68,6 +92,19 @@ export function nameSimilarity(left: string, right: string) {
   const dice = (2 * intersection) / (a.size + b.size);
   const containment = intersection / Math.min(a.size, b.size);
   return Math.max(dice, containment * 0.9);
+}
+
+function brandAnchor(value: string) {
+  return normalisedWords(value).find((word) => (
+    word.length >= 4 && !GENERIC_PLACE_NAME_WORDS.has(word)
+  ));
+}
+
+function hasCloseBrandAnchor(left: string, right: string, distanceM: number) {
+  if (distanceM > 50) return false;
+  const leftAnchor = brandAnchor(left);
+  const rightAnchor = brandAnchor(right);
+  return Boolean(leftAnchor && rightAnchor && leftAnchor === rightAnchor);
 }
 
 export function distanceMetres(
@@ -94,6 +131,10 @@ function asEnrichment(response: GooglePlaceResponse): GoogleEnrichment | null {
     ratingCount: response.userRatingCount ?? null,
     priceLevel: response.priceLevel ?? null,
     regularOpeningHours: response.regularOpeningHours ?? null,
+    currentOpeningHours: response.currentOpeningHours ?? null,
+    // Google renamed this response field in 2026. Keep the stable domain name
+    // while accepting the legacy field during the provider transition.
+    googleMapsUri: response.googleMapsLinks?.placeUri ?? response.googleMapsUri ?? null,
     businessStatus: response.businessStatus ?? null,
     attributions: response.attributions ?? [],
   };
@@ -139,6 +180,7 @@ async function googleFetch<T>(
       "X-Goog-Api-Key": dependencies.apiKey,
       "X-Goog-FieldMask": fields,
     },
+    signal: AbortSignal.timeout(dependencies.timeoutMs ?? 3_500),
   });
   if (!response.ok) throw new Error(`Google Places returned ${response.status}`);
   return response.json() as Promise<T>;
@@ -178,7 +220,9 @@ function validatedMatches(place: Place, responses: GooglePlaceResponse[]) {
         { lat: place.lat, lng: place.lng },
         { lat: latitude, lng: longitude },
       );
-      if (similarity < 0.72 || distanceM > 200) return [];
+      const nameMatches = similarity >= 0.72
+        || hasCloseBrandAnchor(place.name, name, distanceM);
+      if (!nameMatches || distanceM > 200) return [];
       return [{ response, matchScore: similarity - distanceM / 1000 }];
     })
     .sort((left, right) => right.matchScore - left.matchScore);

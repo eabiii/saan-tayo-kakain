@@ -29,6 +29,8 @@ export interface GoogleEnrichment {
   ratingCount: number | null;
   priceLevel: string | null;
   regularOpeningHours: { weekdayDescriptions?: string[] } | null;
+  currentOpeningHours: { openNow?: boolean; weekdayDescriptions?: string[] } | null;
+  googleMapsUri: string | null;
   businessStatus: string | null;
   attributions: Array<{ provider?: string; providerUri?: string }>;
 }
