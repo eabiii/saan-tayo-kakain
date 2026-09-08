@@ -255,9 +255,9 @@ Wall-clock time from session creation to Pick is tracked in PostHog, segmented s
 | 0 | Repo, Tailwind + shadcn + token layer from `design/DESIGN.md`, Supabase project, schema, RLS, `lib/domain` ESLint boundary | **Done** — live project and migrations verified 2026-09-02 (§12) |
 | 0.5 | **Corpus spike** — FSQ OS vs Overture vs Google over three real barangays. Gates Phase 1 | **Done** — Overture chosen; 80% against Google in Kapitolyo (§12, ADR-0005 §Update) |
 | 1 | Corpus import + PostGIS radius query + cuisine normalisation onto the closed 8, **keyed off names, not provider categories** | **POC done and live-verified** — bounded BGC, Poblacion and Kapitolyo imported; broad ingestion and monthly refresh deferred |
-| 2 | Solo flow end to end: location → Mood → Pick → Reveal, incl. Google enrichment on the Pick and the attribution boundary | Partial — provider adapter and boundary done; solo flow not started |
+| 2 | Solo flow end to end: location → Mood → Pick → Reveal, incl. Google enrichment on the Pick and the attribution boundary | **Done** — production-shaped BGC/Poblacion/Kapitolyo flow, persisted top-five Picks, one-shot enrichment and Re-roll (§12) |
 | 3 | Selection algorithm: six mood rules, per-Participant summing, dietary gate. Unit tests throughout | **POC done** — deterministic top-five ranking and unit coverage |
-| 4 | Identity: anonymous auth on the cookie mechanism, verified on a real iOS device **and inside Messenger's in-app browser** | Not started |
+| 4 | Identity: anonymous auth on the cookie mechanism, verified on a real iOS device **and inside Messenger's in-app browser** | **Partially complete** — cookie bootstrap and in-memory refresh landed and passed local integration; real-device validation remains mandatory |
 | 5 | Group sessions: create, share, join, lobby, Realtime, connection states, advisory gating, host-only pick and re-roll | Not started |
 | 6 | Memory: arrival, visits, already-tried counts, history, sentiment prompt on next open | Not started |
 | 6.5 | **Submissions** — `places.status`, dedup check, `submit_place`, promotion inside `confirm_arrival`, the dietary fail-closed gate, and the *"Wala dito? Idagdag."* flow | Not started · ADR-0008 |
@@ -429,3 +429,19 @@ plan, and anything that deviated from it.
 **Live verification:** the current public Overture extracts accepted 1,533 records for BGC, 2,066 for Poblacion, and 1,479 for Kapitolyo. All three were applied to a disposable Supabase project. `scripts/corpus/verify-poc.sql` returned no failures, confirming more than 20 Sakay candidates around every representative centre and no values outside the owned Cuisine or Dietary taxonomies.
 
 **Still deferred:** broad Metro Manila ingestion, monthly refresh automation, the Phase 2 Reveal integration, and PostHog alerting.
+
+### 2026-09-06 — Phase 2: Solo Pick and Reveal
+
+**Landed:** the cookie-backed anonymous Person bootstrap; in-memory access-token provider; supported-area and preference validation; solo Session creation; deterministic, idempotent top-five Pick persistence; active-rank restore; atomic Re-roll; one-shot Google enrichment with timeout and closed-Place fallback; responsive Location, Mood and Reveal screens; public Terms and Privacy drafts; and mobile/desktop Playwright coverage. `confirm_arrival` now resolves the Place at the active rank. Direct Participant insertion into an unshared Session was tightened after the integration pass exposed that a known Session UUID could otherwise manufacture membership.
+
+**Verified:** ESLint and strict TypeScript clean; 40 unit tests; six pgTAP database assertions against local Supabase; six Chromium E2E scenarios across mobile and desktop; and a production webpack build. A local route pass proved durable Person identity with refresh-token rotation, the exact three-field auth response, HttpOnly/SameSite/Path/max-age cookie flags, idempotent Pick retries, Corpus-only reload, enrichment `200 → 409`, forged Session `404`, non-Host Re-roll `403`, concurrent Re-roll ranks `1,2`, and exhaustion at rank 4. The seeded local Pick recorded `Server-Timing: pick;dur=279.8`, below the 400 ms target without making CI depend on wall-clock timing.
+
+**Still required:** production anonymous sign-in must be enabled; the Phase 4 iOS Safari and Messenger real-device checks remain open; and the Terms/Privacy drafts require product and legal review before public deployment. The provisional-color risk remains: opening state is neutral text inside the attributed surface, so Phase 2 ships no green status chip. Broad Metro Manila ingestion and monthly refresh remain deferred.
+
+**Environment note:** Next's default Turbopack build panicked in this container because its CSS worker was forbidden from binding a local port. The same production build passed under webpack. Chromium also needed its Linux shared libraries supplied from temporary packages because non-interactive sudo is unavailable; all six browser cases then passed.
+
+### 2026-09-06 — Phase 2 worktree review follow-up
+
+**Addressed:** refresh-token rotation now survives a failed Profile upsert; Pick, enrichment, and Re-roll share one Participant/Host authorization boundary; desktop Location prioritises manual area selection; phone decision actions stay in the thumb zone; the app shell carries Kain / History / Profile navigation; and Reveal now uses separate phone and desktop choreography. History and Profile routes expose honest placeholder states without claiming their later phases are complete.
+
+**Coverage added:** a regression test fixes the identity failure path, and `npm run test:integration` exercises the real route handlers against local Supabase while asserting unprivileged RLS, forged Session rejection, idempotent Pick, Host-only Re-roll, and Visit privacy. The integration pass remains pending in a Docker-enabled environment; this WSL instance cannot inspect the local Supabase containers. Eight mobile/desktop Chromium scenarios passed after supplying browser libraries from temporary, non-root packages.

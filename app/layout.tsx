@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Lexend, Be_Vietnam_Pro } from "next/font/google";
 import "./globals.css";
+import { IdentityProvider } from "@/components/auth/identity-provider";
+import { AppNav } from "@/components/ui/app-nav";
 
 // Self-hosted and subset by next/font. Two families are unbudgeted against
 // PLAN.md §7 — measure before Phase 8.
@@ -36,7 +38,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${lexend.variable} ${beVietnamPro.variable}`}>
-      <body>{children}</body>
+      <body>
+        <AppNav />
+        <IdentityProvider>{children}</IdentityProvider>
+      </body>
     </html>
   );
 }

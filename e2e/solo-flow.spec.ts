@@ -1,0 +1,125 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const places = Array.from({ length: 5 }, (_, rank) => ({
+  sessionId: "session-1",
+  rank,
+  alreadyTriedCount: rank === 0 ? 1 : 0,
+  canReroll: rank < 4,
+  place: {
+    id: `place-${rank}`,
+    googlePlaceId: null,
+    status: "live",
+    submittedBy: null,
+    name: `Kainan ${rank + 1}`,
+    lat: 14.5465,
+    lng: 121.0455,
+    distanceM: 250 + rank * 50,
+    cuisines: ["filipino"],
+    priceBand: 1,
+    rating: null,
+    ratingCount: null,
+    isFullMeal: true,
+    isQuickService: false,
+    dietaryConflicts: [],
+  },
+}));
+
+async function mockApi(page: Page) {
+  let rank = 0;
+  let enrichmentCalls = 0;
+  await page.route("**/api/auth/session", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ accessToken: "memory-only", expiresAt: Math.floor(Date.now() / 1000) + 3600, personId: "person-1" }),
+    headers: { "set-cookie": "stk-refresh-token=opaque; HttpOnly; SameSite=Lax; Path=/" },
+  }));
+  await page.route("**/api/sessions/solo", (route) => route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ sessionId: "session-1" }) }));
+  await page.route("**/api/sessions/session-1/pick", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(places[rank]) }));
+  await page.route("**/api/sessions/session-1/enrichment", (route) => {
+    enrichmentCalls += 1;
+    return route.fulfill({
+      status: enrichmentCalls === 1 ? 200 : 409,
+      contentType: "application/json",
+      body: JSON.stringify(enrichmentCalls === 1
+        ? { pick: places[rank], enrichment: null, replacedClosedPick: false }
+        : { error: { code: "enrichment-already-attempted", message: "attempted" } }),
+    });
+  });
+  await page.route("**/api/sessions/session-1/reroll", (route) => {
+    if (rank >= 4) return route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ error: { code: "no-more-picks", message: "Iyon na ang huling Pick." } }) });
+    rank += 1;
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(places[rank]) });
+  });
+  return { enrichmentCalls: () => enrichmentCalls };
+}
+
+test("geolocation, single Mood, preferences, Reveal, reload, and Re-roll exhaustion", async ({ page, context }) => {
+  const api = await mockApi(page);
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: 14.5467, longitude: 121.0457 });
+  await page.goto("/kain");
+  await page.getByRole("button", { name: "Gamitin ang location ko" }).click();
+  await expect(page.getByText("Nahanap ka namin sa BGC.")).toBeVisible();
+  await page.getByRole("button", { name: "Tuloy" }).click();
+
+  await page.getByText("Tipid Mode", { exact: true }).click();
+  await page.getByText("Masarap Lang", { exact: true }).click();
+  await expect(page.locator('input[name="mood"]:checked')).toHaveValue("masarap-lang");
+  await page.getByRole("button", { name: "Korean" }).first().click();
+  await page.getByRole("button", { name: "Korean" }).last().click();
+  await expect(page.getByRole("button", { name: "Korean" }).first()).toHaveAttribute("aria-pressed", "false");
+
+  await page.getByRole("button", { name: "Piliin na!" }).click();
+  await expect(page.getByRole("heading", { name: "Dito na tayo!" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Kainan 1", exact: true })).toBeVisible();
+  expect(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }))).toEqual({ local: 0, session: 0 });
+
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Kainan 1", exact: true })).toBeVisible();
+  expect(api.enrichmentCalls()).toBe(2);
+  for (let pick = 2; pick <= 5; pick += 1) {
+    await page.getByRole("button", { name: "Re-roll", exact: true }).click();
+    await expect(page.getByRole("heading", { name: `Kainan ${pick}`, exact: true })).toBeVisible();
+  }
+  await expect(page.getByRole("button", { name: "Wala nang Re-roll" })).toBeDisabled();
+  expect(api.enrichmentCalls()).toBe(2);
+});
+
+test("permission denial keeps manual areas usable", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/kain");
+  await page.getByRole("button", { name: "Gamitin ang location ko" }).click();
+  await expect(page.getByText("Okay lang—pili ka lang ng area sa ibaba.")).toBeVisible();
+  await page.getByRole("button", { name: "Kapitolyo" }).click();
+  await expect(page.getByRole("button", { name: "Tuloy" })).toBeEnabled();
+});
+
+test("location priority, navigation, and decision actions respond by viewport", async ({ page }, testInfo) => {
+  await mockApi(page);
+  await page.goto("/kain");
+
+  await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link")).toHaveText(["Kain", "History", "Profile"]);
+  await expect(page.getByRole("link", { name: "Kain", exact: true })).toHaveAttribute("aria-current", "page");
+
+  const locateBox = await page.getByRole("button", { name: "Gamitin ang location ko" }).boundingBox();
+  const areaBox = await page.getByRole("button", { name: "BGC" }).boundingBox();
+  expect(locateBox).not.toBeNull();
+  expect(areaBox).not.toBeNull();
+  if (testInfo.project.name === "desktop-chromium") {
+    expect(areaBox!.y).toBeLessThan(locateBox!.y);
+  } else {
+    expect(locateBox!.y).toBeLessThan(areaBox!.y);
+  }
+
+  await page.getByRole("button", { name: "BGC" }).click();
+  const actionBar = page.getByRole("button", { name: "Tuloy" }).locator("..");
+  await expect(actionBar).toHaveCSS("position", testInfo.project.name === "desktop-chromium" ? "static" : "fixed");
+});
+
+test("reduced motion lands directly on the Reveal", async ({ page }) => {
+  await mockApi(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/sessions/session-1/reveal");
+  await expect(page.getByRole("heading", { name: "Dito na tayo!" })).toBeVisible();
+  await expect(page.locator("[aria-hidden].pointer-events-none")).toHaveCount(0);
+});
