@@ -38,6 +38,25 @@ export const REACH = {
 export type Reach = keyof typeof REACH;
 export type ReachMetres = (typeof REACH)[Reach];
 
+/** The deliberately bounded areas covered by the initial Corpus. */
+export const SUPPORTED_AREAS = ["bgc", "poblacion", "kapitolyo"] as const;
+export type SupportedArea = (typeof SUPPORTED_AREAS)[number];
+
+export interface Coordinates {
+  lat: number;
+  lng: number;
+}
+
+/** Everything needed to create a submitted solo Participant. */
+export interface SoloSessionInput {
+  coordinates: Coordinates;
+  area: SupportedArea;
+  reach: Reach;
+  mood: Mood;
+  cuisines: Cuisine[];
+  avoid: Cuisine[];
+}
+
 /** Sentiment: optional, frequently absent. Nothing load-bearing depends on it. */
 export const SENTIMENTS = ["loved", "ok", "bad"] as const;
 export type Sentiment = (typeof SENTIMENTS)[number];
@@ -116,4 +135,30 @@ export interface Participant {
   visitedPlaceIds: ReadonlySet<string>;
   /** Place ids this Participant marked `loved`. Feeds the Comfort Food rule. */
   lovedPlaceIds: ReadonlySet<string>;
+}
+
+/** The Corpus-only shape returned by Pick, reload, and Re-roll routes. */
+export interface PickView {
+  sessionId: string;
+  rank: number;
+  place: Place;
+  alreadyTriedCount: number;
+  canReroll: boolean;
+}
+
+export const API_ERROR_CODES = [
+  "unauthorized",
+  "forbidden",
+  "not-found",
+  "invalid-preferences",
+  "unsupported-area",
+  "no-candidates",
+  "no-more-picks",
+  "enrichment-already-attempted",
+  "internal-error",
+] as const;
+export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
+
+export interface ApiErrorBody {
+  error: { code: ApiErrorCode; message: string };
 }

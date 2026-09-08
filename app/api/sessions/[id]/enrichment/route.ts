@@ -1,0 +1,53 @@
+import { NextResponse } from "next/server";
+import { readPickView } from "@/lib/api/picks";
+import { apiError } from "@/lib/api/responses";
+import { authorizeHost } from "@/lib/api/session-authorization";
+import { enrichPickWithGoogle } from "@/lib/places/google/client";
+import { observeGoogleRequest } from "@/lib/places/google/observability";
+import { googlePlaceIdWriter } from "@/lib/places/google/persistence";
+import { createServiceClient } from "@/lib/supabase/server";
+
+interface Context { params: Promise<{ id: string }> }
+
+export async function POST(request: Request, context: Context) {
+  const { id } = await context.params;
+  const authorized = await authorizeHost(request, id, "Host lang ang puwedeng kumuha ng live na detalye.");
+  if ("response" in authorized) return authorized.response;
+  const { identity, session } = authorized;
+
+  const { data: claimed, error: claimError } = await identity.supabase.rpc("claim_google_enrichment", { p_session_id: id });
+  if (claimError) return apiError("internal-error", "Hindi makuha ang live na detalye ngayon.");
+  if (!claimed) return apiError("enrichment-already-attempted", "Nakuha na ang live na detalye para sa Session na ito.");
+
+  const rank = session.current_pick_rank;
+  if (rank === null) return apiError("not-found", "Wala pang Pick ang Session na ito.");
+  let pick = await readPickView(identity.supabase, id, rank);
+  if (!pick) return apiError("not-found", "Hindi makita ang Pick na ito.");
+
+  const service = createServiceClient();
+  const enriched = await enrichPickWithGoogle(pick.place, {
+    apiKey: process.env.GOOGLE_PLACES_API_KEY ?? "",
+    sessionId: id,
+    enabled: process.env.ENRICH_WITH_GOOGLE !== "false",
+    rememberGooglePlaceId: googlePlaceIdWriter(service),
+    observe: observeGoogleRequest,
+  });
+
+  if (
+    enriched.kind === "google"
+    && (enriched.google.businessStatus === "CLOSED_TEMPORARILY"
+      || enriched.google.businessStatus === "CLOSED_PERMANENTLY")
+  ) {
+    const { data: fallbackRank, error } = await identity.supabase.rpc("advance_pick", { p_session_id: id });
+    if (error) return apiError("no-candidates", "Mukhang sarado ang mga Pick dito. Subukan ang ibang area o Reach.");
+    pick = await readPickView(identity.supabase, id, fallbackRank);
+    if (!pick) return apiError("no-candidates", "Mukhang sarado ang mga Pick dito. Subukan ang ibang area o Reach.");
+    return NextResponse.json({ pick, enrichment: null, replacedClosedPick: true });
+  }
+
+  return NextResponse.json({
+    pick,
+    enrichment: enriched.kind === "google" ? enriched.google : null,
+    replacedClosedPick: false,
+  });
+}
