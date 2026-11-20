@@ -7,6 +7,7 @@ import { PreferenceFields } from "@/components/kain/preference-fields";
 import { ConnectionBanner } from "@/components/lobby/connection-banner";
 import { useLiveSession } from "@/components/lobby/use-live-session";
 import { makeSelectionsDisjoint } from "@/lib/domain/solo";
+import type { Avatar } from "@/lib/domain/avatar";
 import type { Cuisine, Mood } from "@/lib/domain/types";
 
 interface LobbyView {
@@ -17,8 +18,18 @@ interface LobbyView {
   viewerIsHost: boolean;
   joinCode: string | null;
   me: { displayName: string | null; ready: boolean; mood: Mood | null; cuisines: Cuisine[]; avoid: Cuisine[] } | null;
-  participants: { displayName: string | null; ready: boolean; isHost: boolean }[];
+  participants: { displayName: string | null; ready: boolean; isHost: boolean; avatar: Avatar }[];
 }
+
+// One pair of layer-1 token roles per colour index (see AVATAR_COLOUR_COUNT).
+const AVATAR_STYLES = [
+  "bg-primary-container text-on-primary-container",
+  "bg-secondary-container text-on-secondary-container",
+  "bg-tertiary-container text-on-tertiary-container",
+  "bg-primary-fixed text-on-primary-fixed",
+  "bg-secondary-fixed text-on-secondary-fixed",
+  "bg-tertiary-fixed text-on-tertiary-fixed",
+];
 
 export function Lobby({ sessionId, realtimeEnabled }: { sessionId: string; realtimeEnabled: boolean }) {
   const router = useRouter();
@@ -208,7 +219,10 @@ export function Lobby({ sessionId, realtimeEnabled }: { sessionId: string; realt
       <ul className="mt-8 space-y-3">
         {lobby?.participants.map((participant, index) => (
           <li className="flex min-h-touch-target-min items-center justify-between rounded-lg border border-outline-variant bg-surface-container-lowest px-4" key={index}>
-            <span className="font-semibold">{participant.displayName ?? "Kasama"}</span>
+            <span className="flex items-center gap-3">
+              <span aria-hidden="true" className={`flex size-10 shrink-0 items-center justify-center rounded-full text-label-sm font-semibold ${AVATAR_STYLES[participant.avatar.colour % AVATAR_STYLES.length]}`} data-testid="avatar">{participant.avatar.initials}</span>
+              <span className="font-semibold">{participant.displayName ?? "Kasama"}</span>
+            </span>
             <span className={participant.ready ? "text-primary" : "text-on-surface-variant"}>{participant.ready ? "Ready" : "Nag-iisip pa"}</span>
           </li>
         ))}

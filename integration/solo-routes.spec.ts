@@ -157,7 +157,8 @@ test("a Party of 2 or more creates a lobby with the Host Ready, and the name is 
 
   const lobby = await hostContext.get(`/api/sessions/${sessionId}/lobby`, { headers: bearer(host) });
   expect(lobby.status()).toBe(200);
-  await expect(lobby.json()).resolves.toEqual({
+  const lobbyBody = await lobby.json();
+  expect(lobbyBody).toEqual({
     sessionId,
     status: "open",
     expectedSize: 3,
@@ -165,8 +166,12 @@ test("a Party of 2 or more creates a lobby with the Host Ready, and the name is 
     viewerIsHost: true,
     joinCode: null,
     me: { displayName: "Ana", ready: true, mood: "masarap-lang", cuisines: ["filipino"], avoid: [] },
-    participants: [{ displayName: "Ana", ready: true, isHost: true }],
+    participants: [{ displayName: "Ana", ready: true, isHost: true, avatar: { initials: "A", colour: expect.any(Number) } }],
   });
+  // The avatar is derived server-side; no person id reaches the client.
+  const hostPersonId = (await service.from("participants").select("user_id").eq("session_id", sessionId).single()).data?.user_id as string;
+  expect(JSON.stringify(lobbyBody)).not.toContain(hostPersonId);
+  expect(lobbyBody.participants[0].avatar.colour).toBeLessThan(6);
 
   const outsiderLobby = await outsiderContext.get(`/api/sessions/${sessionId}/lobby`, { headers: bearer(outsider) });
   expect(outsiderLobby.status()).toBe(404);

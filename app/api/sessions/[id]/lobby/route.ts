@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api/responses";
+import { avatarFor } from "@/lib/domain/avatar";
 import { authorizeParticipant } from "@/lib/api/session-authorization";
 
 export const runtime = "nodejs";
@@ -27,6 +28,8 @@ export async function GET(request: Request, context: Context) {
       displayName: row.display_name as string | null,
       ready: row.mood !== null && row.submitted_at !== null,
       isHost: row.user_id === session.host_id,
+      // Derived here so the person id never reaches the client.
+      avatar: avatarFor(row.user_id as string, row.display_name as string | null),
     }))
     .sort((a, b) => Number(b.isHost) - Number(a.isHost));
 

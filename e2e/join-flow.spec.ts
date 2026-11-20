@@ -139,6 +139,9 @@ test("a Joiner cold-opens the link and becomes Ready; the Host's lobby shows the
   await expect(hostPage.getByText("2 of 2 ready")).toBeVisible();
   await expect(hostPage.getByText("Ben", { exact: true })).toBeVisible();
   await expect(hostPage.getByText("Nag-iisip pa")).toHaveCount(0);
+  // Each Participant shows an initials avatar.
+  await expect(hostPage.getByTestId("avatar")).toHaveCount(2);
+  await expect(hostPage.getByTestId("avatar").filter({ hasText: "B" })).toBeVisible();
 });
 
 test("the Host picks with a confirm while someone is deciding; the Joiner reaches the same Pick with Re-roll locked", async ({ browser }, testInfo) => {
