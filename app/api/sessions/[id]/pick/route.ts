@@ -18,7 +18,8 @@ export async function GET(request: Request, context: Context) {
   const rank = authorized.session.current_pick_rank;
   if (rank === null) return apiError("not-found", "Wala pang Pick ang Session na ito.");
   const pick = await readPickView(authorized.identity.supabase, id, rank);
-  return pick ? NextResponse.json(pick) : apiError("not-found", "Hindi makita ang Pick na ito.");
+  if (!pick) return apiError("not-found", "Hindi makita ang Pick na ito.");
+  return NextResponse.json({ ...pick, viewerIsHost: authorized.session.host_id === authorized.identity.personId });
 }
 
 export async function POST(request: Request, context: Context) {
@@ -36,32 +37,40 @@ export async function POST(request: Request, context: Context) {
     return response;
   }
 
-  const [{ data: candidateRows, error: candidateError }, { data: participantRow }, { data: profileRow }, { data: visits }] = await Promise.all([
+  // Reading every Participant's Dietary and Visits needs the service client; the
+  // rows stay server-side and only counts reach the client.
+  const service = createServiceClient();
+  const [{ data: candidateRows, error: candidateError }, { data: participantRows }] = await Promise.all([
     identity.supabase.rpc("candidates_for_session", { p_session_id: id }),
-    identity.supabase.from("participants").select("mood,cuisines,avoid").eq("session_id", id).eq("user_id", identity.personId).single(),
-    identity.supabase.from("profiles").select("display_name,dietary").eq("id", identity.personId).single(),
-    identity.supabase.from("visits").select("place_id,sentiment").eq("user_id", identity.personId),
+    service.from("participants").select("user_id,mood,cuisines,avoid,submitted_at").eq("session_id", id),
   ]);
-  if (candidateError || !participantRow || !profileRow) return apiError("internal-error", "Hindi makapag-Pick ngayon.");
+  const ready = (participantRows ?? []).filter((row) => row.mood !== null && row.submitted_at !== null);
+  if (candidateError || ready.length === 0) return apiError("internal-error", "Hindi makapag-Pick ngayon.");
 
-  const visitedPlaceIds = new Set((visits ?? []).map((visit) => visit.place_id));
-  const lovedPlaceIds = new Set((visits ?? []).filter((visit) => visit.sentiment === "loved").map((visit) => visit.place_id));
-  const participant: Participant = {
-    person: {
-      id: identity.personId,
-      displayName: profileRow.display_name,
-      dietary: profileRow.dietary as Dietary[],
-    },
-    mood: participantRow.mood as Mood,
-    cuisines: participantRow.cuisines as Cuisine[],
-    avoid: participantRow.avoid as Cuisine[],
-    visitedPlaceIds,
-    lovedPlaceIds,
-  };
-  const ranked = rankPlaces((candidateRows ?? []).map((row: Record<string, unknown>) => databasePlaceToDomain(row)), [participant]);
+  const readyIds = ready.map((row) => row.user_id as string);
+  const [{ data: profileRows }, { data: visits }] = await Promise.all([
+    service.from("profiles").select("id,display_name,dietary").in("id", readyIds),
+    service.from("visits").select("user_id,place_id,sentiment").in("user_id", readyIds),
+  ]);
+  const participants: Participant[] = ready.map((row) => {
+    const profile = profileRows?.find((candidate) => candidate.id === row.user_id);
+    const own = (visits ?? []).filter((visit) => visit.user_id === row.user_id);
+    return {
+      person: {
+        id: row.user_id as string,
+        displayName: profile?.display_name ?? null,
+        dietary: (profile?.dietary ?? []) as Dietary[],
+      },
+      mood: row.mood as Mood,
+      cuisines: row.cuisines as Cuisine[],
+      avoid: row.avoid as Cuisine[],
+      visitedPlaceIds: new Set(own.map((visit) => visit.place_id)),
+      lovedPlaceIds: new Set(own.filter((visit) => visit.sentiment === "loved").map((visit) => visit.place_id)),
+    };
+  });
+  const ranked = rankPlaces((candidateRows ?? []).map((row: Record<string, unknown>) => databasePlaceToDomain(row)), participants);
   if (ranked.length === 0) return apiError("no-candidates", "Walang sapat na Kainan dito. Pumili ng ibang area o Reach.");
 
-  const service = createServiceClient();
   const { error: insertError } = await service.from("picks").insert(ranked.map((pick) => ({
     session_id: id,
     place_id: pick.place.id,

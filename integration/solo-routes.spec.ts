@@ -401,3 +401,64 @@ test("an expired link says session-expired with only the area, and a picked link
   await hostContext.dispose();
   await lateContext.dispose();
 });
+
+test("a group Pick scores every Ready Participant, ignores deciding ones, and any Dietary eliminates a Place", async ({ baseURL }) => {
+  const hostContext = await playwrightRequest.newContext({ baseURL });
+  const joinerContext = await playwrightRequest.newContext({ baseURL });
+  const deciderContext = await playwrightRequest.newContext({ baseURL });
+  const host = await bootstrapIdentity(hostContext);
+  const joiner = await bootstrapIdentity(joinerContext);
+  const decider = await bootstrapIdentity(deciderContext);
+
+  const created = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 3, displayName: "Ana" } });
+  const { sessionId } = await created.json() as { sessionId: string };
+  const soloHost = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: groupBody });
+  const { sessionId: soloId } = await soloHost.json() as { sessionId: string };
+
+  // Alone, Integration Kainan 1 wins: highest rating and nearest.
+  const alone = await hostContext.post(`/api/sessions/${soloId}/pick`, { headers: bearer(host) });
+  const aloneBody = await alone.json();
+  expect(aloneBody.place.name).toBe("Integration Kainan 1");
+
+  const now = new Date().toISOString();
+  const { error: seedError } = await service.from("participants").insert([
+    { session_id: sessionId, user_id: joiner.personId, display_name: "Ben", mood: "masarap-lang", cuisines: ["filipino"], submitted_at: now },
+    { session_id: sessionId, user_id: decider.personId, display_name: "Cy", mood: null, cuisines: [], submitted_at: null },
+  ]);
+  expect(seedError).toBeNull();
+  // The Joiner's Dietary conflicts with the top Place only.
+  await service.from("places").update({ dietary_conflicts: ["halal"] }).eq("id", PLACE_IDS[0]);
+  await service.from("profiles").update({ dietary: ["halal"] }).eq("id", joiner.personId);
+  await service.from("visits").insert({ user_id: joiner.personId, session_id: soloId, place_id: PLACE_IDS[1] });
+
+  const forbidden = await joinerContext.post(`/api/sessions/${sessionId}/pick`, { headers: bearer(joiner) });
+  expect(forbidden.status()).toBe(403);
+
+  const pick = await hostContext.post(`/api/sessions/${sessionId}/pick`, { headers: bearer(host) });
+  expect(pick.status()).toBe(200);
+  const body = await pick.json();
+  expect(body.place.name).not.toBe("Integration Kainan 1");
+  // Group "already tried" stays a count and never names a Participant.
+  expect(JSON.stringify(body)).not.toContain(joiner.personId);
+
+  const { data: picks } = await service.from("picks").select("place_id,score_breakdown").eq("session_id", sessionId);
+  expect(picks?.some((row) => row.place_id === PLACE_IDS[0])).toBe(false);
+  for (const row of picks ?? []) {
+    const ids = (row.score_breakdown as { participantScores: { participantId: string }[] }).participantScores.map((score) => score.participantId).sort();
+    expect(ids).toEqual([host.personId, joiner.personId].sort());
+  }
+  const second = picks?.find((row) => row.place_id === PLACE_IDS[1]);
+  expect((second?.score_breakdown as { alreadyTriedCount: number }).alreadyTriedCount).toBe(1);
+
+  // A Joiner reads the same Pick, and is told they are not the Host.
+  const joinerRead = await joinerContext.get(`/api/sessions/${sessionId}/pick`, { headers: bearer(joiner) });
+  expect(joinerRead.status()).toBe(200);
+  await expect(joinerRead.json()).resolves.toMatchObject({ rank: 0, viewerIsHost: false, place: { name: body.place.name } });
+  const hostRead = await hostContext.get(`/api/sessions/${sessionId}/pick`, { headers: bearer(host) });
+  await expect(hostRead.json()).resolves.toMatchObject({ viewerIsHost: true });
+
+  await service.from("places").update({ dietary_conflicts: [] }).eq("id", PLACE_IDS[0]);
+  await hostContext.dispose();
+  await joinerContext.dispose();
+  await deciderContext.dispose();
+});
