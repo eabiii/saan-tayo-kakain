@@ -38,6 +38,13 @@ export function Join({ code }: { code: string }) {
       });
       const body = await response.json();
       if (response.ok) {
+        if (body.returning) {
+          // Already in: never show a form whose submit can't succeed.
+          if (body.state === "picked") { router.replace(`/sessions/${body.sessionId}/reveal`); return; }
+          if (body.state === "open") { router.replace(`/sessions/${body.sessionId}/lobby`); return; }
+          setPhase({ kind: "dead-end", code: "session-expired", message: "Tapos na ang session na 'to." });
+          return;
+        }
         setPhase({ kind: "preferences", sessionId: body.sessionId });
         return;
       }

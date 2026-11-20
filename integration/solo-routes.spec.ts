@@ -265,7 +265,7 @@ test("join, submit, and lobby outcomes", async ({ baseURL }) => {
     data: { displayName: "Ben", userId: host.personId, sessionId: "00000000-0000-0000-0000-000000000000" },
   });
   expect(joined.status()).toBe(200);
-  await expect(joined.json()).resolves.toEqual({ sessionId });
+  await expect(joined.json()).resolves.toEqual({ sessionId, returning: false, state: "open" });
   const again = await joinerContext.post(`/api/join/${code}`, { headers: bearer(joiner), data: { displayName: "Ben" } });
   expect(again.status()).toBe(200);
   const { data: rows } = await service.from("participants").select("user_id,display_name,mood").eq("session_id", sessionId);
@@ -401,6 +401,47 @@ test("an expired link says session-expired with only the area, and a picked link
 
   await hostContext.dispose();
   await lateContext.dispose();
+});
+
+test("a returning Participant is told the Session state, and re-joining adds no row", async ({ baseURL }) => {
+  const hostContext = await playwrightRequest.newContext({ baseURL });
+  const joinerContext = await playwrightRequest.newContext({ baseURL });
+  const host = await bootstrapIdentity(hostContext);
+  const joiner = await bootstrapIdentity(joinerContext);
+
+  const create = async () => {
+    const created = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 2, displayName: "Ana" } });
+    const { sessionId } = await created.json() as { sessionId: string };
+    const shared = await hostContext.post(`/api/sessions/${sessionId}/share`, { headers: bearer(host) });
+    const { code } = await shared.json() as { code: string };
+    const joined = await joinerContext.post(`/api/join/${code}`, { headers: bearer(joiner), data: { displayName: "Ben" } });
+    expect(joined.status()).toBe(200);
+    return { sessionId, code };
+  };
+  const rejoin = async (code: string) => {
+    const response = await joinerContext.post(`/api/join/${code}`, { headers: bearer(joiner) });
+    expect(response.status()).toBe(200);
+    return response.json();
+  };
+
+  const open = await create();
+  await expect(rejoin(open.code)).resolves.toEqual({ sessionId: open.sessionId, returning: true, state: "open" });
+
+  const pick = await hostContext.post(`/api/sessions/${open.sessionId}/pick`, { headers: bearer(host) });
+  expect(pick.status()).toBe(200);
+  await expect(rejoin(open.code)).resolves.toEqual({ sessionId: open.sessionId, returning: true, state: "picked" });
+
+  const expired = await create();
+  await service.from("sessions").update({ expires_at: new Date(Date.now() - 60_000).toISOString() }).eq("id", expired.sessionId);
+  await expect(rejoin(expired.code)).resolves.toEqual({ sessionId: expired.sessionId, returning: true, state: "expired" });
+
+  for (const { sessionId } of [open, expired]) {
+    const { data: rows } = await service.from("participants").select("user_id").eq("session_id", sessionId);
+    expect(rows).toHaveLength(2);
+  }
+
+  await hostContext.dispose();
+  await joinerContext.dispose();
 });
 
 test("a group Pick scores every Ready Participant, ignores deciding ones, and any Dietary eliminates a Place", async ({ baseURL }) => {

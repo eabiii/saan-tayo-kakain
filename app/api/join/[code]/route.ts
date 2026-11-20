@@ -33,9 +33,11 @@ export async function POST(request: Request, context: Context) {
     .eq("session_id", session.id)
     .eq("user_id", identity.personId)
     .maybeSingle();
-  if (existing) return NextResponse.json({ sessionId: session.id });
+  const expired = session.status === "expired" || new Date(session.expires_at as string).getTime() <= Date.now();
+  // A returning Participant is told where the Session stands so the client can route them.
+  if (existing) return NextResponse.json({ sessionId: session.id, returning: true, state: expired ? "expired" : session.status === "open" ? "open" : "picked" });
 
-  if (session.status === "expired" || new Date(session.expires_at as string).getTime() <= Date.now()) {
+  if (expired) {
     return apiError("session-expired", "Tapos na ang session na 'to.");
   }
   if (session.status !== "open") return apiError("session-picked", "Napili na ang Kainan. Tingnan na lang ang Reveal.");
@@ -63,5 +65,5 @@ export async function POST(request: Request, context: Context) {
     display_name: displayName,
   });
   if (insertError && insertError.code !== "23505") return apiError("internal-error", "Hindi ka maisama sa Session ngayon.");
-  return NextResponse.json({ sessionId: session.id });
+  return NextResponse.json({ sessionId: session.id, returning: false, state: "open" });
 }
