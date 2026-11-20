@@ -141,6 +141,9 @@ export interface Participant {
   lovedPlaceIds: ReadonlySet<string>;
 }
 
+export const SESSION_STATUSES = ["open", "picked", "confirmed", "expired"] as const;
+export type SessionStatus = (typeof SESSION_STATUSES)[number];
+
 /** The Corpus-only shape returned by Pick, reload, and Re-roll routes. */
 export interface PickView {
   sessionId: string;

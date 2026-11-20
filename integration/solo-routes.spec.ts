@@ -172,7 +172,7 @@ test("a Party of 2 or more creates a lobby with the Host Ready, and the name is 
     viewerIsHost: true,
     joinCode: null,
     me: { displayName: "Ana", ready: true, mood: "masarap-lang", cuisines: ["filipino"], avoid: [] },
-    participants: [{ displayName: "Ana", ready: true, isHost: true, avatar: { initials: "A", colour: expect.any(Number) } }],
+    participants: [{ key: expect.any(String), displayName: "Ana", ready: true, isHost: true, avatar: { initials: "A", colour: expect.any(Number) } }],
   });
   // The avatar is derived server-side; no person id reaches the client.
   const hostPersonId = (await service.from("participants").select("user_id").eq("session_id", sessionId).single()).data?.user_id as string;

@@ -31,3 +31,8 @@ function hash(input: string): number {
 export function avatarFor(id: string, displayName: string | null): Avatar {
   return { initials: initialsOf(displayName), colour: hash(id) % AVATAR_COLOUR_COUNT };
 }
+
+/** A stable React key for one Participant in one Session. A hash, so the person id never reaches the client. */
+export function participantKey(sessionId: string, id: string): string {
+  return hash(`${sessionId}:${id}`).toString(16);
+}

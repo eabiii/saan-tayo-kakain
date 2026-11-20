@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api/responses";
-import { avatarFor } from "@/lib/domain/avatar";
+import { isReady } from "@/lib/api/participants";
+import { avatarFor, participantKey } from "@/lib/domain/avatar";
+import type { SessionStatus } from "@/lib/domain/types";
 import { authorizeParticipant } from "@/lib/api/session-authorization";
 
 export const runtime = "nodejs";
@@ -25,8 +27,9 @@ export async function GET(request: Request, context: Context) {
   const own = rows.find((row) => row.user_id === identity.personId);
   const participants = rows
     .map((row) => ({
+      key: participantKey(id, row.user_id as string),
       displayName: row.display_name as string | null,
-      ready: row.mood !== null && row.submitted_at !== null,
+      ready: isReady(row),
       isHost: row.user_id === session.host_id,
       // Derived here so the person id never reaches the client.
       avatar: avatarFor(row.user_id as string, row.display_name as string | null),
@@ -36,12 +39,12 @@ export async function GET(request: Request, context: Context) {
   return NextResponse.json({
     sessionId: id,
     expectedSize: sessionRow.expected_size as number,
-    status: session.status as string,
+    status: session.status as SessionStatus,
     viewerIsHost,
     joinCode: viewerIsHost ? (sessionRow.join_code as string | null) : null,
     me: own ? {
       displayName: own.display_name as string | null,
-      ready: own.mood !== null && own.submitted_at !== null,
+      ready: isReady(own),
       mood: own.mood as string | null,
       cuisines: own.cuisines as string[],
       avoid: own.avoid as string[],

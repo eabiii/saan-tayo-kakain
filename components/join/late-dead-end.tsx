@@ -4,7 +4,7 @@ import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useIdentity } from "@/components/auth/identity-provider";
-import { corpusMapsUrl, formatDistance } from "@/components/reveal/reveal";
+import { corpusMapsUrl, formatDistance } from "@/lib/places/pick-display";
 import type { PickView, Reach, SupportedArea } from "@/lib/domain/types";
 
 type Late =
@@ -54,7 +54,7 @@ export function LateDeadEnd({ code }: { code: string }) {
         <p className="mt-2 text-on-surface-variant">{formatDistance(late.pick.place.distanceM)} away</p>
       </section>
       <div className="mt-6 md:flex md:justify-end">
-        <a className="inline-flex min-h-decider-height w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 font-semibold text-on-primary md:w-auto" href={corpusMapsUrl(late.pick as PickView)} rel="noreferrer" target="_blank">
+        <a className="inline-flex min-h-decider-height w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 font-semibold text-on-primary md:w-auto" href={corpusMapsUrl(late.pick)} rel="noreferrer" target="_blank">
           Open in Maps <ExternalLink aria-hidden size={18} />
         </a>
       </div>

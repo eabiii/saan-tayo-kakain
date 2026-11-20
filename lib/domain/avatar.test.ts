@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AVATAR_COLOUR_COUNT, avatarFor, initialsOf } from "./avatar";
+import { AVATAR_COLOUR_COUNT, avatarFor, initialsOf, participantKey } from "./avatar";
 
 describe("initialsOf", () => {
   it("uses the first letter of a one-word name", () => {
@@ -32,5 +32,14 @@ describe("avatarFor", () => {
   });
   it("never carries the id itself", () => {
     expect(Object.values(avatarFor("secret-id", "Ana")).join("|")).not.toContain("secret-id");
+  });
+});
+
+describe("participantKey", () => {
+  it("is stable for one Participant, differs between Participants, and does not contain the id", () => {
+    const id = "6f1c2d3e-aaaa-bbbb-cccc-1234567890ab";
+    expect(participantKey("session-1", id)).toBe(participantKey("session-1", id));
+    expect(participantKey("session-1", id)).not.toBe(participantKey("session-1", "another-person"));
+    expect(participantKey("session-1", id)).not.toContain(id);
   });
 });

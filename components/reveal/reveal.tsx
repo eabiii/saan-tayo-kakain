@@ -7,8 +7,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useIdentity } from "@/components/auth/identity-provider";
 import { ConnectionBanner } from "@/components/lobby/connection-banner";
 import { useLiveSession } from "@/components/lobby/use-live-session";
+import { useRefetchOnReturn } from "@/components/lobby/use-refetch-on-return";
 import { GoogleAttributedSurface } from "@/components/places/google-attributed-surface";
 import type { PickView } from "@/lib/domain/types";
+import { corpusMapsUrl, formatDistance } from "@/lib/places/pick-display";
 import type { GoogleEnrichment } from "@/lib/places/google/types";
 
 export function Reveal({ sessionId, realtimeEnabled }: { sessionId: string; realtimeEnabled: boolean }) {
@@ -41,18 +43,7 @@ export function Reveal({ sessionId, realtimeEnabled }: { sessionId: string; real
 
   const connection = useLiveSession({ sessionId, enabled: realtimeEnabled && pick !== null, tables: ["sessions"], refetch: refreshPick });
 
-  const hasPick = pick !== null;
-  useEffect(() => {
-    if (!hasPick) return;
-    const refetch = () => { void refreshPick().catch(() => undefined); };
-    const onVisibility = () => { if (document.visibilityState === "visible") refetch(); };
-    window.addEventListener("focus", refetch);
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      window.removeEventListener("focus", refetch);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, [hasPick, refreshPick]);
+  useRefetchOnReturn({ enabled: pick !== null, refetch: refreshPick });
 
   useEffect(() => {
     if (identityLoading) return;
@@ -250,14 +241,4 @@ function Celebration({ reducedMotion }: { reducedMotion: boolean }) {
   return <div aria-hidden className="pointer-events-none absolute inset-0">{pieces.map((piece) => (
     <motion.span animate={{ x: piece.x, y: piece.y, rotate: piece.rotate, opacity: [0, 1, 0] }} className={`absolute h-3 w-3 rounded-sm ${piece.className}`} initial={{ opacity: 0, y: 0 }} key={piece.className} transition={{ duration: 1.4, ease: "easeOut" }} />
   ))}</div>;
-}
-
-export function formatDistance(distanceM: number) {
-  return distanceM < 1000 ? `${Math.round(distanceM)}m` : `${(distanceM / 1000).toFixed(1)}km`;
-}
-
-export function corpusMapsUrl(pick: PickView) {
-  const query = encodeURIComponent(pick.place.name);
-  if (pick.place.googlePlaceId) return `https://www.google.com/maps/search/?api=1&query=${query}&query_place_id=${encodeURIComponent(pick.place.googlePlaceId)}`;
-  return `https://www.google.com/maps/search/?api=1&query=${pick.place.lat}%2C${pick.place.lng}`;
 }

@@ -92,7 +92,8 @@ test("geolocation, single Mood, preferences, Reveal, reload, and Re-roll exhaust
 test("a pick without the Host flag fails closed: no enrichment, no Re-roll", async ({ page }) => {
   const api = await mockApi(page);
   await page.route("**/api/sessions/session-1/pick", (route) => {
-    const { viewerIsHost: _omitted, ...withoutFlag } = places[0];
+    const withoutFlag: Record<string, unknown> = { ...places[0] };
+    delete withoutFlag.viewerIsHost;
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(withoutFlag) });
   });
   await page.goto("/sessions/session-1/reveal");
@@ -170,7 +171,7 @@ test("a Party of 3 asks for a name, then lands on a lobby showing 1 of 3 ready",
     body: JSON.stringify({
       sessionId: "session-2", expectedSize: 3, readyCount: 1, viewerIsHost: true, joinCode: null,
       me: { displayName: "Ana", ready: true, mood: "masarap-lang", cuisines: [], avoid: [] },
-      participants: [{ displayName: "Ana", ready: true, isHost: true, avatar: { initials: "A", colour: 0 } }],
+      participants: [{ key: "k1", displayName: "Ana", ready: true, isHost: true, avatar: { initials: "A", colour: 0 } }],
     }),
   }));
 
@@ -206,7 +207,7 @@ test("the Host taps Share once and sees the Join Code with a copyable link", asy
     body: JSON.stringify({
       sessionId: "session-2", expectedSize: 3, readyCount: 1, viewerIsHost: true, joinCode: null,
       me: { displayName: "Ana", ready: true, mood: "masarap-lang", cuisines: [], avoid: [] },
-      participants: [{ displayName: "Ana", ready: true, isHost: true, avatar: { initials: "A", colour: 0 } }],
+      participants: [{ key: "k1", displayName: "Ana", ready: true, isHost: true, avatar: { initials: "A", colour: 0 } }],
     }),
   }));
   await page.route("**/api/sessions/session-2/share", (route) => {

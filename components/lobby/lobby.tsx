@@ -6,19 +6,20 @@ import { useIdentity } from "@/components/auth/identity-provider";
 import { PreferenceFields } from "@/components/kain/preference-fields";
 import { ConnectionBanner } from "@/components/lobby/connection-banner";
 import { useLiveSession } from "@/components/lobby/use-live-session";
+import { useRefetchOnReturn } from "@/components/lobby/use-refetch-on-return";
 import { makeSelectionsDisjoint } from "@/lib/domain/solo";
 import type { Avatar } from "@/lib/domain/avatar";
-import type { Cuisine, Mood } from "@/lib/domain/types";
+import type { Cuisine, Mood, SessionStatus } from "@/lib/domain/types";
 
 interface LobbyView {
   sessionId: string;
-  status: string;
+  status: SessionStatus;
   expectedSize: number;
   readyCount: number;
   viewerIsHost: boolean;
   joinCode: string | null;
   me: { displayName: string | null; ready: boolean; mood: Mood | null; cuisines: Cuisine[]; avoid: Cuisine[] } | null;
-  participants: { displayName: string | null; ready: boolean; isHost: boolean; avatar: Avatar }[];
+  participants: { key: string; displayName: string | null; ready: boolean; isHost: boolean; avatar: Avatar }[];
 }
 
 // One pair of layer-1 token roles per colour index (see AVATAR_COLOUR_COUNT).
@@ -91,18 +92,8 @@ export function Lobby({ sessionId, realtimeEnabled }: { sessionId: string; realt
 
   // Without Realtime (and as the fallback for it), the lobby is made current by
   // refetching whenever the person comes back to it.
-  useEffect(() => {
-    if (identityLoading) return;
-    const refetch = () => { void load().catch(() => setError("Hindi mabasa ang lobby.")); };
-    const onVisibility = () => { if (document.visibilityState === "visible") refetch(); };
-    refetch();
-    window.addEventListener("focus", refetch);
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      window.removeEventListener("focus", refetch);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, [identityLoading, load]);
+  const loadOrWarn = useCallback(() => load().catch(() => setError("Hindi mabasa ang lobby.")), [load]);
+  useRefetchOnReturn({ enabled: !identityLoading, refetch: loadOrWarn, immediately: true });
 
   // The Pick moves everyone to the Reveal. Realtime can call the same transition.
   useEffect(() => {
@@ -217,8 +208,8 @@ export function Lobby({ sessionId, realtimeEnabled }: { sessionId: string; realt
         </section>
       ) : null}
       <ul className="mt-8 space-y-3">
-        {lobby?.participants.map((participant, index) => (
-          <li className="flex min-h-touch-target-min items-center justify-between rounded-lg border border-outline-variant bg-surface-container-lowest px-4" key={index}>
+        {lobby?.participants.map((participant) => (
+          <li className="flex min-h-touch-target-min items-center justify-between rounded-lg border border-outline-variant bg-surface-container-lowest px-4" key={participant.key}>
             <span className="flex items-center gap-3">
               <span aria-hidden="true" className={`flex size-10 shrink-0 items-center justify-center rounded-full text-label-sm font-semibold ${AVATAR_STYLES[participant.avatar.colour % AVATAR_STYLES.length]}`} data-testid="avatar">{participant.avatar.initials}</span>
               <span className="font-semibold">{participant.displayName ?? "Kasama"}</span>
