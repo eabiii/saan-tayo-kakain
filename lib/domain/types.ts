@@ -165,6 +165,7 @@ export const API_ERROR_CODES = [
   "unknown-code",
   "session-full",
   "session-picked",
+  "session-open",
   "session-expired",
   "internal-error",
 ] as const;

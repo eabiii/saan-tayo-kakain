@@ -389,6 +389,7 @@ test("an expired link says session-expired with only the area, and a picked link
   const open = await create();
   const openLate = await lateContext.get(`/api/join/${open.code}/late`, { headers: bearer(late) });
   expect(openLate.status()).toBe(409);
+  await expect(openLate.json()).resolves.toMatchObject({ error: { code: "session-open" } });
   const unknownLate = await lateContext.get("/api/join/ZZZZZZ/late", { headers: bearer(late) });
   expect(unknownLate.status()).toBe(404);
   const anonymousLate = await lateContext.get(`/api/join/${open.code}/late`);

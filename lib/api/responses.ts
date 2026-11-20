@@ -10,6 +10,7 @@ const STATUS_BY_CODE: Record<ApiErrorCode, number> = {
   "unknown-code": 404,
   "session-full": 409,
   "session-picked": 409,
+  "session-open": 409,
   "session-expired": 410,
   "invalid-preferences": 422,
   "display-name-required": 422,
