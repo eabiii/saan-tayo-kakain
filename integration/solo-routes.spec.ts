@@ -128,3 +128,60 @@ test("route handlers preserve RLS and Host boundaries against local Supabase", a
   await hostContext.dispose();
   await joinerContext.dispose();
 });
+
+const groupBody = {
+  coordinates: { lat: 14.5465, lng: 121.0455 },
+  area: "bgc",
+  reach: "malapit",
+  mood: "masarap-lang",
+  cuisines: ["filipino"],
+  avoid: [],
+};
+
+test("a Party of 2 or more creates a lobby with the Host Ready, and the name is remembered", async ({ baseURL }) => {
+  const hostContext = await playwrightRequest.newContext({ baseURL });
+  const outsiderContext = await playwrightRequest.newContext({ baseURL });
+  const host = await bootstrapIdentity(hostContext);
+  const outsider = await bootstrapIdentity(outsiderContext);
+
+  const nameless = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 3 } });
+  expect(nameless.status()).toBe(422);
+  await expect(nameless.json()).resolves.toMatchObject({ error: { code: "display-name-required" } });
+
+  const tooBig = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 11, displayName: "Ana" } });
+  expect(tooBig.status()).toBe(422);
+
+  const created = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 3, displayName: "Ana" } });
+  expect(created.status()).toBe(201);
+  const { sessionId } = await created.json() as { sessionId: string };
+
+  const lobby = await hostContext.get(`/api/sessions/${sessionId}/lobby`, { headers: bearer(host) });
+  expect(lobby.status()).toBe(200);
+  await expect(lobby.json()).resolves.toEqual({
+    sessionId,
+    expectedSize: 3,
+    readyCount: 1,
+    participants: [{ displayName: "Ana", ready: true, isHost: true }],
+  });
+
+  const outsiderLobby = await outsiderContext.get(`/api/sessions/${sessionId}/lobby`, { headers: bearer(outsider) });
+  expect(outsiderLobby.status()).toBe(404);
+  const outsiderClient = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: bearer(outsider) } },
+  );
+  const { data: hiddenSessions } = await outsiderClient.from("sessions").select("id").eq("id", sessionId);
+  expect(hiddenSessions).toEqual([]);
+  const { data: hiddenParticipants } = await outsiderClient.from("participants").select("user_id").eq("session_id", sessionId);
+  expect(hiddenParticipants).toEqual([]);
+
+  // Remembered: the next Session needs no name, and the bootstrap pre-fills it.
+  const again = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 2 } });
+  expect(again.status()).toBe(201);
+  const refreshed = await hostContext.post("/api/auth/session");
+  await expect(refreshed.json()).resolves.toMatchObject({ displayName: "Ana" });
+
+  await hostContext.dispose();
+  await outsiderContext.dispose();
+});

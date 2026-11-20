@@ -1,0 +1,9 @@
+// `next dev` compiles each route on first request. Compiling several routes at
+// once while parallel tests run starves the first test's 5s assertions, so
+// compile the routes the suite visits before any test starts.
+const ROUTES = ["/kain", "/sessions/warm-up/reveal", "/sessions/warm-up/lobby"];
+
+export default async function globalSetup() {
+  const base = "http://localhost:3100";
+  for (const route of ROUTES) await fetch(`${base}${route}`).catch(() => undefined);
+}

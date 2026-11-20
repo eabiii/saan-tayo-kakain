@@ -38,4 +38,30 @@ describe("solo Session input", () => {
     expect(makeSelectionsDisjoint([], ["korean"], "korean", "cuisines"))
       .toEqual({ cuisines: ["korean"], avoid: [] });
   });
+
+  const base = {
+    coordinates: coordinatesForArea("bgc"), area: "bgc", reach: "malapit",
+    mood: "tipid", cuisines: [], avoid: [],
+  };
+
+  it("takes a Party size of 1 to 10 and defaults to a Party of 1", () => {
+    expect(validateSoloSessionInput(base)).toMatchObject({ success: true, data: { partySize: 1 } });
+    expect(validateSoloSessionInput({ ...base, partySize: 10, displayName: "Ana" }))
+      .toMatchObject({ success: true, data: { partySize: 10, displayName: "Ana" } });
+  });
+
+  it("rejects a Party size outside 1 to 10 or not a whole number", () => {
+    for (const partySize of [0, 11, -1, 2.5, "3", null]) {
+      expect(validateSoloSessionInput({ ...base, partySize })).toMatchObject({ success: false, code: "invalid-preferences" });
+    }
+  });
+
+  it("trims the display name and treats a blank one as absent", () => {
+    expect(validateSoloSessionInput({ ...base, displayName: "  Ana  " }))
+      .toMatchObject({ success: true, data: { displayName: "Ana" } });
+    const blank = validateSoloSessionInput({ ...base, displayName: "   " });
+    expect(blank).toMatchObject({ success: true });
+    expect(blank.success && blank.data.displayName).toBeUndefined();
+    expect(validateSoloSessionInput({ ...base, displayName: "x".repeat(41) })).toMatchObject({ success: false });
+  });
 });

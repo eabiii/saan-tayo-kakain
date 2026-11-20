@@ -8,6 +8,7 @@ const STATUS_BY_CODE: Record<ApiErrorCode, number> = {
   "no-more-picks": 409,
   "enrichment-already-attempted": 409,
   "invalid-preferences": 422,
+  "display-name-required": 422,
   "unsupported-area": 422,
   "no-candidates": 422,
   "internal-error": 500,

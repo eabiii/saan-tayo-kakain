@@ -6,6 +6,7 @@ interface IdentitySession {
   accessToken: string;
   expiresAt: number;
   personId: string;
+  displayName?: string | null;
 }
 
 interface IdentityContextValue {

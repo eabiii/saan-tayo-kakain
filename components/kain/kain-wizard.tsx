@@ -1,10 +1,10 @@
 "use client";
 
-import { LocateFixed } from "lucide-react";
+import { LocateFixed, Minus, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useIdentity } from "@/components/auth/identity-provider";
-import { coordinatesForArea, detectSupportedArea, makeSelectionsDisjoint, SUPPORTED_AREA_DETAILS } from "@/lib/domain/solo";
+import { coordinatesForArea, detectSupportedArea, makeSelectionsDisjoint, MAX_DISPLAY_NAME_LENGTH, MAX_PARTY_SIZE, MIN_PARTY_SIZE, SUPPORTED_AREA_DETAILS } from "@/lib/domain/solo";
 import { CUISINES, MOODS, REACH, SUPPORTED_AREAS, type Coordinates, type Cuisine, type Mood, type Reach, type SupportedArea } from "@/lib/domain/types";
 
 const MOOD_LABELS: Record<Mood, { label: string; detail: string }> = {
@@ -27,7 +27,7 @@ const REACH_LABELS: Record<Reach, { label: string; detail: string }> = {
 
 export function KainWizard({ retryAfterClosed = false }: { retryAfterClosed?: boolean }) {
   const router = useRouter();
-  const { authenticatedFetch, loading: identityLoading, error: identityError } = useIdentity();
+  const { authenticatedFetch, session, loading: identityLoading, error: identityError } = useIdentity();
   const [step, setStep] = useState<"location" | "mood">("location");
   const [coordinates, setCoordinates] = useState<Coordinates | null>(null);
   const [area, setArea] = useState<SupportedArea | null>(null);
@@ -36,8 +36,13 @@ export function KainWizard({ retryAfterClosed = false }: { retryAfterClosed?: bo
   const [cuisines, setCuisines] = useState<Cuisine[]>([]);
   const [avoid, setAvoid] = useState<Cuisine[]>([]);
   const [guidance, setGuidance] = useState<string | null>(retryAfterClosed ? "Mukhang sarado ang mga Pick doon. Subukan natin ang ibang area o Reach." : null);
+  const [partySize, setPartySize] = useState(MIN_PARTY_SIZE);
+  const [typedName, setTypedName] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  const isGroup = partySize >= 2;
+  const displayName = typedName ?? session?.displayName ?? "";
 
   function selectArea(nextArea: SupportedArea) {
     setArea(nextArea);
@@ -82,10 +87,14 @@ export function KainWizard({ retryAfterClosed = false }: { retryAfterClosed?: bo
       const createResponse = await authenticatedFetch("/api/sessions/solo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ coordinates, area, reach, mood, cuisines, avoid }),
+        body: JSON.stringify({ coordinates, area, reach, mood, cuisines, avoid, partySize, displayName: displayName.trim() || undefined }),
       });
       const created = await createResponse.json();
       if (!createResponse.ok) throw new Error(created.error?.message ?? "Hindi masimulan ang Session.");
+      if (isGroup) {
+        router.push(`/sessions/${created.sessionId}/lobby`);
+        return;
+      }
       const pickResponse = await authenticatedFetch(`/api/sessions/${created.sessionId}/pick`, { method: "POST" });
       const pick = await pickResponse.json();
       if (!pickResponse.ok) throw new Error(pick.error?.message ?? "Hindi makapag-Pick ngayon.");
@@ -131,9 +140,23 @@ export function KainWizard({ retryAfterClosed = false }: { retryAfterClosed?: bo
               ))}
             </div>
           </fieldset>
+          <section className="md:col-span-2">
+            <h2 className="mb-3 font-semibold">Ilan kayo?</h2>
+            <div className="flex items-center gap-4">
+              <button aria-label="Bawasan ang Party" className="flex size-touch-target-min items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest disabled:opacity-50" disabled={partySize <= MIN_PARTY_SIZE} onClick={() => setPartySize(partySize - 1)} type="button"><Minus aria-hidden size={20} /></button>
+              <output aria-live="polite" className="min-w-8 text-center font-display text-headline-xl" data-testid="party-size">{partySize}</output>
+              <button aria-label="Dagdagan ang Party" className="flex size-touch-target-min items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest disabled:opacity-50" disabled={partySize >= MAX_PARTY_SIZE} onClick={() => setPartySize(partySize + 1)} type="button"><Plus aria-hidden size={20} /></button>
+            </div>
+          </section>
         </div>
       ) : (
         <div className="space-y-8">
+          {isGroup ? (
+            <label className="block">
+              <span className="mb-3 block font-semibold">Pangalan mo</span>
+              <input autoComplete="given-name" className="min-h-decider-height w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-4 md:max-w-sm" maxLength={MAX_DISPLAY_NAME_LENGTH} onChange={(event) => setTypedName(event.target.value)} value={displayName} />
+            </label>
+          ) : null}
           <fieldset>
             <legend className="sr-only">Mood</legend>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
@@ -156,7 +179,7 @@ export function KainWizard({ retryAfterClosed = false }: { retryAfterClosed?: bo
         {step === "location" ? (
           <button className="min-h-decider-height w-full rounded-lg bg-primary px-6 font-semibold text-on-primary disabled:opacity-50 md:w-auto" disabled={!area || !coordinates} onClick={() => setStep("mood")} type="button">Tuloy</button>
         ) : (
-          <button className="min-h-decider-height w-full rounded-lg bg-primary px-6 font-semibold text-on-primary shadow-fab disabled:opacity-50 md:w-auto" disabled={!mood || submitting || identityLoading || Boolean(identityError)} onClick={decide} type="button">{submitting ? "Pumipili…" : "Piliin na!"}</button>
+          <button className="min-h-decider-height w-full rounded-lg bg-primary px-6 font-semibold text-on-primary shadow-fab disabled:opacity-50 md:w-auto" disabled={!mood || submitting || identityLoading || Boolean(identityError) || (isGroup && !displayName.trim())} onClick={decide} type="button">{submitting ? (isGroup ? "Binubuksan…" : "Pumipili…") : (isGroup ? "Buksan ang lobby" : "Piliin na!")}</button>
         )}
       </div>
     </main>

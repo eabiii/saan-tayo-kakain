@@ -123,3 +123,41 @@ test("reduced motion lands directly on the Reveal", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Dito na tayo!" })).toBeVisible();
   await expect(page.locator("[aria-hidden].pointer-events-none")).toHaveCount(0);
 });
+
+test("a Party of 3 asks for a name, then lands on a lobby showing 1 of 3 ready", async ({ page }) => {
+  await mockApi(page);
+  let created: Record<string, unknown> | null = null;
+  await page.route("**/api/sessions/solo", (route) => {
+    created = route.request().postDataJSON();
+    return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ sessionId: "session-2" }) });
+  });
+  await page.route("**/api/sessions/session-2/lobby", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      sessionId: "session-2", expectedSize: 3, readyCount: 1,
+      participants: [{ displayName: "Ana", ready: true, isHost: true }],
+    }),
+  }));
+
+  await page.goto("/kain");
+  await page.getByRole("button", { name: "BGC" }).click();
+  await expect(page.getByTestId("party-size")).toHaveText("1");
+  await page.getByRole("button", { name: "Dagdagan ang Party" }).click();
+  await page.getByRole("button", { name: "Dagdagan ang Party" }).click();
+  await expect(page.getByTestId("party-size")).toHaveText("3");
+  await page.getByRole("button", { name: "Tuloy" }).click();
+
+  await page.getByText("Masarap Lang", { exact: true }).click();
+  const open = page.getByRole("button", { name: "Buksan ang lobby" });
+  await expect(open).toBeDisabled();
+  await page.getByLabel("Pangalan mo").fill("Ana");
+  await expect(open).toBeEnabled();
+  await open.click();
+
+  await expect(page).toHaveURL(/\/sessions\/session-2\/lobby$/);
+  await expect(page.getByText("1 of 3 ready")).toBeVisible();
+  await expect(page.getByText("Ana", { exact: true })).toBeVisible();
+  await expect(page.getByText("Ready", { exact: true })).toBeVisible();
+  expect(created).toMatchObject({ partySize: 3, displayName: "Ana", mood: "masarap-lang" });
+});

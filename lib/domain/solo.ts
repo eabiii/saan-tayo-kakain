@@ -63,6 +63,10 @@ export function makeSelectionsDisjoint(
     : { cuisines: cuisines.filter((value) => value !== selected), avoid: toggle(avoid) };
 }
 
+export const MIN_PARTY_SIZE = 1;
+export const MAX_PARTY_SIZE = 10;
+export const MAX_DISPLAY_NAME_LENGTH = 40;
+
 export type SoloValidation =
   | { success: true; data: SoloSessionInput }
   | { success: false; code: "invalid-preferences" | "unsupported-area"; message: string };
@@ -105,5 +109,19 @@ export function validateSoloSessionInput(value: unknown): SoloValidation {
   ) {
     return { success: false, code: "invalid-preferences", message: "Ayusin muna natin ang Mood at food choices mo." };
   }
-  return { success: true, data: input as unknown as SoloSessionInput };
+  const partySize = input.partySize === undefined ? 1 : input.partySize;
+  if (typeof partySize !== "number" || !Number.isInteger(partySize) || partySize < MIN_PARTY_SIZE || partySize > MAX_PARTY_SIZE) {
+    return { success: false, code: "invalid-preferences", message: "Ilan kayo? Isa hanggang sampu lang muna." };
+  }
+  let displayName: string | undefined;
+  if (input.displayName !== undefined && input.displayName !== null) {
+    if (typeof input.displayName !== "string" || input.displayName.trim().length > MAX_DISPLAY_NAME_LENGTH) {
+      return { success: false, code: "invalid-preferences", message: "Masyadong mahaba ang pangalan." };
+    }
+    displayName = input.displayName.trim() || undefined;
+  }
+  return {
+    success: true,
+    data: { ...(input as unknown as SoloSessionInput), partySize, displayName },
+  };
 }

@@ -54,8 +54,11 @@ export async function POST() {
     );
   }
 
+  const { data: profile } = await userClient.from("profiles").select("display_name").eq("id", user.id).maybeSingle();
+
   return persistRefreshToken(
     NextResponse.json({
+      displayName: profile?.display_name ?? null,
       accessToken: session.access_token,
       expiresAt: session.expires_at ?? Math.floor(Date.now() / 1000) + session.expires_in,
       personId: user.id,

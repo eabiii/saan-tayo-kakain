@@ -13,6 +13,15 @@ export async function POST(request: Request) {
   if (!validation.success) return apiError(validation.code, validation.message);
 
   const input = validation.data;
+  const { data: profile } = await identity.supabase.from("profiles").select("display_name").eq("id", identity.personId).maybeSingle();
+  const displayName = input.displayName ?? profile?.display_name ?? undefined;
+  if (input.partySize >= 2 && !displayName) {
+    return apiError("display-name-required", "Ano ang pangalan mo? Para makilala ka ng barkada.");
+  }
+  if (input.displayName && input.displayName !== profile?.display_name) {
+    const { error: nameError } = await identity.supabase.from("profiles").update({ display_name: input.displayName }).eq("id", identity.personId);
+    if (nameError) return apiError("internal-error", "Hindi masimulan ang Session ngayon.");
+  }
   const { data: session, error: sessionError } = await identity.supabase
     .from("sessions")
     .insert({
@@ -20,7 +29,7 @@ export async function POST(request: Request) {
       center: `POINT(${input.coordinates.lng} ${input.coordinates.lat})`,
       area_label: SUPPORTED_AREA_DETAILS[input.area].label,
       radius_m: REACH[input.reach],
-      expected_size: 1,
+      expected_size: input.partySize,
     })
     .select("id")
     .single();
@@ -29,6 +38,7 @@ export async function POST(request: Request) {
   const { error: participantError } = await identity.supabase.from("participants").insert({
     session_id: session.id,
     user_id: identity.personId,
+    display_name: displayName ?? null,
     mood: input.mood,
     cuisines: input.cuisines,
     avoid: input.avoid,

@@ -55,6 +55,10 @@ export interface SoloSessionInput {
   mood: Mood;
   cuisines: Cuisine[];
   avoid: Cuisine[];
+  /** The Party the Host declares, 1 to 10. */
+  partySize: number;
+  /** Trimmed; absent when the Host left it blank. */
+  displayName?: string;
 }
 
 /** Sentiment: optional, frequently absent. Nothing load-bearing depends on it. */
@@ -151,6 +155,7 @@ export const API_ERROR_CODES = [
   "forbidden",
   "not-found",
   "invalid-preferences",
+  "display-name-required",
   "unsupported-area",
   "no-candidates",
   "no-more-picks",
