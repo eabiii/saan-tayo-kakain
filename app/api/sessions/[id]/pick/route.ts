@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isReady } from "@/lib/api/participants";
 import { databasePlaceToDomain } from "@/lib/api/mappers";
 import { readPickView } from "@/lib/api/picks";
 import { apiError } from "@/lib/api/responses";
@@ -45,7 +46,7 @@ export async function POST(request: Request, context: Context) {
     identity.supabase.rpc("candidates_for_session", { p_session_id: id }),
     service.from("participants").select("user_id,mood,cuisines,avoid,submitted_at").eq("session_id", id),
   ]);
-  const ready = (participantRows ?? []).filter((row) => row.mood !== null && row.submitted_at !== null);
+  const ready = (participantRows ?? []).filter(isReady);
   if (candidateError || ready.length === 0) return apiError("internal-error", "Hindi makapag-Pick ngayon.");
 
   const readyIds = ready.map((row) => row.user_id as string);

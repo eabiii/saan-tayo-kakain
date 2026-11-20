@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { apiError, jsonBody } from "@/lib/api/responses";
-import { MAX_DISPLAY_NAME_LENGTH, MAX_PARTY_SIZE } from "@/lib/domain/solo";
+import { rememberDisplayName } from "@/lib/api/profile";
+import { MAX_PARTY_SIZE, parseDisplayName } from "@/lib/domain/solo";
 import { normaliseJoinCode } from "@/lib/domain/join-code";
 import { createServiceClient, requestIdentity } from "@/lib/supabase/server";
 
@@ -42,19 +43,17 @@ export async function POST(request: Request, context: Context) {
 
   const body = await jsonBody(request);
   const bodyName = body && typeof body === "object" ? (body as Record<string, unknown>).displayName : undefined;
-  if (bodyName !== undefined && bodyName !== null && (typeof bodyName !== "string" || bodyName.trim().length > MAX_DISPLAY_NAME_LENGTH)) {
-    return apiError("invalid-preferences", "Masyadong mahaba ang pangalan.");
-  }
+  const parsedName = parseDisplayName(bodyName);
+  if (!parsedName.success) return apiError("invalid-preferences", parsedName.message);
   const { data: profile } = await service.from("profiles").select("display_name").eq("id", identity.personId).maybeSingle();
-  const displayName = (typeof bodyName === "string" ? bodyName.trim() : "") || (profile?.display_name as string | null) || null;
+  const displayName = parsedName.displayName || (profile?.display_name as string | null) || null;
   if (!displayName) return apiError("display-name-required", "Ano ang pangalan mo? Para makilala ka ng mga kasama mo sa Session.");
 
   const { count } = await service.from("participants").select("user_id", { count: "exact", head: true }).eq("session_id", session.id);
   if ((count ?? 0) >= MAX_PARTY_SIZE) return apiError("session-full", "Puno na ang Session na ito.");
 
-  if (displayName !== profile?.display_name) {
-    const { error } = await service.from("profiles").update({ display_name: displayName }).eq("id", identity.personId);
-    if (error) return apiError("internal-error", "Hindi ka maisama sa Session ngayon.");
+  if (!await rememberDisplayName(service, identity.personId, displayName, profile?.display_name as string | null | undefined)) {
+    return apiError("internal-error", "Hindi ka maisama sa Session ngayon.");
   }
   // The user is the verified token's; nothing about the row comes from the client except the name.
   const { error: insertError } = await service.from("participants").insert({

@@ -123,13 +123,9 @@ export function validateSoloSessionInput(value: unknown): SoloValidation {
   if (typeof partySize !== "number" || !Number.isInteger(partySize) || partySize < MIN_PARTY_SIZE || partySize > MAX_PARTY_SIZE) {
     return { success: false, code: "invalid-preferences", message: "Ilan kayo? Isa hanggang sampu lang muna." };
   }
-  let displayName: string | undefined;
-  if (input.displayName !== undefined && input.displayName !== null) {
-    if (typeof input.displayName !== "string" || input.displayName.trim().length > MAX_DISPLAY_NAME_LENGTH) {
-      return { success: false, code: "invalid-preferences", message: "Masyadong mahaba ang pangalan." };
-    }
-    displayName = input.displayName.trim() || undefined;
-  }
+  const name = parseDisplayName(input.displayName);
+  if (!name.success) return { success: false, code: "invalid-preferences", message: name.message };
+  const displayName = name.displayName;
   return {
     success: true,
     data: { ...(input as unknown as SoloSessionInput), partySize, displayName },
@@ -165,12 +161,19 @@ export function validateSubmissionInput(value: unknown): SubmissionValidation {
     || new Set(avoid).size !== avoid.length
     || cuisines.some((item) => avoid.includes(item))
   ) return invalid("Ayusin muna natin ang Mood at food choices mo.");
-  let displayName: string | undefined;
-  if (input.displayName !== undefined && input.displayName !== null) {
-    if (typeof input.displayName !== "string" || input.displayName.trim().length > MAX_DISPLAY_NAME_LENGTH) {
-      return invalid("Masyadong mahaba ang pangalan.");
-    }
-    displayName = input.displayName.trim() || undefined;
-  }
+  const name = parseDisplayName(input.displayName);
+  if (!name.success) return invalid(name.message);
+  const displayName = name.displayName;
   return { success: true, data: { mood: input.mood as Mood, cuisines: cuisines as Cuisine[], avoid: avoid as Cuisine[], displayName } };
+}
+
+/** An optional display name: trimmed, blank means absent, too long or not a string is invalid. */
+export function parseDisplayName(value: unknown):
+  | { success: true; displayName: string | undefined }
+  | { success: false; message: string } {
+  if (value === undefined || value === null) return { success: true, displayName: undefined };
+  if (typeof value !== "string" || value.trim().length > MAX_DISPLAY_NAME_LENGTH) {
+    return { success: false, message: "Masyadong mahaba ang pangalan." };
+  }
+  return { success: true, displayName: value.trim() || undefined };
 }
