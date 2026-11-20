@@ -25,14 +25,14 @@ test.beforeAll(async () => {
   );
   await removeSeed();
   const { error } = await service.from("places").insert([
-    { id: FILIPINO_PLACE, name: "Group Pick Filipino", cuisines: ["filipino"], offset: 0 },
-    { id: KOREAN_JAPANESE_PLACE, name: "Group Pick Korean Japanese", cuisines: ["korean", "japanese"], offset: 0 },
-  ].map(({ id, name, cuisines, offset }, index) => ({
+    { id: FILIPINO_PLACE, name: "Group Pick Filipino", cuisines: ["filipino"] },
+    { id: KOREAN_JAPANESE_PLACE, name: "Group Pick Korean Japanese", cuisines: ["korean", "japanese"] },
+  ].map(({ id, name, cuisines }, index) => ({
     id,
     source: "overture",
     source_id: `${SOURCE_PREFIX}${index}`,
     name,
-    geog: `POINT(${CENTRE.lng + offset} ${CENTRE.lat})`,
+    geog: `POINT(${CENTRE.lng} ${CENTRE.lat})`,
     cuisines,
     price_band: 1,
     rating: 4.5,
