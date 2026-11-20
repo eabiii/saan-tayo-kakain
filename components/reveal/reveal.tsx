@@ -3,13 +3,15 @@
 import { ExternalLink, RotateCcw } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useIdentity } from "@/components/auth/identity-provider";
+import { ConnectionBanner } from "@/components/lobby/connection-banner";
+import { useLiveSession } from "@/components/lobby/use-live-session";
 import { GoogleAttributedSurface } from "@/components/places/google-attributed-surface";
 import type { PickView } from "@/lib/domain/types";
 import type { GoogleEnrichment } from "@/lib/places/google/types";
 
-export function Reveal({ sessionId }: { sessionId: string }) {
+export function Reveal({ sessionId, realtimeEnabled }: { sessionId: string; realtimeEnabled: boolean }) {
   const router = useRouter();
   const reducedMotion = useReducedMotion();
   const { authenticatedFetch, loading: identityLoading } = useIdentity();
@@ -18,6 +20,39 @@ export function Reveal({ sessionId }: { sessionId: string }) {
   const [enriching, setEnriching] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [rerolling, setRerolling] = useState(false);
+  const pickRef = useRef<PickView | null>(null);
+
+  useEffect(() => {
+    pickRef.current = pick;
+  }, [pick]);
+
+  // A Re-roll by the Host changes current_pick_rank. Everyone's Reveal rereads the
+  // Pick and follows it; the Google enrichment is never fetched again for it.
+  const refreshPick = useCallback(async () => {
+    const response = await authenticatedFetch(`/api/sessions/${sessionId}/pick`);
+    if (!response.ok) return;
+    const body = await response.json() as PickView;
+    const current = pickRef.current;
+    if (!current) return;
+    if (current.rank === body.rank && current.place.id === body.place.id) return;
+    setPick(body);
+    setEnrichment(null);
+  }, [authenticatedFetch, sessionId]);
+
+  const connection = useLiveSession({ sessionId, enabled: realtimeEnabled && pick !== null, tables: ["sessions"], refetch: refreshPick });
+
+  const hasPick = pick !== null;
+  useEffect(() => {
+    if (!hasPick) return;
+    const refetch = () => { void refreshPick().catch(() => undefined); };
+    const onVisibility = () => { if (document.visibilityState === "visible") refetch(); };
+    window.addEventListener("focus", refetch);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("focus", refetch);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [hasPick, refreshPick]);
 
   useEffect(() => {
     if (identityLoading) return;
@@ -84,6 +119,7 @@ export function Reveal({ sessionId }: { sessionId: string }) {
   const mapsUrl = enrichment?.googleMapsUri ?? corpusMapsUrl(pick);
   return (
     <main className="relative mx-auto min-h-[calc(100dvh-4rem)] w-full max-w-5xl overflow-hidden px-gutter pb-safe-area-bottom pt-8 md:py-16">
+      {realtimeEnabled ? <ConnectionBanner connection={connection} /> : null}
       <Celebration reducedMotion={Boolean(reducedMotion)} />
       <MobileReveal
         enrichment={enrichment}

@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useIdentity } from "@/components/auth/identity-provider";
 import { PreferenceFields } from "@/components/kain/preference-fields";
+import { ConnectionBanner } from "@/components/lobby/connection-banner";
+import { useLiveSession } from "@/components/lobby/use-live-session";
 import { makeSelectionsDisjoint } from "@/lib/domain/solo";
 import type { Cuisine, Mood } from "@/lib/domain/types";
 
@@ -18,7 +20,7 @@ interface LobbyView {
   participants: { displayName: string | null; ready: boolean; isHost: boolean }[];
 }
 
-export function Lobby({ sessionId }: { sessionId: string }) {
+export function Lobby({ sessionId, realtimeEnabled }: { sessionId: string; realtimeEnabled: boolean }) {
   const router = useRouter();
   const { authenticatedFetch, loading: identityLoading } = useIdentity();
   const [confirmingPick, setConfirmingPick] = useState(false);
@@ -73,6 +75,8 @@ export function Lobby({ sessionId }: { sessionId: string }) {
     setError(null);
     setLobby(body);
   }, [authenticatedFetch, sessionId]);
+
+  const connection = useLiveSession({ sessionId, enabled: realtimeEnabled && !identityLoading, tables: ["sessions", "participants"], refetch: load });
 
   // Without Realtime (and as the fallback for it), the lobby is made current by
   // refetching whenever the person comes back to it.
@@ -149,6 +153,7 @@ export function Lobby({ sessionId }: { sessionId: string }) {
         <h1 className="font-display text-headline-xl">Lobby</h1>
         {lobby ? <p className="mt-2 text-on-surface-variant">{lobby.readyCount} of {lobby.expectedSize} ready</p> : null}
       </header>
+      {realtimeEnabled ? <ConnectionBanner connection={connection} /> : null}
       {error ? <p className="rounded-lg bg-secondary-fixed p-4 text-on-secondary-fixed" role="status">{error}</p> : null}
       {lobby?.viewerIsHost ? <section className="mb-8 md:flex md:justify-end" aria-label="Share">
         {shown ? (
