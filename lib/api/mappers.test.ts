@@ -15,6 +15,6 @@ describe("database-to-domain mapping", () => {
     expect(persistedPickToView("s", 1, {
       places: { id: "p", name: "Kainan", lat: 14.5, lng: 121, cuisines: [], is_full_meal: true, is_quick_service: false, dietary_conflicts: [] },
       score_breakdown: { lat: 14.5, lng: 121, distanceM: 250, alreadyTriedCount: 1 },
-    }, 3)).toMatchObject({ rank: 1, alreadyTriedCount: 1, canReroll: true, place: { distanceM: 250 } });
+    }, 3, true)).toMatchObject({ rank: 1, alreadyTriedCount: 1, canReroll: true, viewerIsHost: true, place: { distanceM: 250 } });
   });
 });

@@ -40,7 +40,7 @@ export async function GET(request: Request, context: Context) {
   if (session.status === "open" || session.current_pick_rank === null) {
     return apiError("session-picked", "Wala pang Pick ang Session na ito.");
   }
-  const pick = await readPickView(service, session.id as string, session.current_pick_rank as number);
+  const pick = await readPickView(service, session.id as string, session.current_pick_rank as number, false);
   if (!pick) return apiError("not-found", "Hindi makita ang Pick na ito.");
   return NextResponse.json({
     outcome: "picked",

@@ -67,7 +67,7 @@ export function Reveal({ sessionId, realtimeEnabled }: { sessionId: string; real
       }
       setPick(body);
       // Google content is never persisted, so only the Host who fetches it can show it.
-      if (body.viewerIsHost === false) {
+      if (body.viewerIsHost !== true) {
         setEnriching(false);
         return;
       }
@@ -214,7 +214,7 @@ function PickCard({ enrichment, enriching, pick }: Pick<RevealLayoutProps, "enri
       <div className="mt-6 min-h-80">
         {enrichment ? <GoogleAttributedSurface place={enrichment} /> : (
           <div className="flex min-h-80 items-center rounded-xl border border-outline-variant bg-surface-container-low p-4 text-on-surface-variant">
-            {enriching ? "Kinukuha ang live na detalye…" : pick.viewerIsHost === false ? "Open in Maps para sa buong detalye ng Kainan." : "Corpus details lang muna—ang Pick ay final pa rin."}
+            {enriching ? "Kinukuha ang live na detalye…" : !pick.viewerIsHost ? "Open in Maps para sa buong detalye ng Kainan." : "Corpus details lang muna—ang Pick ay final pa rin."}
           </div>
         )}
       </div>
@@ -232,10 +232,10 @@ function RevealActions({ enriching, mapsUrl, onReroll, pick, rerolling }: Reveal
       <a className="inline-flex min-h-decider-height items-center justify-center gap-2 rounded-lg bg-primary px-6 font-semibold text-on-primary" href={mapsUrl} rel="noreferrer" target="_blank">
         Open in Maps <ExternalLink aria-hidden size={18} />
       </a>
-      <button className="inline-flex min-h-decider-height items-center justify-center gap-2 rounded-lg border-2 border-primary px-6 font-semibold text-primary disabled:opacity-50" disabled={!pick.canReroll || pick.viewerIsHost === false || rerolling || enriching} onClick={onReroll} type="button">
+      <button className="inline-flex min-h-decider-height items-center justify-center gap-2 rounded-lg border-2 border-primary px-6 font-semibold text-primary disabled:opacity-50" disabled={!pick.canReroll || !pick.viewerIsHost || rerolling || enriching} onClick={onReroll} type="button">
         <RotateCcw aria-hidden size={18} /> {rerolling ? "Nag-Re-roll…" : pick.canReroll ? "Re-roll" : "Wala nang Re-roll"}
       </button>
-      {pick.viewerIsHost === false ? <p className="text-on-surface-variant">Host lang ang puwedeng mag-Re-roll.</p> : null}
+      {!pick.viewerIsHost ? <p className="text-on-surface-variant">Host lang ang puwedeng mag-Re-roll.</p> : null}
     </div>
   );
 }

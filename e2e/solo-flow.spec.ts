@@ -5,6 +5,7 @@ const places = Array.from({ length: 5 }, (_, rank) => ({
   rank,
   alreadyTriedCount: rank === 0 ? 1 : 0,
   canReroll: rank < 4,
+  viewerIsHost: true,
   place: {
     id: `place-${rank}`,
     googlePlaceId: null,
@@ -86,6 +87,19 @@ test("geolocation, single Mood, preferences, Reveal, reload, and Re-roll exhaust
   }
   await expect(page.getByRole("button", { name: "Wala nang Re-roll" })).toBeDisabled();
   expect(api.enrichmentCalls()).toBe(2);
+});
+
+test("a pick without the Host flag fails closed: no enrichment, no Re-roll", async ({ page }) => {
+  const api = await mockApi(page);
+  await page.route("**/api/sessions/session-1/pick", (route) => {
+    const { viewerIsHost: _omitted, ...withoutFlag } = places[0];
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(withoutFlag) });
+  });
+  await page.goto("/sessions/session-1/reveal");
+  await expect(page.getByRole("heading", { name: "Kainan 1", exact: true })).toBeVisible();
+  await expect(page.getByText("Host lang ang puwedeng mag-Re-roll.").locator("visible=true")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Re-roll", exact: true }).locator("visible=true")).toBeDisabled();
+  expect(api.enrichmentCalls()).toBe(0);
 });
 
 test("permission denial keeps manual areas usable", async ({ page }) => {

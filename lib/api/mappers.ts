@@ -27,6 +27,7 @@ export function persistedPickToView(
   rank: number,
   row: Record<string, unknown>,
   totalRanks: number,
+  viewerIsHost: boolean,
 ): PickView {
   const placeRow = row.places as Record<string, unknown>;
   const breakdown = row.score_breakdown && typeof row.score_breakdown === "object"
@@ -45,5 +46,6 @@ export function persistedPickToView(
       breakdown.alreadyTriedCount ?? 0,
     ),
     canReroll: rank < totalRanks - 1,
+    viewerIsHost,
   };
 }

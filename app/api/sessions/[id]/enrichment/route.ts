@@ -21,7 +21,7 @@ export async function POST(request: Request, context: Context) {
 
   const rank = session.current_pick_rank;
   if (rank === null) return apiError("not-found", "Wala pang Pick ang Session na ito.");
-  let pick = await readPickView(identity.supabase, id, rank);
+  let pick = await readPickView(identity.supabase, id, rank, true);
   if (!pick) return apiError("not-found", "Hindi makita ang Pick na ito.");
 
   const service = createServiceClient();
@@ -40,7 +40,7 @@ export async function POST(request: Request, context: Context) {
   ) {
     const { data: fallbackRank, error } = await identity.supabase.rpc("advance_pick", { p_session_id: id });
     if (error) return apiError("no-candidates", "Mukhang sarado ang mga Pick dito. Subukan ang ibang area o Reach.");
-    pick = await readPickView(identity.supabase, id, fallbackRank);
+    pick = await readPickView(identity.supabase, id, fallbackRank, true);
     if (!pick) return apiError("no-candidates", "Mukhang sarado ang mga Pick dito. Subukan ang ibang area o Reach.");
     return NextResponse.json({ pick, enrichment: null, replacedClosedPick: true });
   }
