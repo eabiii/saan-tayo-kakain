@@ -160,6 +160,10 @@ export const API_ERROR_CODES = [
   "no-candidates",
   "no-more-picks",
   "enrichment-already-attempted",
+  "unknown-code",
+  "session-full",
+  "session-picked",
+  "session-expired",
   "internal-error",
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

@@ -1,12 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useIdentity } from "@/components/auth/identity-provider";
+import { PreferenceFields } from "@/components/kain/preference-fields";
+import { makeSelectionsDisjoint } from "@/lib/domain/solo";
+import type { Cuisine, Mood } from "@/lib/domain/types";
 
 interface LobbyView {
   sessionId: string;
   expectedSize: number;
   readyCount: number;
+  viewerIsHost: boolean;
+  joinCode: string | null;
+  me: { displayName: string | null; ready: boolean; mood: Mood | null; cuisines: Cuisine[]; avoid: Cuisine[] } | null;
   participants: { displayName: string | null; ready: boolean; isHost: boolean }[];
 }
 
@@ -17,6 +23,9 @@ export function Lobby({ sessionId }: { sessionId: string }) {
   const [share, setShare] = useState<{ code: string; link: string } | null>(null);
   const [sharing, setSharing] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<{ mood: Mood | null; cuisines: Cuisine[]; avoid: Cuisine[] }>({ mood: null, cuisines: [], avoid: [] });
+  const [saving, setSaving] = useState(false);
   const canNativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   async function shareSession() {
@@ -37,32 +46,71 @@ export function Lobby({ sessionId }: { sessionId: string }) {
     }
   }
 
+  const shown = share ?? (lobby?.joinCode ? { code: lobby.joinCode, link: `${typeof window === "undefined" ? "" : window.location.origin}/join/${lobby.joinCode}` } : null);
+
   async function copyLink() {
-    if (!share) return;
+    if (!shown) return;
     try {
-      await navigator.clipboard.writeText(share.link);
+      await navigator.clipboard.writeText(shown.link);
       setCopied(true);
     } catch {
       setError("Hindi makopya ang link. Piliin at kopyahin mo na lang.");
     }
   }
 
+  const load = useCallback(async () => {
+    const response = await authenticatedFetch(`/api/sessions/${sessionId}/lobby`);
+    const body = await response.json();
+    if (!response.ok) {
+      setError(body.error?.message ?? "Hindi mabasa ang lobby.");
+      return;
+    }
+    setError(null);
+    setLobby(body);
+  }, [authenticatedFetch, sessionId]);
+
+  // Without Realtime (and as the fallback for it), the lobby is made current by
+  // refetching whenever the person comes back to it.
   useEffect(() => {
     if (identityLoading) return;
-    let active = true;
-    async function load() {
-      const response = await authenticatedFetch(`/api/sessions/${sessionId}/lobby`);
-      const body = await response.json();
-      if (!active) return;
+    const refetch = () => { void load().catch(() => setError("Hindi mabasa ang lobby.")); };
+    const onVisibility = () => { if (document.visibilityState === "visible") refetch(); };
+    refetch();
+    window.addEventListener("focus", refetch);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("focus", refetch);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [identityLoading, load]);
+
+  function startEditing() {
+    setDraft({ mood: lobby?.me?.mood ?? null, cuisines: lobby?.me?.cuisines ?? [], avoid: lobby?.me?.avoid ?? [] });
+    setEditing(true);
+  }
+
+  async function saveSubmission() {
+    if (!draft.mood) return;
+    setSaving(true);
+    try {
+      const response = await authenticatedFetch(`/api/sessions/${sessionId}/submit`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(draft),
+      });
       if (!response.ok) {
-        setError(body.error?.message ?? "Hindi mabasa ang lobby.");
+        const body = await response.json();
+        setError(body.error?.message ?? "Hindi ma-save ang sagot mo ngayon.");
         return;
       }
-      setLobby(body);
+      setEditing(false);
+      await load();
+    } catch {
+      setError("Hindi ma-save ang sagot mo ngayon.");
+    } finally {
+      setSaving(false);
     }
-    void load().catch(() => active && setError("Hindi mabasa ang lobby."));
-    return () => { active = false; };
-  }, [authenticatedFetch, identityLoading, sessionId]);
+  }
 
   return (
     <main className="mx-auto min-h-[calc(100dvh-4rem)] w-full max-w-3xl px-gutter pb-28 pt-6 md:py-12">
@@ -71,18 +119,18 @@ export function Lobby({ sessionId }: { sessionId: string }) {
         {lobby ? <p className="mt-2 text-on-surface-variant">{lobby.readyCount} of {lobby.expectedSize} ready</p> : null}
       </header>
       {error ? <p className="rounded-lg bg-secondary-fixed p-4 text-on-secondary-fixed" role="status">{error}</p> : null}
-      <section className="mb-8 md:flex md:justify-end" aria-label="Share">
-        {share ? (
+      {lobby?.viewerIsHost ? <section className="mb-8 md:flex md:justify-end" aria-label="Share">
+        {shown ? (
           <div className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest p-4 md:max-w-sm">
             <p className="text-on-surface-variant">Code ng Session</p>
-            <p className="font-display text-headline-xl tracking-widest" data-testid="join-code">{share.code}</p>
-            <p className="mt-2 break-all text-on-surface-variant" data-testid="join-link">{share.link}</p>
+            <p className="font-display text-headline-xl tracking-widest" data-testid="join-code">{shown.code}</p>
+            <p className="mt-2 break-all text-on-surface-variant" data-testid="join-link">{shown.link}</p>
             <div className="mt-4 flex flex-col gap-3 md:flex-row md:justify-end">
               <button className="min-h-touch-target-min rounded-full bg-primary px-6 font-semibold text-on-primary" onClick={() => void copyLink()} type="button">
                 {copied ? "Nakopya na" : "Kopyahin ang link"}
               </button>
               {canNativeShare ? (
-                <button className="min-h-touch-target-min rounded-full border border-outline px-6 font-semibold" onClick={() => void navigator.share({ title: "Saan Tayo Kakain", url: share.link }).catch(() => undefined)} type="button">
+                <button className="min-h-touch-target-min rounded-full border border-outline px-6 font-semibold" onClick={() => void navigator.share({ title: "Saan Tayo Kakain", url: shown.link }).catch(() => undefined)} type="button">
                   Ipadala
                 </button>
               ) : null}
@@ -93,7 +141,19 @@ export function Lobby({ sessionId }: { sessionId: string }) {
             I-share ang Session
           </button>
         )}
-      </section>
+      </section> : null}
+      {lobby?.me && (!lobby.me.ready || editing) ? (
+        <section className="mb-8 space-y-8" aria-label="Sagot mo">
+          <PreferenceFields avoid={draft.avoid} cuisines={draft.cuisines} mood={draft.mood} onMood={(mood) => setDraft({ ...draft, mood })} onToggle={(value, target) => setDraft({ ...draft, ...makeSelectionsDisjoint(draft.cuisines, draft.avoid, value, target) })} />
+          <div className="md:flex md:justify-end">
+            <button className="min-h-touch-target-min w-full rounded-full bg-primary px-6 font-semibold text-on-primary disabled:opacity-50 md:w-auto" disabled={!draft.mood || saving} onClick={() => void saveSubmission()} type="button">Ready na ako</button>
+          </div>
+        </section>
+      ) : lobby?.me ? (
+        <div className="mb-8 md:flex md:justify-end">
+          <button className="min-h-touch-target-min w-full rounded-full border border-outline px-6 font-semibold md:w-auto" onClick={startEditing} type="button">Baguhin ang sagot ko</button>
+        </div>
+      ) : null}
       <ul className="space-y-3">
         {lobby?.participants.map((participant, index) => (
           <li className="flex min-h-touch-target-min items-center justify-between rounded-lg border border-outline-variant bg-surface-container-lowest px-4" key={index}>

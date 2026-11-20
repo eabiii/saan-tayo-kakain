@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coordinatesForArea, detectSupportedArea, makeSelectionsDisjoint, validateSoloSessionInput } from "./solo";
+import { coordinatesForArea, detectSupportedArea, makeSelectionsDisjoint, validateSoloSessionInput, validateSubmissionInput } from "./solo";
 
 describe("solo Session input", () => {
   it("detects each supported area and rejects coordinates outside them", () => {
@@ -63,5 +63,20 @@ describe("solo Session input", () => {
     expect(blank).toMatchObject({ success: true });
     expect(blank.success && blank.data.displayName).toBeUndefined();
     expect(validateSoloSessionInput({ ...base, displayName: "x".repeat(41) })).toMatchObject({ success: false });
+  });
+});
+
+describe("Participant submission input", () => {
+  it("accepts one Mood with optional Cuisines and Avoids", () => {
+    expect(validateSubmissionInput({ mood: "tipid", cuisines: ["korean"], avoid: ["cafe"], displayName: "  Ben " }))
+      .toEqual({ success: true, data: { mood: "tipid", cuisines: ["korean"], avoid: ["cafe"], displayName: "Ben" } });
+    expect(validateSubmissionInput({ mood: "tipid" }))
+      .toMatchObject({ success: true, data: { cuisines: [], avoid: [] } });
+  });
+
+  it("rejects a missing Mood, several Moods, unknown Cuisines and overlap", () => {
+    for (const bad of [{}, { mood: ["tipid", "masarap-lang"] }, { mood: "tipid", cuisines: ["thai"] }, { mood: "tipid", cuisines: ["cafe"], avoid: ["cafe"] }]) {
+      expect(validateSubmissionInput(bad)).toMatchObject({ success: false, code: "invalid-preferences" });
+    }
   });
 });

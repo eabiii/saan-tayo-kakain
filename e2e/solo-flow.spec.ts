@@ -135,7 +135,8 @@ test("a Party of 3 asks for a name, then lands on a lobby showing 1 of 3 ready",
     status: 200,
     contentType: "application/json",
     body: JSON.stringify({
-      sessionId: "session-2", expectedSize: 3, readyCount: 1,
+      sessionId: "session-2", expectedSize: 3, readyCount: 1, viewerIsHost: true, joinCode: null,
+      me: { displayName: "Ana", ready: true, mood: "masarap-lang", cuisines: [], avoid: [] },
       participants: [{ displayName: "Ana", ready: true, isHost: true }],
     }),
   }));
@@ -170,7 +171,8 @@ test("the Host taps Share once and sees the Join Code with a copyable link", asy
     status: 200,
     contentType: "application/json",
     body: JSON.stringify({
-      sessionId: "session-2", expectedSize: 3, readyCount: 1,
+      sessionId: "session-2", expectedSize: 3, readyCount: 1, viewerIsHost: true, joinCode: null,
+      me: { displayName: "Ana", ready: true, mood: "masarap-lang", cuisines: [], avoid: [] },
       participants: [{ displayName: "Ana", ready: true, isHost: true }],
     }),
   }));

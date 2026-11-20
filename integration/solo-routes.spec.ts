@@ -161,6 +161,9 @@ test("a Party of 2 or more creates a lobby with the Host Ready, and the name is 
     sessionId,
     expectedSize: 3,
     readyCount: 1,
+    viewerIsHost: true,
+    joinCode: null,
+    me: { displayName: "Ana", ready: true, mood: "masarap-lang", cuisines: ["filipino"], avoid: [] },
     participants: [{ displayName: "Ana", ready: true, isHost: true }],
   });
 
@@ -226,4 +229,117 @@ test("Share is Host-only, idempotent, and a never-shared Session keeps a null jo
 
   await hostContext.dispose();
   await joinerContext.dispose();
+});
+
+test("join, submit, and lobby outcomes", async ({ baseURL }) => {
+  const hostContext = await playwrightRequest.newContext({ baseURL });
+  const joinerContext = await playwrightRequest.newContext({ baseURL });
+  const outsiderContext = await playwrightRequest.newContext({ baseURL });
+  const host = await bootstrapIdentity(hostContext);
+  const joiner = await bootstrapIdentity(joinerContext);
+  const outsider = await bootstrapIdentity(outsiderContext);
+
+  const created = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 2, displayName: "Ana" } });
+  const { sessionId } = await created.json() as { sessionId: string };
+
+  // Never shared: no code exists to join with.
+  const unknown = await joinerContext.post("/api/join/ZZZZZZ", { headers: bearer(joiner), data: { displayName: "Ben" } });
+  expect(unknown.status()).toBe(404);
+  await expect(unknown.json()).resolves.toMatchObject({ error: { code: "unknown-code" } });
+  const malformed = await joinerContext.post("/api/join/hello", { headers: bearer(joiner), data: { displayName: "Ben" } });
+  expect(malformed.status()).toBe(404);
+  const anonymous = await joinerContext.post("/api/join/ZZZZZZ");
+  expect(anonymous.status()).toBe(401);
+
+  const shared = await hostContext.post(`/api/sessions/${sessionId}/share`, { headers: bearer(host) });
+  const { code } = await shared.json() as { code: string };
+
+  const nameless = await joinerContext.post(`/api/join/${code}`, { headers: bearer(joiner), data: {} });
+  expect(nameless.status()).toBe(422);
+  await expect(nameless.json()).resolves.toMatchObject({ error: { code: "display-name-required" } });
+
+  // Lowercase is understood; the user comes from the token, never the body.
+  const joined = await joinerContext.post(`/api/join/${code.toLowerCase()}`, {
+    headers: bearer(joiner),
+    data: { displayName: "Ben", userId: host.personId, sessionId: "00000000-0000-0000-0000-000000000000" },
+  });
+  expect(joined.status()).toBe(200);
+  await expect(joined.json()).resolves.toEqual({ sessionId });
+  const again = await joinerContext.post(`/api/join/${code}`, { headers: bearer(joiner), data: { displayName: "Ben" } });
+  expect(again.status()).toBe(200);
+  const { data: rows } = await service.from("participants").select("user_id,display_name,mood").eq("session_id", sessionId);
+  expect(rows).toHaveLength(2);
+  expect(rows?.find((row) => row.user_id === joiner.personId)).toMatchObject({ display_name: "Ben", mood: null });
+
+  // Deciding until submitted; the Host sees "1 of 2".
+  const deciding = await hostContext.get(`/api/sessions/${sessionId}/lobby`, { headers: bearer(host) });
+  await expect(deciding.json()).resolves.toMatchObject({
+    readyCount: 1, viewerIsHost: true, joinCode: code,
+    participants: [{ displayName: "Ana", ready: true, isHost: true }, { displayName: "Ben", ready: false, isHost: false }],
+  });
+  const joinerLobby = await joinerContext.get(`/api/sessions/${sessionId}/lobby`, { headers: bearer(joiner) });
+  const joinerBody = await joinerLobby.json();
+  expect(joinerBody).toMatchObject({ viewerIsHost: false, joinCode: null, me: { ready: false, mood: null } });
+
+  const badSubmit = await joinerContext.post(`/api/sessions/${sessionId}/submit`, { headers: bearer(joiner), data: { mood: "nope" } });
+  expect(badSubmit.status()).toBe(422);
+  const outsiderSubmit = await outsiderContext.post(`/api/sessions/${sessionId}/submit`, { headers: bearer(outsider), data: { mood: "tipid" } });
+  expect(outsiderSubmit.status()).toBe(404);
+
+  const submit = await joinerContext.post(`/api/sessions/${sessionId}/submit`, { headers: bearer(joiner), data: { mood: "tipid", cuisines: ["korean"], avoid: ["cafe"] } });
+  expect(submit.status()).toBe(200);
+  const edit = await joinerContext.post(`/api/sessions/${sessionId}/submit`, { headers: bearer(joiner), data: { mood: "comfort-food" } });
+  expect(edit.status()).toBe(200);
+  const ready = await hostContext.get(`/api/sessions/${sessionId}/lobby`, { headers: bearer(host) });
+  await expect(ready.json()).resolves.toMatchObject({ readyCount: 2, participants: [{ ready: true }, { displayName: "Ben", ready: true }] });
+  const { data: edited } = await service.from("participants").select("mood,cuisines").eq("session_id", sessionId).eq("user_id", joiner.personId).single();
+  expect(edited).toEqual({ mood: "comfort-food", cuisines: [] });
+
+  // Outsiders still cannot read the Participants.
+  const outsiderClient = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: bearer(outsider) } });
+  const { data: hidden } = await outsiderClient.from("participants").select("user_id").eq("session_id", sessionId);
+  expect(hidden).toEqual([]);
+
+  // After the Pick: edits are refused and nobody new can join.
+  const pick = await hostContext.post(`/api/sessions/${sessionId}/pick`, { headers: bearer(host) });
+  expect(pick.status()).toBe(200);
+  const late = await joinerContext.post(`/api/sessions/${sessionId}/submit`, { headers: bearer(joiner), data: { mood: "tipid" } });
+  expect(late.status()).toBe(409);
+  await expect(late.json()).resolves.toMatchObject({ error: { code: "session-picked" } });
+  const { data: frozen } = await service.from("participants").select("mood").eq("session_id", sessionId).eq("user_id", joiner.personId).single();
+  expect(frozen?.mood).toBe("comfort-food");
+  const tooLate = await outsiderContext.post(`/api/join/${code}`, { headers: bearer(outsider), data: { displayName: "Cy" } });
+  expect(tooLate.status()).toBe(409);
+  await expect(tooLate.json()).resolves.toMatchObject({ error: { code: "session-picked" } });
+
+  await hostContext.dispose();
+  await joinerContext.dispose();
+  await outsiderContext.dispose();
+});
+
+test("a full Session says puno na, while a Party size exceeded but under 10 is admitted", async ({ baseURL }) => {
+  const hostContext = await playwrightRequest.newContext({ baseURL });
+  const host = await bootstrapIdentity(hostContext);
+  const created = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 2, displayName: "Ana" } });
+  const { sessionId } = await created.json() as { sessionId: string };
+  const shared = await hostContext.post(`/api/sessions/${sessionId}/share`, { headers: bearer(host) });
+  const { code } = await shared.json() as { code: string };
+
+  const contexts: APIRequestContext[] = [];
+  const statuses: number[] = [];
+  let lastBody: unknown;
+  for (let index = 0; index < 10; index++) {
+    const context = await playwrightRequest.newContext({ baseURL });
+    contexts.push(context);
+    const person = await bootstrapIdentity(context);
+    const response = await context.post(`/api/join/${code}`, { headers: bearer(person), data: { displayName: `Kasama ${index}` } });
+    statuses.push(response.status());
+    lastBody = await response.json();
+  }
+  // Host + 9 joiners = 10 (Party of 2 exceeded, still admitted); the 10th joiner is the 11th person.
+  expect(statuses).toEqual([200, 200, 200, 200, 200, 200, 200, 200, 200, 409]);
+  expect(lastBody).toMatchObject({ error: { code: "session-full" } });
+
+  for (const context of contexts) await context.dispose();
+  await hostContext.dispose();
 });

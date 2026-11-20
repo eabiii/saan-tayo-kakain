@@ -1,6 +1,7 @@
 import {
   CUISINES,
   MOODS,
+  type Mood,
   REACH,
   SUPPORTED_AREAS,
   type Coordinates,
@@ -124,4 +125,43 @@ export function validateSoloSessionInput(value: unknown): SoloValidation {
     success: true,
     data: { ...(input as unknown as SoloSessionInput), partySize, displayName },
   };
+}
+
+export interface SubmissionInput {
+  mood: Mood;
+  cuisines: Cuisine[];
+  avoid: Cuisine[];
+  displayName?: string;
+}
+
+export type SubmissionValidation =
+  | { success: true; data: SubmissionInput }
+  | { success: false; code: "invalid-preferences"; message: string };
+
+/** A Joiner's (or anyone's) Mood, Cuisines and Avoids for the Session they are in. */
+export function validateSubmissionInput(value: unknown): SubmissionValidation {
+  const invalid = (message: string): SubmissionValidation => ({ success: false, code: "invalid-preferences", message });
+  if (!value || typeof value !== "object") return invalid("Kumpletuhin muna natin ang choices mo.");
+  const input = value as Record<string, unknown>;
+  const cuisines = input.cuisines === undefined ? [] : input.cuisines;
+  const avoid = input.avoid === undefined ? [] : input.avoid;
+  if (
+    typeof input.mood !== "string"
+    || !MOODS.includes(input.mood as Mood)
+    || !Array.isArray(cuisines)
+    || !Array.isArray(avoid)
+    || !cuisines.every((item) => CUISINES.includes(item as never))
+    || !avoid.every((item) => CUISINES.includes(item as never))
+    || new Set(cuisines).size !== cuisines.length
+    || new Set(avoid).size !== avoid.length
+    || cuisines.some((item) => avoid.includes(item))
+  ) return invalid("Ayusin muna natin ang Mood at food choices mo.");
+  let displayName: string | undefined;
+  if (input.displayName !== undefined && input.displayName !== null) {
+    if (typeof input.displayName !== "string" || input.displayName.trim().length > MAX_DISPLAY_NAME_LENGTH) {
+      return invalid("Masyadong mahaba ang pangalan.");
+    }
+    displayName = input.displayName.trim() || undefined;
+  }
+  return { success: true, data: { mood: input.mood as Mood, cuisines: cuisines as Cuisine[], avoid: avoid as Cuisine[], displayName } };
 }
