@@ -125,3 +125,13 @@ When a commit *is* requested, plan/ADR/rule edits belong in the same commit as t
 change they describe — that is about grouping, not about when to commit.
 
 **Never push without asking.** Separate from the above, and never relaxed.
+
+## Agent skills
+
+### Issue tracker
+
+Local markdown: one directory per feature under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: `CONTEXT.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
