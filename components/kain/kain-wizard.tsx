@@ -14,12 +14,12 @@ const REACH_LABELS: Record<Reach, { label: string; detail: string }> = {
   sakay: { label: "Sakay", detail: "5km" },
 };
 
-export function KainWizard({ retryAfterClosed = false }: { retryAfterClosed?: boolean }) {
+export function KainWizard({ retryAfterClosed = false, initialArea = null }: { retryAfterClosed?: boolean; initialArea?: SupportedArea | null }) {
   const router = useRouter();
   const { authenticatedFetch, session, loading: identityLoading, error: identityError } = useIdentity();
   const [step, setStep] = useState<"location" | "mood">("location");
-  const [coordinates, setCoordinates] = useState<Coordinates | null>(null);
-  const [area, setArea] = useState<SupportedArea | null>(null);
+  const [coordinates, setCoordinates] = useState<Coordinates | null>(initialArea ? coordinatesForArea(initialArea) : null);
+  const [area, setArea] = useState<SupportedArea | null>(initialArea);
   const [reach, setReach] = useState<Reach>("malapit");
   const [mood, setMood] = useState<Mood | null>(null);
   const [cuisines, setCuisines] = useState<Cuisine[]>([]);

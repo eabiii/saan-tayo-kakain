@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useIdentity } from "@/components/auth/identity-provider";
+import { LateDeadEnd } from "@/components/join/late-dead-end";
 import { PreferenceFields } from "@/components/kain/preference-fields";
 import { makeSelectionsDisjoint, MAX_DISPLAY_NAME_LENGTH } from "@/lib/domain/solo";
 import type { Cuisine, Mood } from "@/lib/domain/types";
@@ -100,6 +101,7 @@ export function Join({ code }: { code: string }) {
             {phase.code === "session-full" ? "Puno na!" : phase.code === "session-expired" ? "Tapos na ang session na 'to" : phase.code === "session-picked" ? "Napili na ang Kainan" : "Hindi namin mahanap"}
           </h1>
           <p className="mt-2 text-on-surface-variant">{phase.message}</p>
+          {phase.code === "session-expired" || phase.code === "session-picked" ? <LateDeadEnd code={code} /> : null}
           {phase.code === "unknown-code" ? (
             <form className="mt-6 flex flex-col gap-3 md:flex-row md:justify-end" onSubmit={(event) => { event.preventDefault(); if (typedCode.trim()) router.push(`/join/${encodeURIComponent(typedCode.trim())}`); }}>
               <label className="block flex-1">

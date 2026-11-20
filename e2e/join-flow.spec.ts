@@ -95,3 +95,35 @@ test("an unknown code and a full Session reach their own dead ends", async ({ pa
   await page.goto("/join/FULL00");
   await expect(page.getByText("Puno na", { exact: false }).first()).toBeVisible();
 });
+
+test("an expired link offers a new Session in the same area, pre-selected", async ({ page }) => {
+  await mockIdentity(page.context(), "person-x", "Cy");
+  await page.route("**/api/join/OLD000", (route) => route.fulfill({ status: 410, contentType: "application/json", body: JSON.stringify({ error: { code: "session-expired", message: "Tapos na ang session na 'to." } }) }));
+  await page.route("**/api/join/OLD000/late", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ outcome: "expired", area: "poblacion" }) }));
+
+  await page.goto("/join/OLD000");
+  await expect(page.getByRole("heading", { name: "Tapos na ang session na 'to" })).toBeVisible();
+  await page.getByRole("link", { name: "Magsimula ng bagong Session" }).click();
+  await expect(page).toHaveURL(/\/kain\?area=poblacion$/);
+  await expect(page.getByRole("button", { name: "Poblacion" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Tuloy" })).toBeEnabled();
+});
+
+test("a late arrival sees the Pick read-only with a note, and no enrichment call", async ({ page }) => {
+  await mockIdentity(page.context(), "person-x", "Cy");
+  let enrichmentCalls = 0;
+  await page.route("**/api/sessions/**/enrichment", (route) => { enrichmentCalls += 1; return route.abort(); });
+  await page.route("**/api/join/PICKED", (route) => route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ error: { code: "session-picked", message: "Napili na ang Kainan." } }) }));
+  await page.route("**/api/join/PICKED/late", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
+    outcome: "picked",
+    pick: { rank: 0, alreadyTriedCount: 0, canReroll: false, place: { id: "p1", name: "Aling Nena's", distanceM: 420, lat: 14.5465, lng: 121.0455, googlePlaceId: null, cuisines: ["filipino"] } },
+  }) }));
+
+  await page.goto("/join/PICKED");
+  await expect(page.getByRole("heading", { name: "Dito na tayo!" })).toBeVisible();
+  await expect(page.getByText("Aling Nena's")).toBeVisible();
+  await expect(page.getByText("Nahuli ka sa usapan")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Re-roll/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Open in Maps/ })).toBeVisible();
+  expect(enrichmentCalls).toBe(0);
+});

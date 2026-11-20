@@ -1,0 +1,45 @@
+import { NextResponse } from "next/server";
+import { readPickView } from "@/lib/api/picks";
+import { apiError } from "@/lib/api/responses";
+import { areaForLabel } from "@/lib/domain/solo";
+import { normaliseJoinCode } from "@/lib/domain/join-code";
+import { createServiceClient, requestIdentity } from "@/lib/supabase/server";
+
+export const runtime = "nodejs";
+
+interface Context { params: Promise<{ code: string }> }
+
+/**
+ * What a late arrival may see: for an expired link, only the area to start again in;
+ * for a picked one, the current Pick from our own corpus. Never Participants, Moods,
+ * Already Tried, or Google content. The Session is found by Join Code alone.
+ */
+export async function GET(request: Request, context: Context) {
+  const identity = await requestIdentity(request);
+  if (!identity) return apiError("unauthorized", "Kailangan munang ihanda ang identity mo.");
+  const { code: rawCode } = await context.params;
+  const code = normaliseJoinCode(rawCode);
+  if (!code) return apiError("unknown-code", "Walang Session sa code na ito.");
+
+  const service = createServiceClient();
+  const { data: session, error } = await service
+    .from("sessions")
+    .select("id,status,expires_at,area_label,current_pick_rank")
+    .eq("join_code", code)
+    .maybeSingle();
+  if (error) return apiError("internal-error", "Hindi mabasa ang Session ngayon.");
+  if (!session) return apiError("unknown-code", "Walang Session sa code na ito.");
+
+  if (session.status === "expired" || new Date(session.expires_at as string).getTime() <= Date.now()) {
+    return NextResponse.json({ outcome: "expired", area: areaForLabel(session.area_label as string | null) });
+  }
+  if (session.status === "open" || session.current_pick_rank === null) {
+    return apiError("session-picked", "Wala pang Pick ang Session na ito.");
+  }
+  const pick = await readPickView(service, session.id as string, session.current_pick_rank as number);
+  if (!pick) return apiError("not-found", "Hindi makita ang Pick na ito.");
+  return NextResponse.json({
+    outcome: "picked",
+    pick: { rank: pick.rank, place: pick.place, alreadyTriedCount: 0, canReroll: false },
+  });
+}

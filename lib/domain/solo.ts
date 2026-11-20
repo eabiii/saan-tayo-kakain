@@ -46,6 +46,10 @@ export function detectSupportedArea(coordinates: Coordinates): SupportedArea | n
   return null;
 }
 
+export function areaForLabel(label: string | null | undefined): SupportedArea | null {
+  return SUPPORTED_AREAS.find((area) => SUPPORTED_AREA_DETAILS[area].label === label) ?? null;
+}
+
 export function coordinatesForArea(area: SupportedArea): Coordinates {
   return { ...SUPPORTED_AREA_DETAILS[area].center };
 }

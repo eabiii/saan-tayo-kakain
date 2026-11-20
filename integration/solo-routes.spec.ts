@@ -343,3 +343,61 @@ test("a full Session says puno na, while a Party size exceeded but under 10 is a
   for (const context of contexts) await context.dispose();
   await hostContext.dispose();
 });
+
+test("an expired link says session-expired with only the area, and a picked link shows the Pick without joining", async ({ baseURL }) => {
+  const hostContext = await playwrightRequest.newContext({ baseURL });
+  const lateContext = await playwrightRequest.newContext({ baseURL });
+  const host = await bootstrapIdentity(hostContext);
+  const late = await bootstrapIdentity(lateContext);
+
+  const create = async () => {
+    const created = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 2, displayName: "Ana" } });
+    const { sessionId } = await created.json() as { sessionId: string };
+    const shared = await hostContext.post(`/api/sessions/${sessionId}/share`, { headers: bearer(host) });
+    const { code } = await shared.json() as { code: string };
+    return { sessionId, code };
+  };
+
+  // Expired: computed from expires_at, the row survives, no Participant is created.
+  const expired = await create();
+  await service.from("sessions").update({ expires_at: new Date(Date.now() - 60_000).toISOString() }).eq("id", expired.sessionId);
+  const expiredJoin = await lateContext.post(`/api/join/${expired.code}`, { headers: bearer(late), data: { displayName: "Cy" } });
+  expect(expiredJoin.status()).toBe(410);
+  await expect(expiredJoin.json()).resolves.toMatchObject({ error: { code: "session-expired" } });
+  const expiredLate = await lateContext.get(`/api/join/${expired.code}/late`, { headers: bearer(late) });
+  expect(expiredLate.status()).toBe(200);
+  const expiredBody = await expiredLate.json();
+  expect(expiredBody).toEqual({ outcome: "expired", area: "bgc" });
+  const { data: survivor } = await service.from("sessions").select("id").eq("id", expired.sessionId);
+  expect(survivor).toHaveLength(1);
+  const { data: expiredRows } = await service.from("participants").select("user_id").eq("session_id", expired.sessionId);
+  expect(expiredRows).toHaveLength(1);
+
+  // Open sessions have nothing to show a late arrival.
+  const open = await create();
+  const openLate = await lateContext.get(`/api/join/${open.code}/late`, { headers: bearer(late) });
+  expect(openLate.status()).toBe(409);
+  const unknownLate = await lateContext.get("/api/join/ZZZZZZ/late", { headers: bearer(late) });
+  expect(unknownLate.status()).toBe(404);
+  const anonymousLate = await lateContext.get(`/api/join/${open.code}/late`);
+  expect(anonymousLate.status()).toBe(401);
+
+  // Picked: the Pick comes from our own corpus, nothing about the group, and no row is added.
+  const pick = await hostContext.post(`/api/sessions/${open.sessionId}/pick`, { headers: bearer(host) });
+  expect(pick.status()).toBe(200);
+  const picked = await lateContext.get(`/api/join/${open.code.toLowerCase()}/late`, { headers: bearer(late) });
+  expect(picked.status()).toBe(200);
+  const pickedBody = await picked.json();
+  expect(pickedBody).toMatchObject({ outcome: "picked", pick: { place: { name: expect.stringContaining("Integration Kainan") }, canReroll: false, alreadyTriedCount: 0 } });
+  const serialised = JSON.stringify(pickedBody);
+  expect(serialised).not.toContain("Ana");
+  expect(serialised).not.toContain(host.personId);
+  expect(serialised).not.toContain("masarap-lang");
+  const { data: pickedRows } = await service.from("participants").select("user_id").eq("session_id", open.sessionId);
+  expect(pickedRows).toHaveLength(1);
+  const { data: lateVisits } = await service.from("visits").select("id").eq("user_id", late.personId);
+  expect(lateVisits).toEqual([]);
+
+  await hostContext.dispose();
+  await lateContext.dispose();
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coordinatesForArea, detectSupportedArea, makeSelectionsDisjoint, validateSoloSessionInput, validateSubmissionInput } from "./solo";
+import { areaForLabel, coordinatesForArea, detectSupportedArea, makeSelectionsDisjoint, validateSoloSessionInput, validateSubmissionInput } from "./solo";
 
 describe("solo Session input", () => {
   it("detects each supported area and rejects coordinates outside them", () => {
@@ -78,5 +78,13 @@ describe("Participant submission input", () => {
     for (const bad of [{}, { mood: ["tipid", "masarap-lang"] }, { mood: "tipid", cuisines: ["thai"] }, { mood: "tipid", cuisines: ["cafe"], avoid: ["cafe"] }]) {
       expect(validateSubmissionInput(bad)).toMatchObject({ success: false, code: "invalid-preferences" });
     }
+  });
+});
+
+describe("areaForLabel", () => {
+  it("maps a stored area label back to its supported area", () => {
+    expect(areaForLabel("Poblacion")).toBe("poblacion");
+    expect(areaForLabel("Nowhere")).toBeNull();
+    expect(areaForLabel(null)).toBeNull();
   });
 });
