@@ -120,6 +120,7 @@ test("the lobby and Reveal follow the group live, and an honest connection state
   await expect(hostPage).toHaveURL(new RegExp(`/sessions/${sessionId}/reveal$`));
   await expect(joinerPage).toHaveURL(new RegExp(`/sessions/${sessionId}/reveal$`));
   await expect(joinerPage.getByText("Pick #1").locator("visible=true")).toBeVisible();
+  await expect(joinerPage.getByText("Open in Maps para sa buong detalye ng Kainan.").locator("visible=true")).toBeVisible();
 
   // A Re-roll follows on the Joiner's screen, which keeps Re-roll locked.
   await expect(hostPage.getByRole("button", { name: "Re-roll" })).toBeEnabled({ timeout: 15_000 });

@@ -214,7 +214,7 @@ function PickCard({ enrichment, enriching, pick }: Pick<RevealLayoutProps, "enri
       <div className="mt-6 min-h-80">
         {enrichment ? <GoogleAttributedSurface place={enrichment} /> : (
           <div className="flex min-h-80 items-center rounded-xl border border-outline-variant bg-surface-container-low p-4 text-on-surface-variant">
-            {enriching ? "Kinukuha ang live na detalye…" : "Corpus details lang muna—ang Pick ay final pa rin."}
+            {enriching ? "Kinukuha ang live na detalye…" : pick.viewerIsHost === false ? "Open in Maps para sa buong detalye ng Kainan." : "Corpus details lang muna—ang Pick ay final pa rin."}
           </div>
         )}
       </div>

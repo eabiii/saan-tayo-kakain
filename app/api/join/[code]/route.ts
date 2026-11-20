@@ -47,7 +47,7 @@ export async function POST(request: Request, context: Context) {
   }
   const { data: profile } = await service.from("profiles").select("display_name").eq("id", identity.personId).maybeSingle();
   const displayName = (typeof bodyName === "string" ? bodyName.trim() : "") || (profile?.display_name as string | null) || null;
-  if (!displayName) return apiError("display-name-required", "Ano ang pangalan mo? Para makilala ka ng barkada.");
+  if (!displayName) return apiError("display-name-required", "Ano ang pangalan mo? Para makilala ka ng mga kasama mo sa Session.");
 
   const { count } = await service.from("participants").select("user_id", { count: "exact", head: true }).eq("session_id", session.id);
   if ((count ?? 0) >= MAX_PARTY_SIZE) return apiError("session-full", "Puno na ang Session na ito.");

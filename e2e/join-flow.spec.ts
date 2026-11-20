@@ -124,6 +124,7 @@ test("a Joiner cold-opens the link and becomes Ready; the Host's lobby shows the
 
   const joinerPage = await world.joinerContext.newPage();
   await joinerPage.goto(`/join/${code.toLowerCase()}`);
+  await expect(joinerPage.getByText("Para makilala ka ng mga kasama mo sa Session.")).toBeVisible();
   await joinerPage.getByLabel("Pangalan mo").fill("Ben");
   await joinerPage.getByRole("button", { name: "Tuloy" }).click();
   await joinerPage.getByText("Tipid Mode", { exact: true }).click();
@@ -166,6 +167,8 @@ test("the Host picks with a confirm while someone is deciding; the Joiner reache
 
   await expect(joinerPage).toHaveURL(new RegExp(`/sessions/${sessionId}/reveal$`));
   await expect(joinerPage.getByText("Pick #1").locator("visible=true")).toBeVisible();
+  await expect(joinerPage.getByText("Open in Maps para sa buong detalye ng Kainan.").locator("visible=true")).toBeVisible();
+  await expect(joinerPage.getByText("Corpus details lang muna")).toHaveCount(0);
   await expect(joinerPage.getByRole("button", { name: /Re-roll/ })).toBeDisabled();
   await expect(joinerPage.getByText("Host lang ang puwedeng mag-Re-roll").locator("visible=true")).toBeVisible();
   expect(enrichment).toEqual([]);

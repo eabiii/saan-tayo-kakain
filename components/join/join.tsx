@@ -139,7 +139,7 @@ export function Join({ code }: { code: string }) {
         <>
           <header className="mb-8">
             <h1 className="font-display text-headline-xl">Sasama ka?</h1>
-            <p className="mt-2 text-on-surface-variant">Ano ang pangalan mo? Para makilala ka ng barkada.</p>
+            <p className="mt-2 text-on-surface-variant">Ano ang pangalan mo? Para makilala ka ng mga kasama mo sa Session.</p>
           </header>
           <label className="block">
             <span className="mb-2 block font-semibold">Pangalan mo</span>
