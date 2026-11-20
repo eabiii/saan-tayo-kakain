@@ -161,3 +161,38 @@ test("a Party of 3 asks for a name, then lands on a lobby showing 1 of 3 ready",
   await expect(page.getByText("Ready", { exact: true })).toBeVisible();
   expect(created).toMatchObject({ partySize: 3, displayName: "Ana", mood: "masarap-lang" });
 });
+
+test("the Host taps Share once and sees the Join Code with a copyable link", async ({ page, context }) => {
+  await mockApi(page);
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  let shareCalls = 0;
+  await page.route("**/api/sessions/session-2/lobby", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      sessionId: "session-2", expectedSize: 3, readyCount: 1,
+      participants: [{ displayName: "Ana", ready: true, isHost: true }],
+    }),
+  }));
+  await page.route("**/api/sessions/session-2/share", (route) => {
+    shareCalls += 1;
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ code: "AB3D9Z", path: "/join/AB3D9Z" }) });
+  });
+
+  await page.goto("/sessions/session-2/lobby");
+  const share = page.getByRole("button", { name: "I-share ang Session" });
+  await expect(share).toBeVisible();
+  expect((await share.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+  await share.click();
+
+  await expect(page.getByTestId("join-code")).toHaveText("AB3D9Z");
+  await expect(page.getByTestId("join-link")).toHaveText(/\/join\/AB3D9Z$/);
+  expect(shareCalls).toBe(1);
+
+  const copy = page.getByRole("button", { name: "Kopyahin ang link" });
+  expect((await copy.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+  await copy.click();
+  await expect(page.getByRole("button", { name: "Nakopya na" })).toBeVisible();
+  const clipboard = await page.evaluate(() => navigator.clipboard.readText());
+  expect(clipboard).toMatch(/\/join\/AB3D9Z$/);
+});

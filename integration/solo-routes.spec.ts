@@ -185,3 +185,45 @@ test("a Party of 2 or more creates a lobby with the Host Ready, and the name is 
   await hostContext.dispose();
   await outsiderContext.dispose();
 });
+
+test("Share is Host-only, idempotent, and a never-shared Session keeps a null join_code", async ({ baseURL }) => {
+  const hostContext = await playwrightRequest.newContext({ baseURL });
+  const joinerContext = await playwrightRequest.newContext({ baseURL });
+  const host = await bootstrapIdentity(hostContext);
+  const joiner = await bootstrapIdentity(joinerContext);
+
+  const created = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 3, displayName: "Ana" } });
+  const { sessionId } = await created.json() as { sessionId: string };
+  const untouched = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 2 } });
+  const { sessionId: unsharedId } = await untouched.json() as { sessionId: string };
+
+  const unauthenticated = await hostContext.post(`/api/sessions/${sessionId}/share`);
+  expect(unauthenticated.status()).toBe(401);
+
+  const unknown = await hostContext.post("/api/sessions/00000000-0000-0000-0000-000000000000/share", { headers: bearer(host) });
+  expect(unknown.status()).toBe(404);
+
+  const outsider = await joinerContext.post(`/api/sessions/${sessionId}/share`, { headers: bearer(joiner) });
+  expect(outsider.status()).toBe(404);
+
+  const first = await hostContext.post(`/api/sessions/${sessionId}/share`, { headers: bearer(host) });
+  expect(first.status()).toBe(200);
+  const { code, path } = await first.json() as { code: string; path: string };
+  expect(code).toMatch(/^[0-9A-HJKMNP-TV-Z]{6}$/);
+  expect(path).toBe(`/join/${code}`);
+
+  const second = await hostContext.post(`/api/sessions/${sessionId}/share`, { headers: bearer(host) });
+  await expect(second.json()).resolves.toEqual({ code, path });
+
+  const { error: participantError } = await service.from("participants").insert({ session_id: sessionId, user_id: joiner.personId, mood: "masarap-lang", submitted_at: new Date().toISOString() });
+  expect(participantError).toBeNull();
+  const forbidden = await joinerContext.post(`/api/sessions/${sessionId}/share`, { headers: bearer(joiner) });
+  expect(forbidden.status()).toBe(403);
+
+  const { data: rows } = await service.from("sessions").select("id,join_code").in("id", [sessionId, unsharedId]);
+  expect(rows?.find((row) => row.id === sessionId)?.join_code).toBe(code);
+  expect(rows?.find((row) => row.id === unsharedId)?.join_code).toBeNull();
+
+  await hostContext.dispose();
+  await joinerContext.dispose();
+});
