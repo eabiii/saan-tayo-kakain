@@ -76,8 +76,8 @@ export async function POST(request: Request, context: Context) {
     place_id: pick.place.id,
     rank: pick.rank,
     score: pick.score,
+    // Aggregate only: per-person scores would reveal who has Visited a Place, and picks_read is open to the Session.
     score_breakdown: {
-      participantScores: pick.participantScores,
       alreadyTriedCount: pick.alreadyTriedCount,
       lat: pick.place.lat,
       lng: pick.place.lng,

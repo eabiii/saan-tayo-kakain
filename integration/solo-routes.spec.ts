@@ -431,6 +431,8 @@ test("a group Pick scores every Ready Participant, ignores deciding ones, and an
   await service.from("places").update({ dietary_conflicts: ["halal"] }).eq("id", PLACE_IDS[0]);
   await service.from("profiles").update({ dietary: ["halal"] }).eq("id", joiner.personId);
   await service.from("visits").insert({ user_id: joiner.personId, session_id: soloId, place_id: PLACE_IDS[1] });
+  // The deciding Participant has Visited it too; the count stays 1 only if deciders are ignored.
+  await service.from("visits").insert({ user_id: decider.personId, session_id: soloId, place_id: PLACE_IDS[1] });
 
   const forbidden = await joinerContext.post(`/api/sessions/${sessionId}/pick`, { headers: bearer(joiner) });
   expect(forbidden.status()).toBe(403);
@@ -442,14 +444,31 @@ test("a group Pick scores every Ready Participant, ignores deciding ones, and an
   // Group "already tried" stays a count and never names a Participant.
   expect(JSON.stringify(body)).not.toContain(joiner.personId);
 
-  const { data: picks } = await service.from("picks").select("place_id,score_breakdown").eq("session_id", sessionId);
+  const { data: picks } = await service.from("picks").select("place_id").eq("session_id", sessionId);
   expect(picks?.some((row) => row.place_id === PLACE_IDS[0])).toBe(false);
-  for (const row of picks ?? []) {
-    const ids = (row.score_breakdown as { participantScores: { participantId: string }[] }).participantScores.map((score) => score.participantId).sort();
-    expect(ids).toEqual([host.personId, joiner.personId].sort());
+
+  // Neither the Joiner nor the Host can read any per-person breakdown from picks.
+  for (const reader of [joiner, host]) {
+    const readerClient = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+      { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: bearer(reader) } },
+    );
+    const { data: visible, error: visibleError } = await readerClient.from("picks").select("*").eq("session_id", sessionId);
+    expect(visibleError).toBeNull();
+    expect((visible ?? []).length).toBeGreaterThan(0);
+    const serialised = JSON.stringify(visible);
+    for (const id of [host.personId, joiner.personId, decider.personId]) expect(serialised).not.toContain(id);
+    for (const row of visible ?? []) {
+      expect(row.score_breakdown).not.toHaveProperty("participantScores");
+      expect(Object.keys(row.score_breakdown as object).sort()).toEqual(["alreadyTriedCount", "distanceM", "lat", "lng"]);
+    }
   }
+  // Already Tried is still a correct count: only the two Ready Participants are counted, the decider is not.
   const second = picks?.find((row) => row.place_id === PLACE_IDS[1]);
-  expect((second?.score_breakdown as { alreadyTriedCount: number }).alreadyTriedCount).toBe(1);
+  const { data: secondRow } = await service.from("picks").select("score_breakdown").eq("session_id", sessionId).eq("place_id", PLACE_IDS[1]).single();
+  expect(second).toBeDefined();
+  expect((secondRow?.score_breakdown as { alreadyTriedCount: number }).alreadyTriedCount).toBe(1);
 
   // A Joiner reads the same Pick, and is told they are not the Host.
   const joinerRead = await joinerContext.get(`/api/sessions/${sessionId}/pick`, { headers: bearer(joiner) });
