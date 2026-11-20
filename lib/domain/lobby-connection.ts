@@ -1,6 +1,8 @@
 export const STALE_AFTER_MS = 30_000;
+/** A cold load gets this long to connect before the person is told anything. */
+export const CONNECT_GRACE_MS = 3_000;
 
-export type ConnectionStatus = "connected" | "reconnecting" | "stale";
+export type ConnectionStatus = "connecting" | "connected" | "reconnecting" | "stale";
 
 export interface ConnectionState {
   status: ConnectionStatus;
@@ -19,7 +21,7 @@ export type ConnectionEvent =
   | { type: "tick"; at: number };
 
 export function initialConnection(now: number): ConnectionState {
-  return { status: "reconnecting", droppedAt: now, lastUpdateAt: null, everConnected: false };
+  return { status: "connecting", droppedAt: now, lastUpdateAt: null, everConnected: false };
 }
 
 export function reduceConnection(state: ConnectionState, event: ConnectionEvent): ConnectionState {
@@ -31,8 +33,13 @@ export function reduceConnection(state: ConnectionState, event: ConnectionEvent)
       return { ...state, status: "reconnecting", droppedAt: event.at };
     case "updated":
       return { ...state, lastUpdateAt: event.at };
-    case "tick":
-      if (state.status !== "reconnecting" || state.droppedAt === null) return state;
-      return event.at - state.droppedAt >= STALE_AFTER_MS ? { ...state, status: "stale" } : state;
+    case "tick": {
+      if (state.droppedAt === null) return state;
+      if (state.status !== "connecting" && state.status !== "reconnecting") return state;
+      const down = event.at - state.droppedAt;
+      if (down >= STALE_AFTER_MS) return { ...state, status: "stale" };
+      if (state.status === "connecting" && down >= CONNECT_GRACE_MS) return { ...state, status: "reconnecting" };
+      return state;
+    }
   }
 }

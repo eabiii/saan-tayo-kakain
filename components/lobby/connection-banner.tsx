@@ -1,8 +1,7 @@
 import type { ConnectionState } from "@/lib/domain/lobby-connection";
 
 export function ConnectionBanner({ connection }: { connection: ConnectionState }) {
-  if (connection.status === "connected") return null;
-  if (connection.status === "reconnecting" && !connection.everConnected) return null;
+  if (connection.status === "connected" || connection.status === "connecting") return null;
   const stale = connection.status === "stale";
   const lastUpdate = connection.lastUpdateAt === null ? null : new Date(connection.lastUpdateAt).toLocaleTimeString("en-PH", { hour: "numeric", minute: "2-digit", second: "2-digit" });
   return (

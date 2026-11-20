@@ -4,6 +4,9 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 // These specs use the real local Supabase: real identity, real routes, real
 // Realtime. Only the socket is intercepted (and passed through) so a test can drop it.
 
+// Serial: the afterAll cleanup of one worker must never run under the other test.
+test.describe.configure({ mode: "serial" });
+
 let service: SupabaseClient;
 const personIds: string[] = [];
 const sessionIds: string[] = [];
@@ -32,12 +35,15 @@ async function identify(context: BrowserContext) {
 
 test("the lobby and Reveal follow the group live, and an honest connection state shows when the socket drops", async ({ browser }, testInfo) => {
   test.setTimeout(90_000);
+  // Pixel 7 and desktop run in parallel: each gets its own end of BGC (about 2 km apart,
+  // beyond Malapit), so one project's Pick can never land on the other's places.
+  const lng = testInfo.project.name.startsWith("mobile") ? 121.0365 : 121.0545;
   await service.from("places").delete().like("source_id", `${sourcePrefix}%`);
   const { error: placesError } = await service.from("places").insert(Array.from({ length: 4 }, (_, index) => ({
     source: "overture",
     source_id: `${sourcePrefix}${index}`,
     name: `Live Kainan ${testInfo.project.name} ${index + 1}`,
-    geog: `POINT(${121.0455 + index * 0.0001} ${14.5465 + index * 0.0001})`,
+    geog: `POINT(${lng + index * 0.0001} ${14.5465 + index * 0.0001})`,
     cuisines: ["filipino"],
     price_band: 1,
     rating: 4.5 - index * 0.1,
@@ -53,7 +59,7 @@ test("the lobby and Reveal follow the group live, and an honest connection state
 
   const created = await hostContext.request.post("/api/sessions/solo", {
     headers: host.headers,
-    data: { coordinates: { lat: 14.5465, lng: 121.0455 }, area: "bgc", reach: "malapit", mood: "masarap-lang", cuisines: ["filipino"], avoid: [], partySize: 3, displayName: "Ana" },
+    data: { coordinates: { lat: 14.5465, lng }, area: "bgc", reach: "malapit", mood: "masarap-lang", cuisines: ["filipino"], avoid: [], partySize: 3, displayName: "Ana" },
   });
   expect(created.status()).toBe(201);
   const { sessionId } = await created.json() as { sessionId: string };
@@ -125,4 +131,31 @@ test("the lobby and Reveal follow the group live, and an honest connection state
 
   await hostContext.close();
   await joinerContext.close();
+});
+
+test("a socket that never connects stays quiet at first, then says reconnecting, then stale", async ({ browser }, testInfo) => {
+  test.setTimeout(60_000);
+  const hostContext = await browser.newContext(testInfo.project.use as never);
+  const host = await identify(hostContext);
+  const created = await hostContext.request.post("/api/sessions/solo", {
+    headers: host.headers,
+    data: { coordinates: { lat: 14.5465, lng: 121.0365 }, area: "bgc", reach: "malapit", mood: "masarap-lang", cuisines: ["filipino"], avoid: [], partySize: 3, displayName: "Ana" },
+  });
+  expect(created.status()).toBe(201);
+  const { sessionId } = await created.json() as { sessionId: string };
+  sessionIds.push(sessionId);
+
+  const page = await hostContext.newPage();
+  await page.clock.install();
+  await page.routeWebSocket(/\/realtime\/v1\/websocket/, (socket) => { void socket.close(); });
+  await page.goto(`/sessions/${sessionId}/lobby`);
+  await expect(page.getByText("1 of 3 ready")).toBeVisible({ timeout: 20_000 });
+  // A cold load that has not yet connected is not an alarm.
+  await expect(page.getByTestId("connection-state")).toHaveCount(0);
+
+  await page.clock.fastForward(4_000);
+  await expect(page.getByTestId("connection-state")).toHaveAttribute("data-status", "reconnecting");
+  await page.clock.fastForward(30_000);
+  await expect(page.getByTestId("connection-state")).toHaveAttribute("data-status", "stale");
+  await hostContext.close();
 });

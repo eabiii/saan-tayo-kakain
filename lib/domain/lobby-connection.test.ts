@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { initialConnection, reduceConnection, STALE_AFTER_MS } from "./lobby-connection";
+import { CONNECT_GRACE_MS, initialConnection, reduceConnection, STALE_AFTER_MS } from "./lobby-connection";
 
 describe("lobby connection state", () => {
   it("is not yet connected before the first subscription succeeds, and shows nothing to the person", () => {
     const state = initialConnection(1_000);
-    expect(state.status).toBe("reconnecting");
+    expect(state.status).toBe("connecting");
     expect(state.everConnected).toBe(false);
   });
 
@@ -56,5 +56,20 @@ describe("lobby connection state", () => {
   it("goes stale from the first attempt if the socket never connects", () => {
     const state = reduceConnection(initialConnection(0), { type: "tick", at: STALE_AFTER_MS });
     expect(state).toMatchObject({ status: "stale", everConnected: false, lastUpdateAt: null });
+  });
+
+  it("stays quiet (connecting) through the grace period of a cold load", () => {
+    const state = reduceConnection(initialConnection(0), { type: "tick", at: CONNECT_GRACE_MS - 1 });
+    expect(state.status).toBe("connecting");
+  });
+
+  it("shows reconnecting once the grace period passes with no connection", () => {
+    const state = reduceConnection(initialConnection(0), { type: "tick", at: CONNECT_GRACE_MS });
+    expect(state).toMatchObject({ status: "reconnecting", everConnected: false });
+  });
+
+  it("goes quietly to connected if the socket opens within the grace period", () => {
+    const state = reduceConnection(initialConnection(0), { type: "connected", at: CONNECT_GRACE_MS - 1 });
+    expect(state.status).toBe("connected");
   });
 });
