@@ -71,7 +71,7 @@ async function pickedPlaceName(baseURL: string | undefined, withJoiner: boolean)
   const joinerContext = await playwrightRequest.newContext({ baseURL });
   try {
     const host = await bootstrapIdentity(hostContext);
-    const created = await hostContext.post("/api/sessions/solo", {
+    const created = await hostContext.post("/api/sessions", {
       headers: bearer(host),
       data: {
         coordinates: CENTRE, area: "kapitolyo", reach: "lakad", mood: "tipid",

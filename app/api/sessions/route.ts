@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   const input = validation.data;
   const { data: profile } = await identity.supabase.from("profiles").select("display_name").eq("id", identity.personId).maybeSingle();
   const displayName = input.displayName ?? profile?.display_name ?? undefined;
-  if (input.partySize >= 2 && !displayName) {
+  if (!displayName) {
     return apiError("display-name-required", "Ano ang pangalan mo? Para makilala ka ng mga kasama mo sa Session.");
   }
   if (input.displayName && input.displayName !== profile?.display_name) {

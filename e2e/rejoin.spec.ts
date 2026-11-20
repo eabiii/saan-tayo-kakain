@@ -53,7 +53,7 @@ test("a returning Participant lands on the lobby, the Reveal, or the expired dea
   const joiner = await identify(joinerContext);
 
   async function startShared() {
-    const created = await hostContext.request.post("/api/sessions/solo", {
+    const created = await hostContext.request.post("/api/sessions", {
       headers: host.headers,
       data: { coordinates: { lat, lng: 121.0615 }, area: "kapitolyo", reach: "lakad", mood: "masarap-lang", cuisines: ["filipino"], avoid: [], partySize: 2, displayName: "Ana" },
     });

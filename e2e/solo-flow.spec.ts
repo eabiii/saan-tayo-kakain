@@ -33,7 +33,7 @@ async function mockApi(page: Page) {
     body: JSON.stringify({ accessToken: "memory-only", expiresAt: Math.floor(Date.now() / 1000) + 3600, personId: "person-1" }),
     headers: { "set-cookie": "stk-refresh-token=opaque; HttpOnly; SameSite=Lax; Path=/" },
   }));
-  await page.route("**/api/sessions/solo", (route) => route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ sessionId: "session-1" }) }));
+  await page.route("**/api/sessions", (route) => route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ sessionId: "session-1" }) }));
   await page.route("**/api/sessions/session-1/pick", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(places[rank]) }));
   await page.route("**/api/sessions/session-1/enrichment", (route) => {
     enrichmentCalls += 1;
@@ -69,7 +69,10 @@ test("geolocation, single Mood, preferences, Reveal, reload, and Re-roll exhaust
   await page.getByRole("button", { name: "Korean" }).last().click();
   await expect(page.getByRole("button", { name: "Korean" }).first()).toHaveAttribute("aria-pressed", "false");
 
-  await page.getByRole("button", { name: "Piliin na!" }).click();
+  const decide = page.getByRole("button", { name: "Piliin na!" });
+  await expect(decide).toBeDisabled();
+  await page.getByLabel("Pangalan mo").fill("Ana");
+  await decide.click();
   await expect(page.getByRole("heading", { name: "Dito na tayo!" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Kainan 1", exact: true })).toBeVisible();
   expect(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }))).toEqual({ local: 0, session: 0 });
@@ -124,10 +127,26 @@ test("reduced motion lands directly on the Reveal", async ({ page }) => {
   await expect(page.locator("[aria-hidden].pointer-events-none")).toHaveCount(0);
 });
 
+test("a Person who already has a name is not asked again, even alone", async ({ page }) => {
+  await mockApi(page);
+  await page.route("**/api/auth/session", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ accessToken: "memory-only", expiresAt: Math.floor(Date.now() / 1000) + 3600, personId: "person-1", displayName: "Ana" }),
+    headers: { "set-cookie": "stk-refresh-token=opaque; HttpOnly; SameSite=Lax; Path=/" },
+  }));
+  await page.goto("/kain");
+  await page.getByRole("button", { name: "BGC" }).click();
+  await page.getByRole("button", { name: "Tuloy" }).click();
+  await page.getByText("Masarap Lang", { exact: true }).click();
+  await expect(page.getByLabel("Pangalan mo")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Piliin na!" })).toBeEnabled();
+});
+
 test("a Party of 3 asks for a name, then lands on a lobby showing 1 of 3 ready", async ({ page }) => {
   await mockApi(page);
   let created: Record<string, unknown> | null = null;
-  await page.route("**/api/sessions/solo", (route) => {
+  await page.route("**/api/sessions", (route) => {
     created = route.request().postDataJSON();
     return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ sessionId: "session-2" }) });
   });

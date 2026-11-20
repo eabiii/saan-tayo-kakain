@@ -14,13 +14,13 @@ const REACH_LABELS: Record<Reach, { label: string; detail: string }> = {
   sakay: { label: "Sakay", detail: "5km" },
 };
 
-export function KainWizard({ retryAfterClosed = false, initialArea = null }: { retryAfterClosed?: boolean; initialArea?: SupportedArea | null }) {
+export function KainWizard({ retryAfterClosed = false, initialArea = null, initialReach = "malapit" }: { retryAfterClosed?: boolean; initialArea?: SupportedArea | null; initialReach?: Reach }) {
   const router = useRouter();
   const { authenticatedFetch, session, loading: identityLoading, error: identityError } = useIdentity();
   const [step, setStep] = useState<"location" | "mood">("location");
   const [coordinates, setCoordinates] = useState<Coordinates | null>(initialArea ? coordinatesForArea(initialArea) : null);
   const [area, setArea] = useState<SupportedArea | null>(initialArea);
-  const [reach, setReach] = useState<Reach>("malapit");
+  const [reach, setReach] = useState<Reach>(initialReach);
   const [mood, setMood] = useState<Mood | null>(null);
   const [cuisines, setCuisines] = useState<Cuisine[]>([]);
   const [avoid, setAvoid] = useState<Cuisine[]>([]);
@@ -32,6 +32,7 @@ export function KainWizard({ retryAfterClosed = false, initialArea = null }: { r
 
   const isGroup = partySize >= 2;
   const displayName = typedName ?? session?.displayName ?? "";
+  const needsName = isGroup || !session?.displayName;
 
   function selectArea(nextArea: SupportedArea) {
     setArea(nextArea);
@@ -73,7 +74,7 @@ export function KainWizard({ retryAfterClosed = false, initialArea = null }: { r
     setSubmitting(true);
     setGuidance(null);
     try {
-      const createResponse = await authenticatedFetch("/api/sessions/solo", {
+      const createResponse = await authenticatedFetch("/api/sessions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ coordinates, area, reach, mood, cuisines, avoid, partySize, displayName: displayName.trim() || undefined }),
@@ -140,7 +141,7 @@ export function KainWizard({ retryAfterClosed = false, initialArea = null }: { r
         </div>
       ) : (
         <div className="space-y-8">
-          {isGroup ? (
+          {needsName ? (
             <label className="block">
               <span className="mb-3 block font-semibold">Pangalan mo</span>
               <input autoComplete="given-name" className="min-h-decider-height w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-4 md:max-w-sm" maxLength={MAX_DISPLAY_NAME_LENGTH} onChange={(event) => setTypedName(event.target.value)} value={displayName} />
@@ -155,7 +156,7 @@ export function KainWizard({ retryAfterClosed = false, initialArea = null }: { r
         {step === "location" ? (
           <button className="min-h-decider-height w-full rounded-lg bg-primary px-6 font-semibold text-on-primary disabled:opacity-50 md:w-auto" disabled={!area || !coordinates} onClick={() => setStep("mood")} type="button">Tuloy</button>
         ) : (
-          <button className="min-h-decider-height w-full rounded-lg bg-primary px-6 font-semibold text-on-primary shadow-fab disabled:opacity-50 md:w-auto" disabled={!mood || submitting || identityLoading || Boolean(identityError) || (isGroup && !displayName.trim())} onClick={decide} type="button">{submitting ? (isGroup ? "Binubuksan…" : "Pumipili…") : (isGroup ? "Buksan ang lobby" : "Piliin na!")}</button>
+          <button className="min-h-decider-height w-full rounded-lg bg-primary px-6 font-semibold text-on-primary shadow-fab disabled:opacity-50 md:w-auto" disabled={!mood || submitting || identityLoading || Boolean(identityError) || (needsName && !displayName.trim())} onClick={decide} type="button">{submitting ? (isGroup ? "Binubuksan…" : "Pumipili…") : (isGroup ? "Buksan ang lobby" : "Piliin na!")}</button>
         )}
       </div>
     </main>

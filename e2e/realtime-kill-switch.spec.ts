@@ -48,7 +48,7 @@ test("with Realtime off the lobby opens no socket and shows no banner, yet catch
   const host = await identify(hostContext);
   const joiner = await identify(joinerContext);
 
-  const created = await hostContext.request.post("/api/sessions/solo", {
+  const created = await hostContext.request.post("/api/sessions", {
     headers: host.headers,
     data: { coordinates: { lat: 14.5675, lng: 121.028 }, area: "poblacion", reach: "lakad", mood: "masarap-lang", cuisines: ["filipino"], avoid: [], partySize: 3, displayName: "Ana" },
   });

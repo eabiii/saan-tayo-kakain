@@ -73,7 +73,7 @@ async function tearDown(world: World | undefined) {
 }
 
 async function startShared(world: World, partySize: number) {
-  const created = await world.hostContext.request.post("/api/sessions/solo", {
+  const created = await world.hostContext.request.post("/api/sessions", {
     headers: world.host.headers,
     data: { coordinates: world.corner, area: "poblacion", reach: "lakad", mood: "masarap-lang", cuisines: ["filipino"], avoid: [], partySize, displayName: "Ana" },
   });
@@ -207,8 +207,9 @@ test("an unknown code, an expired link and a late arrival each reach their own d
   await coldOpen(page, expired.code);
   await expect(page.getByRole("heading", { name: "Tapos na ang session na 'to" })).toBeVisible({ timeout: 20_000 });
   await page.getByRole("link", { name: "Magsimula ng bagong Session" }).click();
-  await expect(page).toHaveURL(/\/kain\?area=poblacion$/);
+  await expect(page).toHaveURL(/\/kain\?area=poblacion&reach=lakad$/);
   await expect(page.getByRole("button", { name: "Poblacion" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("radio", { name: /Lakad/ })).toBeChecked();
 
   // A late arrival: the Session was picked before they opened the link.
   const live = await startShared(world, 2);

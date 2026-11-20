@@ -2,6 +2,7 @@ import {
   CUISINES,
   MOODS,
   type Mood,
+  type Reach,
   REACH,
   SUPPORTED_AREAS,
   type Coordinates,
@@ -48,6 +49,10 @@ export function detectSupportedArea(coordinates: Coordinates): SupportedArea | n
 
 export function areaForLabel(label: string | null | undefined): SupportedArea | null {
   return SUPPORTED_AREAS.find((area) => SUPPORTED_AREA_DETAILS[area].label === label) ?? null;
+}
+
+export function reachForRadius(radiusM: number): Reach | null {
+  return (Object.keys(REACH) as Reach[]).find((reach) => REACH[reach] === radiusM) ?? null;
 }
 
 export function coordinatesForArea(area: SupportedArea): Coordinates {

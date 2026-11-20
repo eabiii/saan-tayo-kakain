@@ -57,7 +57,7 @@ test("the lobby and Reveal follow the group live, and an honest connection state
   const host = await identify(hostContext);
   await identify(joinerContext);
 
-  const created = await hostContext.request.post("/api/sessions/solo", {
+  const created = await hostContext.request.post("/api/sessions", {
     headers: host.headers,
     data: { coordinates: { lat: 14.5465, lng }, area: "bgc", reach: "malapit", mood: "masarap-lang", cuisines: ["filipino"], avoid: [], partySize: 3, displayName: "Ana" },
   });
@@ -138,7 +138,7 @@ test("a socket that never connects stays quiet at first, then says reconnecting,
   test.setTimeout(60_000);
   const hostContext = await browser.newContext(testInfo.project.use as never);
   const host = await identify(hostContext);
-  const created = await hostContext.request.post("/api/sessions/solo", {
+  const created = await hostContext.request.post("/api/sessions", {
     headers: host.headers,
     data: { coordinates: { lat: 14.5465, lng: 121.0365 }, area: "bgc", reach: "malapit", mood: "masarap-lang", cuisines: ["filipino"], avoid: [], partySize: 3, displayName: "Ana" },
   });

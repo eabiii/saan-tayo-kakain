@@ -5,10 +5,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useIdentity } from "@/components/auth/identity-provider";
 import { corpusMapsUrl, formatDistance } from "@/components/reveal/reveal";
-import type { PickView, SupportedArea } from "@/lib/domain/types";
+import type { PickView, Reach, SupportedArea } from "@/lib/domain/types";
 
 type Late =
-  | { outcome: "expired"; area: SupportedArea | null }
+  | { outcome: "expired"; area: SupportedArea | null; reach: Reach | null }
   | { outcome: "picked"; pick: Pick<PickView, "rank" | "place"> };
 
 /**
@@ -32,7 +32,12 @@ export function LateDeadEnd({ code }: { code: string }) {
 
   if (!late) return null;
   if (late.outcome === "expired") {
-    const href = late.area ? `/kain?area=${late.area}` : "/kain";
+    const query = new URLSearchParams();
+    if (late.area) {
+      query.set("area", late.area);
+      if (late.reach) query.set("reach", late.reach);
+    }
+    const href = query.size ? `/kain?${query}` : "/kain";
     return (
       <div className="mt-8 md:flex md:justify-end">
         <Link className="inline-flex min-h-decider-height w-full items-center justify-center rounded-lg bg-primary px-6 font-semibold text-on-primary md:w-auto" href={href}>Magsimula ng bagong Session</Link>

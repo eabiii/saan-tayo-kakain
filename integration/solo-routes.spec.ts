@@ -58,7 +58,7 @@ test("route handlers preserve RLS and Host boundaries against local Supabase", a
   const host = await bootstrapIdentity(hostContext);
   const joiner = await bootstrapIdentity(joinerContext);
 
-  const createResponse = await hostContext.post("/api/sessions/solo", {
+  const createResponse = await hostContext.post("/api/sessions", {
     headers: bearer(host),
     data: {
       coordinates: { lat: 14.5465, lng: 121.0455 },
@@ -67,6 +67,7 @@ test("route handlers preserve RLS and Host boundaries against local Supabase", a
       mood: "masarap-lang",
       cuisines: ["filipino"],
       avoid: [],
+      displayName: "Ana",
     },
   });
   expect(createResponse.status()).toBe(201);
@@ -144,14 +145,19 @@ test("a Party of 2 or more creates a lobby with the Host Ready, and the name is 
   const host = await bootstrapIdentity(hostContext);
   const outsider = await bootstrapIdentity(outsiderContext);
 
-  const nameless = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 3 } });
+  const nameless = await hostContext.post("/api/sessions", { headers: bearer(host), data: { ...groupBody, partySize: 3 } });
   expect(nameless.status()).toBe(422);
   await expect(nameless.json()).resolves.toMatchObject({ error: { code: "display-name-required" } });
 
-  const tooBig = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 11, displayName: "Ana" } });
+  // A Party of 1 is asked for a name in the same way when the Person has none.
+  const namelessSolo = await hostContext.post("/api/sessions", { headers: bearer(host), data: groupBody });
+  expect(namelessSolo.status()).toBe(422);
+  await expect(namelessSolo.json()).resolves.toMatchObject({ error: { code: "display-name-required" } });
+
+  const tooBig = await hostContext.post("/api/sessions", { headers: bearer(host), data: { ...groupBody, partySize: 11, displayName: "Ana" } });
   expect(tooBig.status()).toBe(422);
 
-  const created = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 3, displayName: "Ana" } });
+  const created = await hostContext.post("/api/sessions", { headers: bearer(host), data: { ...groupBody, partySize: 3, displayName: "Ana" } });
   expect(created.status()).toBe(201);
   const { sessionId } = await created.json() as { sessionId: string };
 
@@ -186,7 +192,7 @@ test("a Party of 2 or more creates a lobby with the Host Ready, and the name is 
   expect(hiddenParticipants).toEqual([]);
 
   // Remembered: the next Session needs no name, and the bootstrap pre-fills it.
-  const again = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 2 } });
+  const again = await hostContext.post("/api/sessions", { headers: bearer(host), data: { ...groupBody, partySize: 2 } });
   expect(again.status()).toBe(201);
   const refreshed = await hostContext.post("/api/auth/session");
   await expect(refreshed.json()).resolves.toMatchObject({ displayName: "Ana" });
@@ -201,9 +207,9 @@ test("Share is Host-only, idempotent, and a never-shared Session keeps a null jo
   const host = await bootstrapIdentity(hostContext);
   const joiner = await bootstrapIdentity(joinerContext);
 
-  const created = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 3, displayName: "Ana" } });
+  const created = await hostContext.post("/api/sessions", { headers: bearer(host), data: { ...groupBody, partySize: 3, displayName: "Ana" } });
   const { sessionId } = await created.json() as { sessionId: string };
-  const untouched = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 2 } });
+  const untouched = await hostContext.post("/api/sessions", { headers: bearer(host), data: { ...groupBody, partySize: 2 } });
   const { sessionId: unsharedId } = await untouched.json() as { sessionId: string };
 
   const unauthenticated = await hostContext.post(`/api/sessions/${sessionId}/share`);
@@ -245,7 +251,7 @@ test("join, submit, and lobby outcomes", async ({ baseURL }) => {
   const joiner = await bootstrapIdentity(joinerContext);
   const outsider = await bootstrapIdentity(outsiderContext);
 
-  const created = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 2, displayName: "Ana" } });
+  const created = await hostContext.post("/api/sessions", { headers: bearer(host), data: { ...groupBody, partySize: 2, displayName: "Ana" } });
   const { sessionId } = await created.json() as { sessionId: string };
 
   // Never shared: no code exists to join with.
@@ -326,7 +332,7 @@ test("join, submit, and lobby outcomes", async ({ baseURL }) => {
 test("a full Session says puno na, while a Party size exceeded but under 10 is admitted", async ({ baseURL }) => {
   const hostContext = await playwrightRequest.newContext({ baseURL });
   const host = await bootstrapIdentity(hostContext);
-  const created = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 2, displayName: "Ana" } });
+  const created = await hostContext.post("/api/sessions", { headers: bearer(host), data: { ...groupBody, partySize: 2, displayName: "Ana" } });
   const { sessionId } = await created.json() as { sessionId: string };
   const shared = await hostContext.post(`/api/sessions/${sessionId}/share`, { headers: bearer(host) });
   const { code } = await shared.json() as { code: string };
@@ -357,7 +363,7 @@ test("an expired link says session-expired with only the area, and a picked link
   const late = await bootstrapIdentity(lateContext);
 
   const create = async () => {
-    const created = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 2, displayName: "Ana" } });
+    const created = await hostContext.post("/api/sessions", { headers: bearer(host), data: { ...groupBody, partySize: 2, displayName: "Ana" } });
     const { sessionId } = await created.json() as { sessionId: string };
     const shared = await hostContext.post(`/api/sessions/${sessionId}/share`, { headers: bearer(host) });
     const { code } = await shared.json() as { code: string };
@@ -373,7 +379,7 @@ test("an expired link says session-expired with only the area, and a picked link
   const expiredLate = await lateContext.get(`/api/join/${expired.code}/late`, { headers: bearer(late) });
   expect(expiredLate.status()).toBe(200);
   const expiredBody = await expiredLate.json();
-  expect(expiredBody).toEqual({ outcome: "expired", area: "bgc" });
+  expect(expiredBody).toEqual({ outcome: "expired", area: "bgc", reach: "malapit" });
   const { data: survivor } = await service.from("sessions").select("id").eq("id", expired.sessionId);
   expect(survivor).toHaveLength(1);
   const { data: expiredRows } = await service.from("participants").select("user_id").eq("session_id", expired.sessionId);
@@ -415,7 +421,7 @@ test("a returning Participant is told the Session state, and re-joining adds no 
   const joiner = await bootstrapIdentity(joinerContext);
 
   const create = async () => {
-    const created = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 2, displayName: "Ana" } });
+    const created = await hostContext.post("/api/sessions", { headers: bearer(host), data: { ...groupBody, partySize: 2, displayName: "Ana" } });
     const { sessionId } = await created.json() as { sessionId: string };
     const shared = await hostContext.post(`/api/sessions/${sessionId}/share`, { headers: bearer(host) });
     const { code } = await shared.json() as { code: string };
@@ -457,9 +463,9 @@ test("a group Pick scores every Ready Participant, ignores deciding ones, and an
   const joiner = await bootstrapIdentity(joinerContext);
   const decider = await bootstrapIdentity(deciderContext);
 
-  const created = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 3, displayName: "Ana" } });
+  const created = await hostContext.post("/api/sessions", { headers: bearer(host), data: { ...groupBody, partySize: 3, displayName: "Ana" } });
   const { sessionId } = await created.json() as { sessionId: string };
-  const soloHost = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: groupBody });
+  const soloHost = await hostContext.post("/api/sessions", { headers: bearer(host), data: groupBody });
   const { sessionId: soloId } = await soloHost.json() as { sessionId: string };
 
   // Alone, Integration Kainan 1 wins: highest rating and nearest.
@@ -532,7 +538,7 @@ test("a group Pick scores every Ready Participant, ignores deciding ones, and an
 test("concurrent joins at 9 Participants admit exactly one and the rest say puno na", async ({ baseURL }) => {
   const hostContext = await playwrightRequest.newContext({ baseURL });
   const host = await bootstrapIdentity(hostContext);
-  const created = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 2, displayName: "Ana" } });
+  const created = await hostContext.post("/api/sessions", { headers: bearer(host), data: { ...groupBody, partySize: 2, displayName: "Ana" } });
   const { sessionId } = await created.json() as { sessionId: string };
   const shared = await hostContext.post(`/api/sessions/${sessionId}/share`, { headers: bearer(host) });
   const { code } = await shared.json() as { code: string };
