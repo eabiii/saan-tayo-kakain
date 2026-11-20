@@ -33,6 +33,7 @@ export async function GET(request: Request, context: Context) {
   return NextResponse.json({
     sessionId: id,
     expectedSize: sessionRow.expected_size as number,
+    status: session.status as string,
     viewerIsHost,
     joinCode: viewerIsHost ? (sessionRow.join_code as string | null) : null,
     me: own ? {

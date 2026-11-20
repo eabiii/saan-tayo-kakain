@@ -159,6 +159,7 @@ test("a Party of 2 or more creates a lobby with the Host Ready, and the name is 
   expect(lobby.status()).toBe(200);
   await expect(lobby.json()).resolves.toEqual({
     sessionId,
+    status: "open",
     expectedSize: 3,
     readyCount: 1,
     viewerIsHost: true,

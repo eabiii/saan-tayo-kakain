@@ -148,6 +148,8 @@ export interface PickView {
   place: Place;
   alreadyTriedCount: number;
   canReroll: boolean;
+  /** Set on reads for a caller; Joiners get the Reveal read-only. */
+  viewerIsHost?: boolean;
 }
 
 export const API_ERROR_CODES = [

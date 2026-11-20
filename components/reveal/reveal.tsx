@@ -31,6 +31,11 @@ export function Reveal({ sessionId }: { sessionId: string }) {
         return;
       }
       setPick(body);
+      // Google content is never persisted, so only the Host who fetches it can show it.
+      if (body.viewerIsHost === false) {
+        setEnriching(false);
+        return;
+      }
       const enrichmentResponse = await authenticatedFetch(`/api/sessions/${sessionId}/enrichment`, { method: "POST" });
       const enrichedBody = await enrichmentResponse.json();
       if (!active) return;
@@ -191,9 +196,10 @@ function RevealActions({ enriching, mapsUrl, onReroll, pick, rerolling }: Reveal
       <a className="inline-flex min-h-decider-height items-center justify-center gap-2 rounded-lg bg-primary px-6 font-semibold text-on-primary" href={mapsUrl} rel="noreferrer" target="_blank">
         Open in Maps <ExternalLink aria-hidden size={18} />
       </a>
-      <button className="inline-flex min-h-decider-height items-center justify-center gap-2 rounded-lg border-2 border-primary px-6 font-semibold text-primary disabled:opacity-50" disabled={!pick.canReroll || rerolling || enriching} onClick={onReroll} type="button">
+      <button className="inline-flex min-h-decider-height items-center justify-center gap-2 rounded-lg border-2 border-primary px-6 font-semibold text-primary disabled:opacity-50" disabled={!pick.canReroll || pick.viewerIsHost === false || rerolling || enriching} onClick={onReroll} type="button">
         <RotateCcw aria-hidden size={18} /> {rerolling ? "Nag-Re-roll…" : pick.canReroll ? "Re-roll" : "Wala nang Re-roll"}
       </button>
+      {pick.viewerIsHost === false ? <p className="text-on-surface-variant">Host lang ang puwedeng mag-Re-roll.</p> : null}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useIdentity } from "@/components/auth/identity-provider";
 import { PreferenceFields } from "@/components/kain/preference-fields";
@@ -8,6 +9,7 @@ import type { Cuisine, Mood } from "@/lib/domain/types";
 
 interface LobbyView {
   sessionId: string;
+  status: string;
   expectedSize: number;
   readyCount: number;
   viewerIsHost: boolean;
@@ -17,7 +19,10 @@ interface LobbyView {
 }
 
 export function Lobby({ sessionId }: { sessionId: string }) {
+  const router = useRouter();
   const { authenticatedFetch, loading: identityLoading } = useIdentity();
+  const [confirmingPick, setConfirmingPick] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [lobby, setLobby] = useState<LobbyView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [share, setShare] = useState<{ code: string; link: string } | null>(null);
@@ -83,6 +88,32 @@ export function Lobby({ sessionId }: { sessionId: string }) {
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [identityLoading, load]);
+
+  // The Pick moves everyone to the Reveal. Realtime can call the same transition.
+  useEffect(() => {
+    if (lobby?.status === "picked") router.replace(`/sessions/${sessionId}/reveal`);
+  }, [lobby?.status, router, sessionId]);
+
+  const decidingCount = lobby ? lobby.participants.filter((participant) => !participant.ready).length : 0;
+
+  async function pick() {
+    setPicking(true);
+    try {
+      const response = await authenticatedFetch(`/api/sessions/${sessionId}/pick`, { method: "POST" });
+      if (!response.ok) {
+        const body = await response.json();
+        setError(body.error?.message ?? "Hindi makapag-Pick ngayon.");
+        setConfirmingPick(false);
+        return;
+      }
+      router.push(`/sessions/${sessionId}/reveal`);
+    } catch {
+      setError("Hindi makapag-Pick ngayon.");
+      setConfirmingPick(false);
+    } finally {
+      setPicking(false);
+    }
+  }
 
   function startEditing() {
     setDraft({ mood: lobby?.me?.mood ?? null, cuisines: lobby?.me?.cuisines ?? [], avoid: lobby?.me?.avoid ?? [] });
@@ -154,7 +185,22 @@ export function Lobby({ sessionId }: { sessionId: string }) {
           <button className="min-h-touch-target-min w-full rounded-full border border-outline px-6 font-semibold md:w-auto" onClick={startEditing} type="button">Baguhin ang sagot ko</button>
         </div>
       ) : null}
-      <ul className="space-y-3">
+      {lobby?.viewerIsHost ? (
+        <section className="mt-8 md:flex md:justify-end" aria-label="Pick">
+          {confirmingPick && decidingCount > 0 ? (
+            <div className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest p-4 md:max-w-sm">
+              <p className="font-semibold">{decidingCount} pa ang nag-iisip. Pick na?</p>
+              <div className="mt-4 flex flex-col gap-3 md:flex-row md:justify-end">
+                <button className="min-h-touch-target-min rounded-full border border-outline px-6 font-semibold" onClick={() => setConfirmingPick(false)} type="button">Hintay muna</button>
+                <button className="min-h-touch-target-min rounded-full bg-primary px-6 font-semibold text-on-primary disabled:opacity-50" disabled={picking} onClick={() => void pick()} type="button">Pick na</button>
+              </div>
+            </div>
+          ) : (
+            <button className="min-h-decider-height w-full rounded-full bg-primary px-6 font-semibold text-on-primary disabled:opacity-50 md:w-auto" disabled={lobby.readyCount < 1 || picking} onClick={() => (decidingCount > 0 ? setConfirmingPick(true) : void pick())} type="button">Pick</button>
+          )}
+        </section>
+      ) : null}
+      <ul className="mt-8 space-y-3">
         {lobby?.participants.map((participant, index) => (
           <li className="flex min-h-touch-target-min items-center justify-between rounded-lg border border-outline-variant bg-surface-container-lowest px-4" key={index}>
             <span className="font-semibold">{participant.displayName ?? "Kasama"}</span>
