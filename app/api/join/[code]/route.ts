@@ -1,14 +1,12 @@
 import { NextResponse } from "next/server";
 import { apiError, jsonBody } from "@/lib/api/responses";
-import { MAX_DISPLAY_NAME_LENGTH } from "@/lib/domain/solo";
+import { MAX_DISPLAY_NAME_LENGTH, MAX_PARTY_SIZE } from "@/lib/domain/solo";
 import { normaliseJoinCode } from "@/lib/domain/join-code";
 import { createServiceClient, requestIdentity } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
 interface Context { params: Promise<{ code: string }> }
-
-const MAX_PARTICIPANTS = 10;
 
 export async function POST(request: Request, context: Context) {
   const identity = await requestIdentity(request);
@@ -52,7 +50,7 @@ export async function POST(request: Request, context: Context) {
   if (!displayName) return apiError("display-name-required", "Ano ang pangalan mo? Para makilala ka ng barkada.");
 
   const { count } = await service.from("participants").select("user_id", { count: "exact", head: true }).eq("session_id", session.id);
-  if ((count ?? 0) >= MAX_PARTICIPANTS) return apiError("session-full", "Puno na ang Session na ito.");
+  if ((count ?? 0) >= MAX_PARTY_SIZE) return apiError("session-full", "Puno na ang Session na ito.");
 
   if (displayName !== profile?.display_name) {
     const { error } = await service.from("profiles").update({ display_name: displayName }).eq("id", identity.personId);
@@ -64,6 +62,8 @@ export async function POST(request: Request, context: Context) {
     user_id: identity.personId,
     display_name: displayName,
   });
+  // The database cap (53400) is what holds under concurrency; the count above is the fast path.
+  if (insertError?.code === "53400") return apiError("session-full", "Puno na ang Session na ito.");
   if (insertError && insertError.code !== "23505") return apiError("internal-error", "Hindi ka maisama sa Session ngayon.");
   return NextResponse.json({ sessionId: session.id, returning: false, state: "open" });
 }

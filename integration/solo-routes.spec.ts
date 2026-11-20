@@ -523,3 +523,39 @@ test("a group Pick scores every Ready Participant, ignores deciding ones, and an
   await joinerContext.dispose();
   await deciderContext.dispose();
 });
+
+test("concurrent joins at 9 Participants admit exactly one and the rest say puno na", async ({ baseURL }) => {
+  const hostContext = await playwrightRequest.newContext({ baseURL });
+  const host = await bootstrapIdentity(hostContext);
+  const created = await hostContext.post("/api/sessions/solo", { headers: bearer(host), data: { ...groupBody, partySize: 2, displayName: "Ana" } });
+  const { sessionId } = await created.json() as { sessionId: string };
+  const shared = await hostContext.post(`/api/sessions/${sessionId}/share`, { headers: bearer(host) });
+  const { code } = await shared.json() as { code: string };
+
+  const contexts: APIRequestContext[] = [];
+  const bootstrap = async () => {
+    const context = await playwrightRequest.newContext({ baseURL });
+    contexts.push(context);
+    return { context, person: await bootstrapIdentity(context) };
+  };
+  // Fill to 9 directly (host + 8), so the race is only over the last seat.
+  const fillers = await Promise.all(Array.from({ length: 8 }, bootstrap));
+  const { error: fillError } = await service.from("participants").insert(
+    fillers.map(({ person }, index) => ({ session_id: sessionId, user_id: person.personId, display_name: `Kasama ${index}` })),
+  );
+  expect(fillError).toBeNull();
+
+  const racers = await Promise.all(Array.from({ length: 5 }, bootstrap));
+  const responses = await Promise.all(racers.map(({ context, person }, index) =>
+    context.post(`/api/join/${code}`, { headers: bearer(person), data: { displayName: `Racer ${index}` } })));
+  const statuses = responses.map((response) => response.status()).sort();
+  expect(statuses).toEqual([200, 409, 409, 409, 409]);
+  for (const response of responses.filter((r) => r.status() === 409)) {
+    await expect(response.json()).resolves.toMatchObject({ error: { code: "session-full" } });
+  }
+  const { count } = await service.from("participants").select("user_id", { count: "exact", head: true }).eq("session_id", sessionId);
+  expect(count).toBe(10);
+
+  for (const context of contexts) await context.dispose();
+  await hostContext.dispose();
+});
