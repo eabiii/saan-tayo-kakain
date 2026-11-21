@@ -28,16 +28,31 @@ if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_P
   throw new Error("The local Supabase status did not return the API, publishable, and secret keys.");
 }
 
+const FAULT_PROXY_PORT = 3102;
+const FAULT_PROXY_URL = `http://127.0.0.1:${FAULT_PROXY_PORT}`;
+
 export default defineConfig({
   testDir: "./integration",
   globalSetup: "./integration/global-setup.ts",
   fullyParallel: false,
   workers: 1,
   use: { baseURL: "http://localhost:3101", trace: "retain-on-failure" },
-  webServer: {
-    command: "npx next dev --webpack -p 3101",
-    url: "http://localhost:3101",
-    reuseExistingServer: false,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      // Passes Supabase through untouched until a test arms a fault on it.
+      command: "node integration/fault-proxy-server.mjs",
+      url: `${FAULT_PROXY_URL}/__fault`,
+      reuseExistingServer: false,
+      timeout: 30_000,
+      env: { FAULT_PROXY_TARGET: local.API_URL, FAULT_PROXY_PORT: String(FAULT_PROXY_PORT) },
+    },
+    {
+      command: "npx next dev --webpack -p 3101",
+      url: "http://localhost:3101",
+      reuseExistingServer: false,
+      timeout: 120_000,
+      // Only the Next server reaches Supabase through the proxy; tests talk to Supabase directly.
+      env: { SUPABASE_PROXY_URL: FAULT_PROXY_URL },
+    },
+  ],
 });

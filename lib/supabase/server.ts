@@ -9,6 +9,11 @@ function publicEnvironment() {
   return { url, key };
 }
 
+/** Where server-side Supabase clients connect. The integration suite points this at a fault-injecting proxy; unset, it is the public URL. */
+export function supabaseServerUrl() {
+  return process.env.SUPABASE_PROXY_URL ?? publicEnvironment().url;
+}
+
 const authOptions = {
   auth: {
     persistSession: false,
@@ -18,23 +23,23 @@ const authOptions = {
 } as const;
 
 export function createAuthClient() {
-  const { url, key } = publicEnvironment();
-  return createClient(url, key, authOptions);
+  const { key } = publicEnvironment();
+  return createClient(supabaseServerUrl(), key, authOptions);
 }
 
 export function createAuthenticatedClient(accessToken: string) {
-  const { url, key } = publicEnvironment();
-  return createClient(url, key, {
+  const { key } = publicEnvironment();
+  return createClient(supabaseServerUrl(), key, {
     ...authOptions,
     global: { headers: { Authorization: `Bearer ${accessToken}` } },
   });
 }
 
 export function createServiceClient() {
-  const { url } = publicEnvironment();
+  publicEnvironment();
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!key) throw new Error("Supabase server environment is not configured");
-  return createClient(url, key, authOptions);
+  return createClient(supabaseServerUrl(), key, authOptions);
 }
 
 export interface RequestIdentity {
