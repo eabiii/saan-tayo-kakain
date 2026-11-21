@@ -8,6 +8,7 @@ import { PreferenceFields } from "@/components/kain/preference-fields";
 import { ConnectionBanner } from "@/components/realtime/connection-banner";
 import { useLiveSession } from "@/components/realtime/use-live-session";
 import { useRefetchOnReturn } from "@/components/realtime/use-refetch-on-return";
+import { submitPreferences } from "@/components/session/submit-preferences";
 import { makeSelectionsDisjoint } from "@/lib/domain/session";
 import type { Avatar } from "@/lib/domain/avatar";
 import type { Cuisine, Mood, Reach, SessionStatus, SupportedArea } from "@/lib/domain/types";
@@ -133,24 +134,14 @@ export function Lobby({ sessionId, realtimeEnabled }: { sessionId: string; realt
   async function saveSubmission() {
     if (!draft.mood) return;
     setSaving(true);
-    try {
-      const response = await authenticatedFetch(`/api/sessions/${sessionId}/submit`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(draft),
-      });
-      if (!response.ok) {
-        const body = await response.json();
-        setError(body.error?.message ?? "Hindi ma-save ang sagot mo ngayon.");
-        return;
-      }
-      setEditing(false);
-      await load();
-    } catch {
-      setError("Hindi ma-save ang sagot mo ngayon.");
-    } finally {
-      setSaving(false);
+    const result = await submitPreferences(authenticatedFetch, sessionId, { mood: draft.mood, cuisines: draft.cuisines, avoid: draft.avoid });
+    setSaving(false);
+    if (!result.ok) {
+      setError(result.message);
+      return;
     }
+    setEditing(false);
+    await loadOrWarn();
   }
 
   return (

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useIdentity } from "@/components/auth/identity-provider";
 import { LateDeadEnd } from "@/components/join/late-dead-end";
 import { PreferenceFields } from "@/components/kain/preference-fields";
+import { submitPreferences } from "@/components/session/submit-preferences";
 import { DISPLAY_NAME_REQUIRED_MESSAGE, makeSelectionsDisjoint, MAX_DISPLAY_NAME_LENGTH } from "@/lib/domain/session";
 import type { Cuisine, Mood } from "@/lib/domain/types";
 
@@ -82,21 +83,12 @@ export function Join({ code }: { code: string }) {
     if (!mood) return;
     setSubmitting(true);
     setError(null);
-    try {
-      const response = await authenticatedFetch(`/api/sessions/${sessionId}/submit`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ mood, cuisines, avoid }),
-      });
-      if (response.ok) {
-        router.push(`/sessions/${sessionId}/lobby`);
-        return;
-      }
-      const body = await response.json();
-      setError(body.error?.message ?? "Hindi ma-save ang sagot mo ngayon.");
-    } catch {
-      setError("Hindi ma-save ang sagot mo ngayon.");
+    const result = await submitPreferences(authenticatedFetch, sessionId, { mood, cuisines, avoid });
+    if (result.ok) {
+      router.push(`/sessions/${sessionId}/lobby`);
+      return;
     }
+    setError(result.message);
     setSubmitting(false);
   }
 
