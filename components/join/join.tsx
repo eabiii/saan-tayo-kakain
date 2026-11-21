@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useIdentity } from "@/components/auth/identity-provider";
 import { LateDeadEnd } from "@/components/join/late-dead-end";
 import { PreferenceFields } from "@/components/kain/preference-fields";
@@ -28,7 +28,7 @@ export function Join({ code }: { code: string }) {
   const [typedCode, setTypedCode] = useState("");
   const autoJoined = useRef(false);
 
-  async function join(displayName?: string) {
+  const join = useCallback(async (displayName?: string) => {
     setPhase({ kind: "joining" });
     setError(null);
     try {
@@ -63,15 +63,14 @@ export function Join({ code }: { code: string }) {
       setPhase({ kind: "name" });
       setError("Hindi ka maisama sa Session ngayon.");
     }
-  }
+  }, [authenticatedFetch, code, router]);
 
   // A Person who already gave a name once is not asked again.
   useEffect(() => {
     if (identityLoading || autoJoined.current || !session?.displayName) return;
     autoJoined.current = true;
     void join();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [identityLoading, session?.displayName]);
+  }, [identityLoading, join, session?.displayName]);
 
   function toggleCuisine(value: Cuisine, target: "cuisines" | "avoid") {
     const next = makeSelectionsDisjoint(cuisines, avoid, value, target);
