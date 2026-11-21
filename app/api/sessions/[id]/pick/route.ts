@@ -24,11 +24,7 @@ export async function GET(request: Request, context: Context) {
   if (pickError) return databaseFailure("pick read", pickError, "Hindi mabasa ang Pick ngayon.");
   if (!pick) return apiError("not-found", "Hindi makita ang Pick na ito.");
   const expired = hasExpired(authorized.session);
-  // Only an expired Session needs the area and Reach: they prefill the new Session offer.
-  const { data: offerRow } = expired
-    ? await authorized.identity.supabase.from("sessions").select("area_label,radius_m").eq("id", id).single()
-    : { data: null };
-  return NextResponse.json({ ...pick, expired, ...newSessionOffer(expired, offerRow) });
+  return NextResponse.json({ ...pick, expired, ...newSessionOffer(expired, authorized.session) });
 }
 
 export async function POST(request: Request, context: Context) {
