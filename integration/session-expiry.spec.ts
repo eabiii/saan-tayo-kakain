@@ -117,3 +117,43 @@ test("an expired Session refuses Submit, Pick, Re-roll and Share but still reads
     await hostContext.dispose();
   }
 });
+
+test("an expired Pick read says so, with the area and Reach, to a Host and a Joiner alike", async ({ baseURL }) => {
+  const hostContext = await playwrightRequest.newContext({ baseURL });
+  const joinerContext = await playwrightRequest.newContext({ baseURL });
+  try {
+    const host = await bootstrapIdentity(hostContext);
+    const joiner = await bootstrapIdentity(joinerContext);
+    const created = await hostContext.post("/api/sessions", {
+      headers: bearer(host),
+      data: {
+        coordinates: CENTRE, area: "kapitolyo", reach: "lakad", mood: "tipid",
+        cuisines: ["filipino"], avoid: [], partySize: 2, displayName: "Ana",
+      },
+    });
+    expect(created.status()).toBe(201);
+    const { sessionId } = await created.json() as { sessionId: string };
+    sessionIds.push(sessionId);
+    const shared = await hostContext.post(`/api/sessions/${sessionId}/share`, { headers: bearer(host) });
+    const { code } = await shared.json() as { code: string };
+    const joined = await joinerContext.post(`/api/join/${code}`, { headers: bearer(joiner), data: { displayName: "Ben" } });
+    expect(joined.status()).toBe(200);
+    const submitted = await joinerContext.post(`/api/sessions/${sessionId}/submit`, { headers: bearer(joiner), data: { mood: "tipid", cuisines: [], avoid: [] } });
+    expect(submitted.status()).toBe(200);
+    const pick = await hostContext.post(`/api/sessions/${sessionId}/pick`, { headers: bearer(host) });
+    expect(pick.status()).toBe(200);
+
+    const live = await joinerContext.get(`/api/sessions/${sessionId}/pick`, { headers: bearer(joiner) });
+    await expect(live.json()).resolves.toMatchObject({ expired: false, area: null, reach: null });
+
+    await expire(sessionId);
+    for (const [context, identity] of [[hostContext, host], [joinerContext, joiner]] as const) {
+      const read = await context.get(`/api/sessions/${sessionId}/pick`, { headers: bearer(identity) });
+      expect(read.status()).toBe(200);
+      await expect(read.json()).resolves.toMatchObject({ expired: true, area: "kapitolyo", reach: "lakad" });
+    }
+  } finally {
+    await hostContext.dispose();
+    await joinerContext.dispose();
+  }
+});

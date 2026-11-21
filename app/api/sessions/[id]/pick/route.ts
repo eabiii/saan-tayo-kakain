@@ -3,6 +3,7 @@ import { isReady } from "@/lib/api/participants";
 import { databasePlaceToDomain } from "@/lib/api/mappers";
 import { readPickView } from "@/lib/api/picks";
 import { apiError } from "@/lib/api/responses";
+import { hasExpired, newSessionOffer } from "@/lib/api/session-expiry";
 import { authorizeHost, authorizeParticipant } from "@/lib/api/session-authorization";
 import type { Cuisine, Dietary, Mood, Participant } from "@/lib/domain/types";
 import { rankPlaces } from "@/lib/domain/selection/score";
@@ -21,7 +22,12 @@ export async function GET(request: Request, context: Context) {
   const viewerIsHost = authorized.session.host_id === authorized.identity.personId;
   const pick = await readPickView(authorized.identity.supabase, id, rank, { viewerIsHost });
   if (!pick) return apiError("not-found", "Hindi makita ang Pick na ito.");
-  return NextResponse.json(pick);
+  const expired = hasExpired(authorized.session);
+  // Only an expired Session needs the area and Reach: they prefill the new Session offer.
+  const { data: offerRow } = expired
+    ? await authorized.identity.supabase.from("sessions").select("area_label,radius_m").eq("id", id).single()
+    : { data: null };
+  return NextResponse.json({ ...pick, expired, ...newSessionOffer(expired, offerRow) });
 }
 
 export async function POST(request: Request, context: Context) {

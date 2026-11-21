@@ -4,9 +4,8 @@ import { isReady } from "@/lib/api/participants";
 import { avatarFor, participantKey } from "@/lib/domain/avatar";
 import type { SessionStatus } from "@/lib/domain/types";
 import { authorizeParticipant } from "@/lib/api/session-authorization";
-import { hasExpired } from "@/lib/api/session-expiry";
+import { hasExpired, newSessionOffer } from "@/lib/api/session-expiry";
 import { createServiceClient } from "@/lib/supabase/server";
-import { areaForLabel, reachForRadius } from "@/lib/domain/session";
 
 export const runtime = "nodejs";
 
@@ -48,8 +47,7 @@ export async function GET(request: Request, context: Context) {
     status: session.status as SessionStatus,
     expired,
     // Only an expired Session needs these: they prefill the new Session offer.
-    area: expired ? areaForLabel(sessionRow.area_label as string | null) : null,
-    reach: expired ? reachForRadius(sessionRow.radius_m as number) : null,
+    ...newSessionOffer(expired, sessionRow as { area_label: string | null; radius_m: number }),
     viewerIsHost,
     joinCode: viewerIsHost ? (sessionRow.join_code as string | null) : null,
     me: own ? {
