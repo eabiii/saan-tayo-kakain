@@ -214,7 +214,7 @@ test("an unknown code, an expired link and a late arrival each reach their own d
   const expired = await startShared(world, 2);
   await service.from("sessions").update({ expires_at: new Date(Date.now() - 60_000).toISOString() }).eq("id", expired.sessionId);
   await coldOpen(page, expired.code);
-  await expect(page.getByRole("heading", { name: "Tapos na ang session na 'to" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: "Tapos na ang Session na 'to" })).toBeVisible({ timeout: 20_000 });
   await page.getByRole("link", { name: "Magsimula ng bagong Session" }).click();
   await expect(page).toHaveURL(/\/kain\?area=poblacion&reach=lakad$/);
   await expect(page.getByRole("button", { name: "Poblacion" })).toHaveAttribute("aria-pressed", "true");

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { rememberDisplayName } from "@/lib/api/profile";
-import { apiError, databaseFailure, jsonBody } from "@/lib/api/responses";
+import { apiError, databaseFailure, jsonBody, unauthorized } from "@/lib/api/responses";
 import { REACH } from "@/lib/domain/types";
 import { DISPLAY_NAME_REQUIRED_MESSAGE, SUPPORTED_AREA_DETAILS, validateSessionInput } from "@/lib/domain/session";
 import { createServiceClient, requestIdentity } from "@/lib/supabase/server";
@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   const identity = await requestIdentity(request);
-  if (!identity) return apiError("unauthorized", "Kailangan munang ihanda ang identity mo.");
+  if (!identity) return unauthorized();
   const validation = validateSessionInput(await jsonBody(request));
   if (!validation.success) return apiError(validation.code, validation.message);
 

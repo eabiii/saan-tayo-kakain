@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { readPickView } from "@/lib/api/picks";
-import { apiError } from "@/lib/api/responses";
+import { apiError, unauthorized } from "@/lib/api/responses";
 import { findSessionByJoinCode } from "@/lib/api/session-by-code";
 import { areaForLabel, reachForRadius } from "@/lib/domain/session";
 import { createServiceClient, requestIdentity } from "@/lib/supabase/server";
@@ -16,13 +16,14 @@ interface Context { params: Promise<{ code: string }> }
  */
 export async function GET(request: Request, context: Context) {
   const identity = await requestIdentity(request);
-  if (!identity) return apiError("unauthorized", "Kailangan munang ihanda ang identity mo.");
+  if (!identity) return unauthorized();
   const { code } = await context.params;
 
   const service = createServiceClient();
-  const found = await findSessionByJoinCode<{ area_label: string | null; radius_m: number; current_pick_rank: number | null }>(
-    service, code, "id,status,expires_at,area_label,radius_m,current_pick_rank", "Hindi mabasa ang Session ngayon.",
-  );
+  const found = await findSessionByJoinCode(service, code, {
+    extra: ["area_label", "radius_m", "current_pick_rank"],
+    readError: "Hindi mabasa ang Session ngayon.",
+  });
   if ("response" in found) return found.response;
   const { session, expired } = found;
 

@@ -3,7 +3,8 @@ import "server-only";
 import type { RequestIdentity } from "@/lib/supabase/server";
 import { requestIdentity } from "@/lib/supabase/server";
 import { readSessionForCaller } from "./picks";
-import { apiError } from "./responses";
+import { apiError, unauthorized } from "./responses";
+import { SESSION_EXPIRED_MESSAGE } from "@/lib/domain/session";
 import { hasExpired } from "./session-expiry";
 
 type SessionForCaller = NonNullable<Awaited<ReturnType<typeof readSessionForCaller>>>;
@@ -28,14 +29,14 @@ export async function authorizeParticipant(
 ): Promise<AuthorizedSession | AuthorizationFailure> {
   const identity = await requestIdentity(request);
   if (!identity) {
-    return { response: apiError("unauthorized", "Kailangan munang ihanda ang identity mo.") };
+    return { response: unauthorized() };
   }
   const session = await readSessionForCaller(identity.supabase, sessionId);
   if (!session) {
     return { response: apiError("not-found", "Hindi makita ang Session na ito.") };
   }
   if (!options.allowExpired && hasExpired(session)) {
-    return { response: apiError("session-expired", "Tapos na ang session na 'to.") };
+    return { response: apiError("session-expired", SESSION_EXPIRED_MESSAGE) };
   }
   return { identity, session };
 }

@@ -27,6 +27,10 @@ export function apiError(code: ApiErrorCode, message: string) {
   );
 }
 
+export function unauthorized() {
+  return apiError("unauthorized", "Kailangan munang ihanda ang identity mo.");
+}
+
 export async function jsonBody(request: Request): Promise<unknown | null> {
   try {
     return await request.json();

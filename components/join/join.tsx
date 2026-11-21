@@ -6,7 +6,7 @@ import { useIdentity } from "@/components/auth/identity-provider";
 import { LateDeadEnd } from "@/components/join/late-dead-end";
 import { PreferenceFields } from "@/components/kain/preference-fields";
 import { submitPreferences } from "@/components/session/submit-preferences";
-import { DISPLAY_NAME_REQUIRED_MESSAGE, makeSelectionsDisjoint, MAX_DISPLAY_NAME_LENGTH } from "@/lib/domain/session";
+import { DISPLAY_NAME_REQUIRED_MESSAGE, makeSelectionsDisjoint, MAX_DISPLAY_NAME_LENGTH, SESSION_EXPIRED_MESSAGE } from "@/lib/domain/session";
 import type { Cuisine, Mood } from "@/lib/domain/types";
 
 type Phase =
@@ -43,7 +43,7 @@ export function Join({ code }: { code: string }) {
           // Already in: never show a form whose submit can't succeed.
           if (body.state === "picked") { router.replace(`/sessions/${body.sessionId}/reveal`); return; }
           if (body.state === "open") { router.replace(`/sessions/${body.sessionId}/lobby`); return; }
-          setPhase({ kind: "dead-end", code: "session-expired", message: "Tapos na ang session na 'to." });
+          setPhase({ kind: "dead-end", code: "session-expired", message: SESSION_EXPIRED_MESSAGE });
           return;
         }
         setPhase({ kind: "preferences", sessionId: body.sessionId });
@@ -96,7 +96,7 @@ export function Join({ code }: { code: string }) {
       {phase.kind === "dead-end" ? (
         <section>
           <h1 className="font-display text-headline-xl">
-            {phase.code === "session-full" ? "Puno na!" : phase.code === "session-expired" ? "Tapos na ang session na 'to" : phase.code === "session-picked" ? "Napili na ang Kainan" : "Hindi namin mahanap"}
+            {phase.code === "session-full" ? "Puno na!" : phase.code === "session-expired" ? "Tapos na ang Session na 'to" : phase.code === "session-picked" ? "Napili na ang Kainan" : "Hindi namin mahanap"}
           </h1>
           <p className="mt-2 text-on-surface-variant">{phase.message}</p>
           {phase.code === "session-expired" || phase.code === "session-picked" ? <LateDeadEnd code={code} /> : null}

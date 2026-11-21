@@ -1,22 +1,30 @@
 import { NextResponse } from "next/server";
-import { apiError, databaseFailure, jsonBody } from "@/lib/api/responses";
+import { apiError, databaseFailure, jsonBody, unauthorized } from "@/lib/api/responses";
 import { rememberDisplayName } from "@/lib/api/profile";
 import { findSessionByJoinCode } from "@/lib/api/session-by-code";
-import { DISPLAY_NAME_REQUIRED_MESSAGE, MAX_PARTICIPANTS, parseDisplayName } from "@/lib/domain/session";
+import { DISPLAY_NAME_REQUIRED_MESSAGE, MAX_PARTICIPANTS, SESSION_EXPIRED_MESSAGE, SESSION_FULL_MESSAGE, parseDisplayName } from "@/lib/domain/session";
 import { createServiceClient, requestIdentity } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
 interface Context { params: Promise<{ code: string }> }
 
+/** Where a returning Participant's Session stands, so the client can route them. */
+type JoinState = "open" | "picked" | "expired";
+
+function returningState(status: string, expired: boolean): JoinState {
+  if (expired) return "expired";
+  return status === "open" ? "open" : "picked";
+}
+
 export async function POST(request: Request, context: Context) {
   const identity = await requestIdentity(request);
-  if (!identity) return apiError("unauthorized", "Kailangan munang ihanda ang identity mo.");
+  if (!identity) return unauthorized();
   const { code } = await context.params;
 
   // A Joiner is not a Participant yet, so RLS hides the Session: look it up as the service.
   const service = createServiceClient();
-  const found = await findSessionByJoinCode(service, code, "id,status,expires_at", "Hindi ka maisama sa Session ngayon.");
+  const found = await findSessionByJoinCode(service, code, { readError: "Hindi ka maisama sa Session ngayon." });
   if ("response" in found) return found.response;
   const { session, expired } = found;
 
@@ -28,17 +36,17 @@ export async function POST(request: Request, context: Context) {
     .maybeSingle();
   if (lookupError) return databaseFailure("join participant lookup", lookupError, "Hindi ka maisama sa Session ngayon.");
   // A returning Participant is told where the Session stands so the client can route them.
-  if (existing) return NextResponse.json({ sessionId: session.id, returning: true, state: expired ? "expired" : session.status === "open" ? "open" : "picked" });
+  if (existing) return NextResponse.json({ sessionId: session.id, returning: true, state: returningState(session.status, expired) });
 
   if (expired) {
-    return apiError("session-expired", "Tapos na ang session na 'to.");
+    return apiError("session-expired", SESSION_EXPIRED_MESSAGE);
   }
   if (session.status !== "open") return apiError("session-picked", "Napili na ang Kainan. Tingnan na lang ang Reveal.");
 
   // Cheapest refusal first: a full Session says puno na before it asks anyone for a name.
   const { count, error: countError } = await service.from("participants").select("user_id", { count: "exact", head: true }).eq("session_id", session.id);
   if (countError) return databaseFailure("join participant count", countError, "Hindi ka maisama sa Session ngayon.");
-  if ((count ?? 0) >= MAX_PARTICIPANTS) return apiError("session-full", "Puno na ang Session na ito.");
+  if ((count ?? 0) >= MAX_PARTICIPANTS) return apiError("session-full", SESSION_FULL_MESSAGE);
 
   const body = await jsonBody(request);
   const bodyName = body && typeof body === "object" ? (body as Record<string, unknown>).displayName : undefined;
@@ -57,7 +65,7 @@ export async function POST(request: Request, context: Context) {
     display_name: displayName,
   });
   // The database cap (53400) is what holds under concurrency; the count above is the fast path.
-  if (insertError?.code === "53400") return apiError("session-full", "Puno na ang Session na ito.");
+  if (insertError?.code === "53400") return apiError("session-full", SESSION_FULL_MESSAGE);
   if (insertError && insertError.code !== "23505") {
     return databaseFailure("join insert", insertError, "Hindi ka maisama sa Session ngayon.");
   }

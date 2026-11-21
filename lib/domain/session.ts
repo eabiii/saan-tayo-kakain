@@ -80,6 +80,8 @@ export const MAX_PARTICIPANTS = 10;
 export const MAX_DISPLAY_NAME_LENGTH = 40;
 
 /** What a Person is told when a Session needs a name they have not given yet. */
+export const SESSION_EXPIRED_MESSAGE = "Tapos na ang Session na 'to.";
+export const SESSION_FULL_MESSAGE = "Puno na ang Session na ito.";
 export const DISPLAY_NAME_REQUIRED_MESSAGE = "Ano ang pangalan mo? Para makilala ka ng mga kasama mo sa Session.";
 
 /** One Mood from the six, Cuisines and Avoids from the eight, no repeats, and nothing in both. */
