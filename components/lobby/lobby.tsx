@@ -154,7 +154,7 @@ export function Lobby({ sessionId, realtimeEnabled }: { sessionId: string; realt
   }
 
   return (
-    <main className="mx-auto min-h-[calc(100dvh-4rem)] w-full max-w-3xl px-gutter pb-28 pt-6 md:py-12">
+    <main className="mx-auto min-h-[calc(100dvh-4rem)] w-full max-w-3xl px-gutter pb-44 pt-6 md:py-12">
       <header className="mb-8">
         <h1 className="font-display text-headline-xl">Lobby</h1>
         {lobby && !lobby.expired ? <p className="mt-2 text-on-surface-variant">{lobby.readyCount} of {lobby.expectedSize} ready</p> : null}
@@ -169,7 +169,7 @@ export function Lobby({ sessionId, realtimeEnabled }: { sessionId: string; realt
       {lobby?.expired ? null : <>
       {realtimeEnabled ? <ConnectionBanner connection={connection} /> : null}
       {error ? <p className="rounded-lg bg-secondary-fixed p-4 text-on-secondary-fixed" role="status">{error}</p> : null}
-      {lobby?.viewerIsHost ? <section className="mb-8 md:flex md:justify-end" aria-label="Share">
+      {lobby?.viewerIsHost && shown ? <section className="mb-8 md:flex md:justify-end" aria-label="Share">
         {shown ? (
           <div className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest p-4 md:max-w-sm">
             <p className="text-on-surface-variant">Code ng Session</p>
@@ -186,27 +186,24 @@ export function Lobby({ sessionId, realtimeEnabled }: { sessionId: string; realt
               ) : null}
             </div>
           </div>
-        ) : (
-          <button className="min-h-touch-target-min w-full rounded-full bg-primary px-6 font-semibold text-on-primary disabled:opacity-60 md:w-auto" disabled={sharing} onClick={() => void shareSession()} type="button">
-            I-share ang Session
-          </button>
-        )}
+        ) : null}
       </section> : null}
       {lobby?.me && (!lobby.me.ready || editing) ? (
         <section className="mb-8 space-y-8" aria-label="Sagot mo">
           <PreferenceFields avoid={draft.avoid} cuisines={draft.cuisines} mood={draft.mood} onMood={(mood) => setDraft({ ...draft, mood })} onToggle={(value, target) => setDraft({ ...draft, ...makeSelectionsDisjoint(draft.cuisines, draft.avoid, value, target) })} />
-          <div className="md:flex md:justify-end">
-            <button className="min-h-touch-target-min w-full rounded-full bg-primary px-6 font-semibold text-on-primary disabled:opacity-50 md:w-auto" disabled={!draft.mood || saving} onClick={() => void saveSubmission()} type="button">Ready na ako</button>
-          </div>
         </section>
-      ) : lobby?.me ? (
+      ) : lobby?.me && lobby.viewerIsHost ? (
         <div className="mb-8 md:flex md:justify-end">
           <button className="min-h-touch-target-min w-full rounded-full border border-outline px-6 font-semibold md:w-auto" onClick={startEditing} type="button">Baguhin ang sagot ko</button>
         </div>
       ) : null}
-      {lobby?.viewerIsHost ? (
-        <section className="mt-8 md:flex md:justify-end" aria-label="Pick">
-          {confirmingPick && decidingCount > 0 ? (
+      {lobby?.me ? <div aria-label="Pangunahing aksyon" className="fixed inset-x-0 bottom-0 z-20 flex border-t border-outline-variant bg-surface/95 px-gutter pb-[max(env(safe-area-inset-bottom),1rem)] pt-3 backdrop-blur-sm md:static md:mt-8 md:justify-end md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none" role="group">
+        {!lobby.me.ready || editing ? (
+          <button className="min-h-decider-height w-full rounded-full bg-primary px-6 font-semibold text-on-primary disabled:opacity-50 md:w-auto" disabled={!draft.mood || saving} onClick={() => void saveSubmission()} type="button">Ready na ako</button>
+        ) : lobby.viewerIsHost && !shown ? (
+          <button className="min-h-decider-height w-full rounded-full bg-primary px-6 font-semibold text-on-primary disabled:opacity-60 md:w-auto" disabled={sharing} onClick={() => void shareSession()} type="button">I-share ang Session</button>
+        ) : lobby.viewerIsHost ? (
+          confirmingPick && decidingCount > 0 ? (
             <div className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest p-4 md:max-w-sm">
               <p className="font-semibold">{decidingCount} pa ang nag-iisip. Pick na?</p>
               <div className="mt-4 flex flex-col gap-3 md:flex-row md:justify-end">
@@ -216,9 +213,11 @@ export function Lobby({ sessionId, realtimeEnabled }: { sessionId: string; realt
             </div>
           ) : (
             <button className="min-h-decider-height w-full rounded-full bg-primary px-6 font-semibold text-on-primary disabled:opacity-50 md:w-auto" disabled={lobby.readyCount < 1 || picking} onClick={() => (decidingCount > 0 ? setConfirmingPick(true) : void pick())} type="button">Pick</button>
-          )}
-        </section>
-      ) : null}
+          )
+        ) : (
+          <button className="min-h-decider-height w-full rounded-full border border-outline bg-surface px-6 font-semibold md:w-auto" onClick={startEditing} type="button">Baguhin ang sagot ko</button>
+        )}
+      </div> : null}
       <ul className="mt-8 space-y-3">
         {lobby?.participants.map((participant) => (
           <li className="flex min-h-touch-target-min items-center justify-between rounded-lg border border-outline-variant bg-surface-container-lowest px-4" key={participant.key}>
