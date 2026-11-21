@@ -93,10 +93,13 @@ test("an expired Reveal shows the dead end to a Joiner and a Host, and a Re-roll
   await expect(hostPage.getByRole("heading", deadEnd)).toBeVisible({ timeout: 20_000 });
   await expect(hostPage.getByRole("link", { name: "Magsimula ng bagong Session" })).toHaveAttribute("href", "/kain?area=kapitolyo&reach=lakad");
 
-  // Expires while the Host is looking at a live Reveal. Realtime would show the dead end on its own, so the Pick
-  // read is held at its live answer until the Re-roll goes out: the 410 itself must land on the dead end.
+  // Expires while the Host is looking at a live Reveal. Realtime would show the dead end on its own, and so would any
+  // Pick read still in flight when the Session expires (the Realtime subscribe reread lands at an unpredictable time),
+  // so every Pick read is held at its live answer from before the page opens until the Re-roll goes out:
+  // the 410 itself must land on the dead end.
   const liveId = await startPicked();
-  let frozenRead: string | null = null;
+  const live = await hostContext.request.get(`/api/sessions/${liveId}/pick`, { headers: host.headers });
+  let frozenRead: string | null = await live.text();
   await hostPage.route(`**/api/sessions/${liveId}/pick`, (route) => (
     route.request().method() === "GET" && frozenRead !== null
       ? route.fulfill({ status: 200, contentType: "application/json", body: frozenRead })
@@ -109,8 +112,6 @@ test("an expired Reveal shows the dead end to a Joiner and a Host, and a Re-roll
   await hostPage.goto(`/sessions/${liveId}/reveal`);
   const reroll = hostPage.getByRole("button", { name: "Re-roll" }).locator("visible=true");
   await expect(reroll).toBeEnabled({ timeout: 30_000 });
-  const live = await hostContext.request.get(`/api/sessions/${liveId}/pick`, { headers: host.headers });
-  frozenRead = await live.text();
   await expire(liveId);
   const rerolled = hostPage.waitForResponse((response) => response.url().endsWith(`/api/sessions/${liveId}/reroll`));
   await reroll.click();
