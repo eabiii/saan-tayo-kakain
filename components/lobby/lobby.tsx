@@ -3,11 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useIdentity } from "@/components/auth/identity-provider";
-import { NewSessionLink } from "@/components/join/new-session-link";
 import { PreferenceFields } from "@/components/kain/preference-fields";
 import { ConnectionBanner } from "@/components/realtime/connection-banner";
 import { useLiveSession } from "@/components/realtime/use-live-session";
 import { useRefetchOnReturn } from "@/components/realtime/use-refetch-on-return";
+import { ExpiredDeadEnd } from "@/components/session/expired-dead-end";
 import { submitPreferences } from "@/components/session/submit-preferences";
 import { makeSelectionsDisjoint } from "@/lib/domain/session";
 import type { Avatar } from "@/lib/domain/avatar";
@@ -150,13 +150,7 @@ export function Lobby({ sessionId, realtimeEnabled }: { sessionId: string; realt
         <h1 className="font-display text-headline-xl">Lobby</h1>
         {lobby && !lobby.expired ? <p className="mt-2 text-on-surface-variant">{lobby.readyCount} of {lobby.expectedSize} ready</p> : null}
       </header>
-      {lobby?.expired ? (
-        <section aria-label="Tapos na">
-          <h2 className="font-display text-headline-lg">Tapos na ang session na &apos;to</h2>
-          <p className="mt-2 text-on-surface-variant">Lumipas na ang oras ng Session. Magsimula ng bago para makapili ulit.</p>
-          <NewSessionLink area={lobby.area} reach={lobby.reach} />
-        </section>
-      ) : null}
+      {lobby?.expired ? <ExpiredDeadEnd area={lobby.area} reach={lobby.reach} /> : null}
       {lobby?.expired ? null : <>
       {realtimeEnabled ? <ConnectionBanner connection={connection} /> : null}
       {error ? <p className="rounded-lg bg-secondary-fixed p-4 text-on-secondary-fixed" role="status">{error}</p> : null}

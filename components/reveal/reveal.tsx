@@ -5,14 +5,17 @@ import { motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useIdentity } from "@/components/auth/identity-provider";
-import { NewSessionLink } from "@/components/join/new-session-link";
 import { ConnectionBanner } from "@/components/realtime/connection-banner";
 import { useLiveSession } from "@/components/realtime/use-live-session";
 import { useRefetchOnReturn } from "@/components/realtime/use-refetch-on-return";
+import { ExpiredDeadEnd } from "@/components/session/expired-dead-end";
 import { GoogleAttributedSurface } from "@/components/places/google-attributed-surface";
-import type { PickView } from "@/lib/domain/types";
+import type { PickView, Reach, SupportedArea } from "@/lib/domain/types";
 import { corpusMapsUrl, formatDistance } from "@/lib/places/pick-display";
 import type { GoogleEnrichment } from "@/lib/places/google/types";
+
+/** What the Pick read adds once a Session has expired: the offer to start a new one. */
+type PickRead = PickView & { expired?: boolean; area?: SupportedArea | null; reach?: Reach | null };
 
 export function Reveal({ sessionId, realtimeEnabled }: { sessionId: string; realtimeEnabled: boolean }) {
   const router = useRouter();
@@ -23,7 +26,7 @@ export function Reveal({ sessionId, realtimeEnabled }: { sessionId: string; real
   const [enriching, setEnriching] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [rerolling, setRerolling] = useState(false);
-  const [expired, setExpired] = useState(false);
+  const [expiry, setExpiry] = useState<{ area: SupportedArea | null; reach: Reach | null } | null>(null);
   const pickRef = useRef<PickView | null>(null);
 
   useEffect(() => {
@@ -35,7 +38,11 @@ export function Reveal({ sessionId, realtimeEnabled }: { sessionId: string; real
   const refreshPick = useCallback(async () => {
     const response = await authenticatedFetch(`/api/sessions/${sessionId}/pick`);
     if (!response.ok) return;
-    const body = await response.json() as PickView;
+    const body = await response.json() as PickRead;
+    if (body.expired) {
+      setExpiry({ area: body.area ?? null, reach: body.reach ?? null });
+      return;
+    }
     const current = pickRef.current;
     if (!current) return;
     if (current.rank === body.rank && current.place.id === body.place.id) return;
@@ -47,6 +54,13 @@ export function Reveal({ sessionId, realtimeEnabled }: { sessionId: string; real
 
   useRefetchOnReturn({ enabled: pick !== null, refetch: refreshPick });
 
+  // A 410 says the Session expired but not where; the Pick read carries the offer.
+  const showExpired = useCallback(async () => {
+    const response = await authenticatedFetch(`/api/sessions/${sessionId}/pick`);
+    const body = response.ok ? await response.json() as PickRead : null;
+    setExpiry({ area: body?.area ?? null, reach: body?.reach ?? null });
+  }, [authenticatedFetch, sessionId]);
+
   useEffect(() => {
     if (identityLoading) return;
     let active = true;
@@ -56,6 +70,11 @@ export function Reveal({ sessionId, realtimeEnabled }: { sessionId: string; real
       if (!active) return;
       if (!response.ok) {
         setError(body.error?.message ?? "Hindi makita ang Pick.");
+        return;
+      }
+      if (body.expired) {
+        setExpiry({ area: body.area ?? null, reach: body.reach ?? null });
+        setEnriching(false);
         return;
       }
       setPick(body);
@@ -72,7 +91,7 @@ export function Reveal({ sessionId, realtimeEnabled }: { sessionId: string; real
         return;
       }
       if (!enrichmentResponse.ok) {
-        if (enrichedBody.error?.code === "session-expired") setExpired(true);
+        if (enrichedBody.error?.code === "session-expired") await showExpired();
         if (enrichedBody.error?.code === "no-candidates") router.replace("/kain?retry=closed");
         setEnriching(false);
         return;
@@ -88,7 +107,7 @@ export function Reveal({ sessionId, realtimeEnabled }: { sessionId: string; real
       }
     });
     return () => { active = false; };
-  }, [authenticatedFetch, identityLoading, router, sessionId]);
+  }, [authenticatedFetch, identityLoading, router, sessionId, showExpired]);
 
   async function reroll() {
     setRerolling(true);
@@ -97,7 +116,7 @@ export function Reveal({ sessionId, realtimeEnabled }: { sessionId: string; real
       const response = await authenticatedFetch(`/api/sessions/${sessionId}/reroll`, { method: "POST" });
       const body = await response.json();
       if (!response.ok) {
-        if (body.error?.code === "session-expired") setExpired(true);
+        if (body.error?.code === "session-expired") await showExpired();
         throw new Error(body.error?.message ?? "Hindi makapag-Re-roll ngayon.");
       }
       setPick(body);
@@ -107,6 +126,10 @@ export function Reveal({ sessionId, realtimeEnabled }: { sessionId: string; real
     } finally {
       setRerolling(false);
     }
+  }
+
+  if (expiry) {
+    return <main className="mx-auto min-h-[calc(100dvh-4rem)] w-full max-w-3xl px-gutter pt-8 md:py-16"><ExpiredDeadEnd area={expiry.area} reach={expiry.reach} /></main>;
   }
 
   if (!pick) {
@@ -138,7 +161,6 @@ export function Reveal({ sessionId, realtimeEnabled }: { sessionId: string; real
         reducedMotion={Boolean(reducedMotion)}
         rerolling={rerolling}
       />
-      {expired ? <NewSessionLink area={null} reach={null} /> : null}
     </main>
   );
 }
