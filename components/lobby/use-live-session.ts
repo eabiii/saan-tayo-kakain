@@ -5,8 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import { useIdentity } from "@/components/auth/identity-provider";
 import { initialConnection, reduceConnection, type ConnectionState } from "@/lib/domain/lobby-connection";
 
-type LiveTable = "sessions" | "participants";
-
 // One client per page: a second GoTrueClient in the same document warns and is
 // pointless, since the identity provider owns the token and Realtime only borrows it.
 let sharedClient: SupabaseClient | null = null;
@@ -18,7 +16,6 @@ function realtimeClient(url: string, key: string) {
 interface Options {
   sessionId: string;
   enabled: boolean;
-  tables: LiveTable[];
   /** Rereads the whole state through the normal RLS reads. Events never carry state. */
   refetch: () => Promise<unknown>;
 }
@@ -29,13 +26,12 @@ interface Options {
  * The in-memory access token is what scopes the events to the caller's Sessions
  * (ADR-0004); persistSession stays false so nothing is written to storage.
  */
-export function useLiveSession({ sessionId, enabled, tables, refetch }: Options): ConnectionState {
+export function useLiveSession({ sessionId, enabled, refetch }: Options): ConnectionState {
   const { session } = useIdentity();
   const accessToken = session?.accessToken ?? null;
   const [connection, setConnection] = useState<ConnectionState>(() => initialConnection(Date.now()));
   const refetchRef = useRef(refetch);
   const clientRef = useRef<SupabaseClient | null>(null);
-  const tablesKey = tables.join(",");
 
   useEffect(() => {
     refetchRef.current = refetch;
@@ -62,14 +58,12 @@ export function useLiveSession({ sessionId, enabled, tables, refetch }: Options)
     clientRef.current = client;
     if (initialToken.current) void client.realtime.setAuth(initialToken.current);
 
-    let channel: RealtimeChannel = client.channel(`session:${sessionId}`);
-    for (const table of tablesKey.split(",") as LiveTable[]) {
-      channel = channel.on(
-        "postgres_changes",
-        { event: "*", schema: "public", table, filter: table === "sessions" ? `id=eq.${sessionId}` : `session_id=eq.${sessionId}` },
-        refetchAll,
-      );
-    }
+    // session_signals names no one: members never receive another Participant's row (ADR-0007).
+    const channel: RealtimeChannel = client.channel(`session:${sessionId}`).on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: "session_signals", filter: `session_id=eq.${sessionId}` },
+      refetchAll,
+    );
     channel.subscribe((status) => {
       if (!active) return;
       if (status === "SUBSCRIBED") {
@@ -88,7 +82,7 @@ export function useLiveSession({ sessionId, enabled, tables, refetch }: Options)
       clientRef.current = null;
       void client.removeChannel(channel);
     };
-  }, [subscribed, sessionId, tablesKey]);
+  }, [subscribed, sessionId]);
 
   // The identity provider refreshes the access token; keep the socket authorised.
   useEffect(() => {

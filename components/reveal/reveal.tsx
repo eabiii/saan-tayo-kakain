@@ -43,7 +43,7 @@ export function Reveal({ sessionId, realtimeEnabled }: { sessionId: string; real
     setEnrichment(null);
   }, [authenticatedFetch, sessionId]);
 
-  const connection = useLiveSession({ sessionId, enabled: realtimeEnabled && pick !== null, tables: ["sessions"], refetch: refreshPick });
+  const connection = useLiveSession({ sessionId, enabled: realtimeEnabled && pick !== null, refetch: refreshPick });
 
   useRefetchOnReturn({ enabled: pick !== null, refetch: refreshPick });
 

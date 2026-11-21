@@ -92,7 +92,7 @@ export function Lobby({ sessionId, realtimeEnabled }: { sessionId: string; realt
     setLobby(body);
   }, [authenticatedFetch, sessionId]);
 
-  const connection = useLiveSession({ sessionId, enabled: realtimeEnabled && !identityLoading, tables: ["sessions", "participants"], refetch: load });
+  const connection = useLiveSession({ sessionId, enabled: realtimeEnabled && !identityLoading, refetch: load });
 
   // Without Realtime (and as the fallback for it), the lobby is made current by
   // refetching whenever the person comes back to it.

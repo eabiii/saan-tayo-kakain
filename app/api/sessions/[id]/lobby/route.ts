@@ -5,6 +5,7 @@ import { avatarFor, participantKey } from "@/lib/domain/avatar";
 import type { SessionStatus } from "@/lib/domain/types";
 import { authorizeParticipant } from "@/lib/api/session-authorization";
 import { hasExpired } from "@/lib/api/session-expiry";
+import { createServiceClient } from "@/lib/supabase/server";
 import { areaForLabel, reachForRadius } from "@/lib/domain/solo";
 
 export const runtime = "nodejs";
@@ -17,9 +18,11 @@ export async function GET(request: Request, context: Context) {
   if ("response" in authorized) return authorized.response;
   const { identity, session } = authorized;
 
+  // RLS lets a Participant read only their own row. The lobby shows everyone's name and
+  // Ready state, so the list is read server-side, after the membership check above.
   const [{ data: sessionRow, error: sessionError }, { data: rows, error: participantsError }] = await Promise.all([
     identity.supabase.from("sessions").select("expected_size,join_code,area_label,radius_m").eq("id", id).single(),
-    identity.supabase.from("participants").select("user_id,display_name,mood,cuisines,avoid,submitted_at").eq("session_id", id),
+    createServiceClient().from("participants").select("user_id,display_name,mood,cuisines,avoid,submitted_at").eq("session_id", id),
   ]);
   if (sessionError || participantsError || !sessionRow || !rows) {
     return apiError("internal-error", "Hindi mabasa ang lobby ngayon.");
@@ -34,8 +37,8 @@ export async function GET(request: Request, context: Context) {
       displayName: row.display_name as string | null,
       ready: isReady(row),
       isHost: row.user_id === session.host_id,
-      // Derived here so the person id never reaches the client.
-      avatar: avatarFor(row.user_id as string, row.display_name as string | null),
+      // Derived here, salted with the Session id, so the person id never reaches the client.
+      avatar: avatarFor(id, row.user_id as string, row.display_name as string | null),
     }))
     .sort((a, b) => Number(b.isHost) - Number(a.isHost));
 
