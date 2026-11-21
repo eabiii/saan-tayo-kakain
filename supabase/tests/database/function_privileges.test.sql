@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(8);
+select extensions.plan(11);
 
 -- The RPCs a Participant token calls: signed-in callers keep execute, anon does not.
 select extensions.is(
@@ -32,6 +32,11 @@ select extensions.is(has_function_privilege('authenticated', 'enforce_participan
 -- The one-off scrub has run and its function is gone.
 select extensions.hasnt_function('public', 'scrub_pick_participant_scores', 'the one-off scrub function is dropped');
 select extensions.is(has_function_privilege('public'::name, 'advance_pick(uuid)', 'execute'), false, 'PUBLIC cannot execute advance_pick');
+
+-- is_participant backs the RLS policies; only signed-in callers may execute it.
+select extensions.is(has_function_privilege('anon', 'is_participant(uuid)', 'execute'), false, 'anon cannot execute is_participant');
+select extensions.is(has_function_privilege('public'::name, 'is_participant(uuid)', 'execute'), false, 'PUBLIC cannot execute is_participant');
+select extensions.is(has_function_privilege('authenticated', 'is_participant(uuid)', 'execute'), true, 'authenticated executes is_participant');
 
 select * from extensions.finish();
 rollback;

@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(4);
+select extensions.plan(5);
 
 select extensions.ok(
   exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'session_signals'),
@@ -28,6 +28,14 @@ select extensions.is(
   (select count(*)::int from session_signals where session_id = '15000000-0000-0000-0000-0000000000a1'),
   1, 'there is one signal row per Session'
 );
+
+-- An anon read of the signal is empty, not a permission error, now is_participant is not anon's to run.
+set local role anon;
+select extensions.is(
+  (select count(*)::int from session_signals), 0,
+  'anon reads no signal rows and gets no error'
+);
+reset role;
 
 select * from extensions.finish();
 rollback;
