@@ -30,6 +30,7 @@ if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_P
 
 export default defineConfig({
   testDir: "./integration",
+  globalSetup: "./integration/global-setup.ts",
   fullyParallel: false,
   workers: 1,
   use: { baseURL: "http://localhost:3101", trace: "retain-on-failure" },
