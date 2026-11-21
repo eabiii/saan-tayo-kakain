@@ -2,6 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PickView } from "@/lib/domain/types";
+import { createServiceClient } from "@/lib/supabase/server";
 import { persistedPickToView } from "./mappers";
 
 const PICK_SELECT = `
@@ -29,11 +30,20 @@ export async function readPickView(
 }
 
 export async function readSessionForCaller(supabase: SupabaseClient, sessionId: string) {
+  // The user's client proves membership through RLS. host_id is not readable by any token,
+  // so it comes from the service role, only after that check passes, and stays server-side.
   const { data, error } = await supabase
     .from("sessions")
-    .select("id, host_id, current_pick_rank, status, expires_at")
+    .select("id, current_pick_rank, status, expires_at")
     .eq("id", sessionId)
     .maybeSingle();
   if (error) throw error;
-  return data;
+  if (!data) return null;
+  const { data: host, error: hostError } = await createServiceClient()
+    .from("sessions")
+    .select("host_id")
+    .eq("id", sessionId)
+    .single();
+  if (hostError) throw hostError;
+  return { ...data, host_id: host.host_id as string };
 }

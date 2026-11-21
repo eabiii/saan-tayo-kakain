@@ -109,6 +109,15 @@ test("route handlers preserve RLS and Host boundaries against local Supabase", a
     submitted_at: new Date().toISOString(),
   });
   expect(participantError).toBeNull();
+  // Now a Participant, the Joiner reads the Session row but never the Host's person id.
+  const { error: hostIdError } = await joinerClient.from("sessions").select("host_id").eq("id", sessionId);
+  expect(hostIdError?.code).toBe("42501");
+  const { error: starError } = await joinerClient.from("sessions").select("*").eq("id", sessionId);
+  expect(starError?.code).toBe("42501");
+  const { data: visibleSession, error: visibleSessionError } = await joinerClient
+    .from("sessions").select("id,status,expected_size").eq("id", sessionId).single();
+  expect(visibleSessionError).toBeNull();
+  expect(visibleSession).toMatchObject({ id: sessionId });
   const forbiddenReroll = await joinerContext.post(`/api/sessions/${sessionId}/reroll`, { headers: bearer(joiner) });
   expect(forbiddenReroll.status()).toBe(403);
 
