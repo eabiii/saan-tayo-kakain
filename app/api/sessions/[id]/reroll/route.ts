@@ -16,6 +16,6 @@ export async function POST(request: Request, context: Context) {
     if (error.message.includes("no more picks")) return apiError("no-more-picks", "Iyon na ang huling Pick.");
     return apiError("internal-error", "Hindi makapag-Re-roll ngayon.");
   }
-  const pick = await readPickView(identity.supabase, id, rank, true);
+  const pick = await readPickView(identity.supabase, id, rank, { viewerIsHost: true });
   return pick ? NextResponse.json(pick) : apiError("not-found", "Hindi makita ang susunod na Pick.");
 }

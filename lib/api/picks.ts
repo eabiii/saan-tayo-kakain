@@ -17,7 +17,7 @@ export async function readPickView(
   supabase: SupabaseClient,
   sessionId: string,
   rank: number,
-  viewerIsHost: boolean,
+  { viewerIsHost }: { viewerIsHost: boolean },
 ): Promise<PickView | null> {
   const [{ data: pick, error }, { count }] = await Promise.all([
     supabase.from("picks").select(PICK_SELECT).eq("session_id", sessionId).eq("rank", rank).maybeSingle(),
