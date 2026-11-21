@@ -16,6 +16,7 @@ const STATUS_BY_CODE: Record<ApiErrorCode, number> = {
   "display-name-required": 422,
   "unsupported-area": 422,
   "no-candidates": 422,
+  "nobody-ready": 409,
   "service-unavailable": 503,
   "internal-error": 500,
 };

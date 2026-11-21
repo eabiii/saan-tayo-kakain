@@ -57,7 +57,7 @@ export async function POST(request: Request, context: Context) {
   const ready = (participantRows ?? []).filter(isReady);
   if (candidateError) return databaseFailure("pick candidates", candidateError, "Hindi makapag-Pick ngayon.");
   if (participantsError) return databaseFailure("pick participants", participantsError, "Hindi makapag-Pick ngayon.");
-  if (ready.length === 0) return apiError("internal-error", "Hindi makapag-Pick ngayon.");
+  if (ready.length === 0) return apiError("nobody-ready", "Walang Ready na Participant. Mag-submit muna ng Mood bago mag-Pick.");
 
   const readyIds = ready.map((row) => row.user_id as string);
   const [{ data: profileRows, error: profilesError }, { data: visits, error: visitsError }] = await Promise.all([

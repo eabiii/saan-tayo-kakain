@@ -163,6 +163,7 @@ export const API_ERROR_CODES = [
   "display-name-required",
   "unsupported-area",
   "no-candidates",
+  "nobody-ready",
   "no-more-picks",
   "enrichment-already-attempted",
   "unknown-code",
