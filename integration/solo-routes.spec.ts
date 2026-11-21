@@ -471,7 +471,8 @@ test("an expired link says session-expired with only the area, and a picked link
   const picked = await lateContext.get(`/api/join/${open.code.toLowerCase()}/late`, { headers: bearer(late) });
   expect(picked.status()).toBe(200);
   const pickedBody = await picked.json();
-  expect(pickedBody).toMatchObject({ outcome: "picked", pick: { place: { name: expect.stringContaining("Integration Kainan") }, canReroll: false, alreadyTriedCount: 0 } });
+  expect(pickedBody).toMatchObject({ outcome: "picked", pick: { place: { name: expect.stringContaining("Integration Kainan") } } });
+  expect(Object.keys(pickedBody.pick).sort()).toEqual(["place", "rank"]);
   const serialised = JSON.stringify(pickedBody);
   expect(serialised).not.toContain("Ana");
   expect(serialised).not.toContain(host.personId);

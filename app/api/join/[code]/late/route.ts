@@ -40,6 +40,6 @@ export async function GET(request: Request, context: Context) {
   if (!pick) return apiError("not-found", "Hindi makita ang Pick na ito.");
   return NextResponse.json({
     outcome: "picked",
-    pick: { rank: pick.rank, place: pick.place, alreadyTriedCount: 0, canReroll: false },
+    pick: { rank: pick.rank, place: pick.place },
   });
 }
