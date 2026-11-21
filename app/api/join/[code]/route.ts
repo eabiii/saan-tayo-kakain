@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { apiError, jsonBody } from "@/lib/api/responses";
 import { rememberDisplayName } from "@/lib/api/profile";
 import { findSessionByJoinCode } from "@/lib/api/session-by-code";
-import { DISPLAY_NAME_REQUIRED_MESSAGE, MAX_PARTY_SIZE, parseDisplayName } from "@/lib/domain/session";
+import { DISPLAY_NAME_REQUIRED_MESSAGE, MAX_PARTICIPANTS, parseDisplayName } from "@/lib/domain/session";
 import { createServiceClient, requestIdentity } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -36,7 +36,7 @@ export async function POST(request: Request, context: Context) {
 
   // Cheapest refusal first: a full Session says puno na before it asks anyone for a name.
   const { count } = await service.from("participants").select("user_id", { count: "exact", head: true }).eq("session_id", session.id);
-  if ((count ?? 0) >= MAX_PARTY_SIZE) return apiError("session-full", "Puno na ang Session na ito.");
+  if ((count ?? 0) >= MAX_PARTICIPANTS) return apiError("session-full", "Puno na ang Session na ito.");
 
   const body = await jsonBody(request);
   const bodyName = body && typeof body === "object" ? (body as Record<string, unknown>).displayName : undefined;

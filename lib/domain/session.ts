@@ -75,6 +75,8 @@ export function makeSelectionsDisjoint(
 
 export const MIN_PARTY_SIZE = 1;
 export const MAX_PARTY_SIZE = 10;
+/** The cap on Participants in one Session. Separate from the declared Party; may exceed it. */
+export const MAX_PARTICIPANTS = 10;
 export const MAX_DISPLAY_NAME_LENGTH = 40;
 
 /** What a Person is told when a Session needs a name they have not given yet. */
