@@ -13,7 +13,7 @@ const base = {
 
 const hostNoCode = { ...base, viewerIsHost: true, joinCode: null, me: { displayName: "Ana", ready: true, mood: "masarap-lang", cuisines: [], avoid: [] } };
 const hostWithCode = { ...hostNoCode, joinCode: "ABC234" };
-const joiner = { ...base, viewerIsHost: false, joinCode: null, me: { displayName: "Ben", ready: true, mood: "tipid-mode", cuisines: [], avoid: [] } };
+const joiner = { ...base, viewerIsHost: false, joinCode: null, me: { displayName: "Ben", ready: true, mood: "masarap-lang", cuisines: [], avoid: [] } };
 
 async function openLobby(page: Page, lobby: unknown) {
   await page.route("**/api/auth/session", (route) => route.fulfill({
