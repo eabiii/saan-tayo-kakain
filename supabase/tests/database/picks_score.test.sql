@@ -15,14 +15,13 @@ insert into participants (session_id, user_id, mood, submitted_at)
 values ('30000000-0000-0000-0000-0000000000a1', '10000000-0000-0000-0000-0000000000a1', 'masarap-lang', now());
 insert into picks (session_id, place_id, rank, score, score_breakdown)
 values ('30000000-0000-0000-0000-0000000000a1', '20000000-0000-0000-0000-0000000000a1', 0, 7,
-        '{"alreadyTriedCount": 1, "participantScores": {"x": 3}}');
+        '{"alreadyTriedCount": 1}');
 
--- An old row carrying participantScores is scrubbed; the rest of the breakdown stays.
-select scrub_pick_participant_scores();
+-- Saved Picks never carry per-Participant scores; they would leak who has Visited a Place.
 select extensions.is(
-  (select score_breakdown from picks where rank = 0),
-  '{"alreadyTriedCount": 1}'::jsonb,
-  'the scrub removes participantScores and keeps the other keys'
+  (select count(*) from picks where score_breakdown ? 'participantScores'),
+  0::bigint,
+  'no Pick keeps participantScores'
 );
 
 select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-0000000000a1', true);
