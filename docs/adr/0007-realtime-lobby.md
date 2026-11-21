@@ -22,3 +22,4 @@ The case for, which won: the lobby is a shared anticipatory moment, and liveness
 - Refetch on `visibilitychange`, which is precisely the backgrounded-iOS-Safari case.
 - `REALTIME_ENABLED=false` exists as a kill switch, falling back to refetch-on-focus. The rejected async design is therefore also the incident plan.
 - Requires an access token in JavaScript, which shapes ADR-0004: the access token is held in memory while the refresh token stays in an HttpOnly cookie.
+- **2026-11-21 note:** Realtime no longer subscribes to Participants or Session status directly. It subscribes to a name-free `session_signals` table that only says something changed, and the client refetches through the API. This keeps names and Moods out of Realtime payloads; the decision above stands.
