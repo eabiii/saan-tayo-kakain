@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { apiError, jsonBody } from "@/lib/api/responses";
 import { authorizeParticipant } from "@/lib/api/session-authorization";
-import { validateSubmissionInput } from "@/lib/domain/solo";
+import { validateSubmissionInput } from "@/lib/domain/session";
 
 export const runtime = "nodejs";
 

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PreferenceFields } from "@/components/kain/preference-fields";
 import { useIdentity } from "@/components/auth/identity-provider";
-import { coordinatesForArea, detectSupportedArea, makeSelectionsDisjoint, MAX_DISPLAY_NAME_LENGTH, MAX_PARTY_SIZE, MIN_PARTY_SIZE, SUPPORTED_AREA_DETAILS } from "@/lib/domain/solo";
+import { coordinatesForArea, detectSupportedArea, makeSelectionsDisjoint, MAX_DISPLAY_NAME_LENGTH, MAX_PARTY_SIZE, MIN_PARTY_SIZE, SUPPORTED_AREA_DETAILS } from "@/lib/domain/session";
 import { REACH, SUPPORTED_AREAS, type Coordinates, type Cuisine, type Mood, type Reach, type SupportedArea } from "@/lib/domain/types";
 
 const REACH_LABELS: Record<Reach, { label: string; detail: string }> = {

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { apiError, jsonBody } from "@/lib/api/responses";
 import { rememberDisplayName } from "@/lib/api/profile";
 import { hasExpired } from "@/lib/api/session-expiry";
-import { MAX_PARTY_SIZE, parseDisplayName } from "@/lib/domain/solo";
+import { MAX_PARTY_SIZE, parseDisplayName } from "@/lib/domain/session";
 import { normaliseJoinCode } from "@/lib/domain/join-code";
 import { createServiceClient, requestIdentity } from "@/lib/supabase/server";
 

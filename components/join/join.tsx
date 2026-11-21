@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useIdentity } from "@/components/auth/identity-provider";
 import { LateDeadEnd } from "@/components/join/late-dead-end";
 import { PreferenceFields } from "@/components/kain/preference-fields";
-import { makeSelectionsDisjoint, MAX_DISPLAY_NAME_LENGTH } from "@/lib/domain/solo";
+import { makeSelectionsDisjoint, MAX_DISPLAY_NAME_LENGTH } from "@/lib/domain/session";
 import type { Cuisine, Mood } from "@/lib/domain/types";
 
 type Phase =

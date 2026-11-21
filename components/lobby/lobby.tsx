@@ -8,7 +8,7 @@ import { PreferenceFields } from "@/components/kain/preference-fields";
 import { ConnectionBanner } from "@/components/lobby/connection-banner";
 import { useLiveSession } from "@/components/lobby/use-live-session";
 import { useRefetchOnReturn } from "@/components/lobby/use-refetch-on-return";
-import { makeSelectionsDisjoint } from "@/lib/domain/solo";
+import { makeSelectionsDisjoint } from "@/lib/domain/session";
 import type { Avatar } from "@/lib/domain/avatar";
 import type { Cuisine, Mood, Reach, SessionStatus, SupportedArea } from "@/lib/domain/types";
 

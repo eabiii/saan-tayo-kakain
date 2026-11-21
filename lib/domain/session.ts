@@ -7,7 +7,7 @@ import {
   SUPPORTED_AREAS,
   type Coordinates,
   type Cuisine,
-  type SoloSessionInput,
+  type SessionInput,
   type SupportedArea,
 } from "./types";
 
@@ -77,11 +77,11 @@ export const MIN_PARTY_SIZE = 1;
 export const MAX_PARTY_SIZE = 10;
 export const MAX_DISPLAY_NAME_LENGTH = 40;
 
-export type SoloValidation =
-  | { success: true; data: SoloSessionInput }
+export type SessionValidation =
+  | { success: true; data: SessionInput }
   | { success: false; code: "invalid-preferences" | "unsupported-area"; message: string };
 
-export function validateSoloSessionInput(value: unknown): SoloValidation {
+export function validateSessionInput(value: unknown): SessionValidation {
   if (!value || typeof value !== "object") {
     return { success: false, code: "invalid-preferences", message: "Kumpletuhin muna natin ang choices mo." };
   }
@@ -128,7 +128,7 @@ export function validateSoloSessionInput(value: unknown): SoloValidation {
   const displayName = name.displayName;
   return {
     success: true,
-    data: { ...(input as unknown as SoloSessionInput), partySize, displayName },
+    data: { ...(input as unknown as SessionInput), partySize, displayName },
   };
 }
 

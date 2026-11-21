@@ -6,7 +6,7 @@ import type { SessionStatus } from "@/lib/domain/types";
 import { authorizeParticipant } from "@/lib/api/session-authorization";
 import { hasExpired } from "@/lib/api/session-expiry";
 import { createServiceClient } from "@/lib/supabase/server";
-import { areaForLabel, reachForRadius } from "@/lib/domain/solo";
+import { areaForLabel, reachForRadius } from "@/lib/domain/session";
 
 export const runtime = "nodejs";
 

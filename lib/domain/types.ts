@@ -47,8 +47,8 @@ export interface Coordinates {
   lng: number;
 }
 
-/** Everything needed to create a submitted solo Participant. */
-export interface SoloSessionInput {
+/** Everything needed to start a Session as its Host, Party size included. */
+export interface SessionInput {
   coordinates: Coordinates;
   area: SupportedArea;
   reach: Reach;

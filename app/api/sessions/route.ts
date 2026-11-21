@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { rememberDisplayName } from "@/lib/api/profile";
 import { apiError, jsonBody } from "@/lib/api/responses";
 import { REACH } from "@/lib/domain/types";
-import { SUPPORTED_AREA_DETAILS, validateSoloSessionInput } from "@/lib/domain/solo";
+import { SUPPORTED_AREA_DETAILS, validateSessionInput } from "@/lib/domain/session";
 import { createServiceClient, requestIdentity } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 export async function POST(request: Request) {
   const identity = await requestIdentity(request);
   if (!identity) return apiError("unauthorized", "Kailangan munang ihanda ang identity mo.");
-  const validation = validateSoloSessionInput(await jsonBody(request));
+  const validation = validateSessionInput(await jsonBody(request));
   if (!validation.success) return apiError(validation.code, validation.message);
 
   const input = validation.data;

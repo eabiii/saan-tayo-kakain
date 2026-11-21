@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { readPickView } from "@/lib/api/picks";
 import { apiError } from "@/lib/api/responses";
 import { hasExpired } from "@/lib/api/session-expiry";
-import { areaForLabel, reachForRadius } from "@/lib/domain/solo";
+import { areaForLabel, reachForRadius } from "@/lib/domain/session";
 import { normaliseJoinCode } from "@/lib/domain/join-code";
 import { createServiceClient, requestIdentity } from "@/lib/supabase/server";
 
