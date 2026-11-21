@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { readPickView } from "@/lib/api/picks";
-import { apiError } from "@/lib/api/responses";
+import { apiError, databaseFailure } from "@/lib/api/responses";
 import { authorizeHost } from "@/lib/api/session-authorization";
 import { enrichPickWithGoogle } from "@/lib/places/google/client";
 import { observeGoogleRequest } from "@/lib/places/google/observability";
@@ -16,7 +16,7 @@ export async function POST(request: Request, context: Context) {
   const { identity, session } = authorized;
 
   const { data: claimed, error: claimError } = await identity.supabase.rpc("claim_google_enrichment", { p_session_id: id });
-  if (claimError) return apiError("internal-error", "Hindi makuha ang live na detalye ngayon.");
+  if (claimError) return databaseFailure("enrichment claim", claimError, "Hindi makuha ang live na detalye ngayon.");
   if (!claimed) return apiError("enrichment-already-attempted", "Nakuha na ang live na detalye para sa Session na ito.");
 
   const rank = session.current_pick_rank;

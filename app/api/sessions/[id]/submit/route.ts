@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { apiError, jsonBody } from "@/lib/api/responses";
+import { apiError, databaseFailure, jsonBody } from "@/lib/api/responses";
 import { authorizeParticipant } from "@/lib/api/session-authorization";
 import { validateSubmissionInput } from "@/lib/domain/session";
 
@@ -30,7 +30,7 @@ export async function POST(request: Request, context: Context) {
     .eq("session_id", id)
     .eq("user_id", identity.personId)
     .select("user_id");
-  if (error) return apiError("internal-error", "Hindi ma-save ang sagot mo ngayon.");
+  if (error) return databaseFailure("submit", error, "Hindi ma-save ang sagot mo ngayon.");
   if (!data || data.length === 0) return apiError("not-found", "Hindi makita ang Session na ito.");
   return NextResponse.json({ ready: true });
 }

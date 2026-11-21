@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { apiError } from "@/lib/api/responses";
+import { apiError, databaseFailure } from "@/lib/api/responses";
 import { isReady } from "@/lib/api/participants";
 import { avatarFor, participantKey } from "@/lib/domain/avatar";
 import type { SessionStatus } from "@/lib/domain/types";
@@ -23,9 +23,9 @@ export async function GET(request: Request, context: Context) {
     identity.supabase.from("sessions").select("expected_size,join_code,area_label,radius_m").eq("id", id).single(),
     createServiceClient().from("participants").select("user_id,display_name,mood,cuisines,avoid,submitted_at").eq("session_id", id),
   ]);
-  if (sessionError || participantsError || !sessionRow || !rows) {
-    return apiError("internal-error", "Hindi mabasa ang lobby ngayon.");
-  }
+  const readError = sessionError ?? participantsError;
+  if (readError) return databaseFailure("lobby read", readError, "Hindi mabasa ang lobby ngayon.");
+  if (!sessionRow || !rows) return apiError("internal-error", "Hindi mabasa ang lobby ngayon.");
 
   const expired = hasExpired(session);
   const viewerIsHost = session.host_id === identity.personId;

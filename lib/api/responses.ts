@@ -16,6 +16,7 @@ const STATUS_BY_CODE: Record<ApiErrorCode, number> = {
   "display-name-required": 422,
   "unsupported-area": 422,
   "no-candidates": 422,
+  "service-unavailable": 503,
   "internal-error": 500,
 };
 
@@ -32,4 +33,14 @@ export async function jsonBody(request: Request): Promise<unknown | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * Answer a failed database call. A real Postgres error always carries a SQLSTATE `code`;
+ * an error without one never reached Postgres (a gateway 502 right after a reset, a dropped
+ * connection), so the caller can retry: 503, not 500. The real error is logged, never its details.
+ */
+export function databaseFailure(label: string, error: { code?: string; message: string }, message: string) {
+  console.error(`${label} failed`, { code: error.code, message: error.message });
+  return error.code ? apiError("internal-error", message) : apiError("service-unavailable", "Medyo abala ang serbisyo. Subukan ulit sa ilang sandali.");
 }

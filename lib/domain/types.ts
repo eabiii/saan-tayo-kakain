@@ -170,6 +170,7 @@ export const API_ERROR_CODES = [
   "session-picked",
   "session-open",
   "session-expired",
+  "service-unavailable",
   "internal-error",
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

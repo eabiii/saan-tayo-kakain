@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { isReady } from "@/lib/api/participants";
 import { databasePlaceToDomain } from "@/lib/api/mappers";
 import { readPickView } from "@/lib/api/picks";
-import { apiError } from "@/lib/api/responses";
+import { apiError, databaseFailure } from "@/lib/api/responses";
 import { hasExpired, newSessionOffer } from "@/lib/api/session-expiry";
 import { authorizeHost, authorizeParticipant } from "@/lib/api/session-authorization";
 import type { Cuisine, Dietary, Mood, Participant } from "@/lib/domain/types";
@@ -48,12 +48,14 @@ export async function POST(request: Request, context: Context) {
   // Reading every Participant's Dietary and Visits needs the service client; the
   // rows stay server-side and only counts reach the client.
   const service = createServiceClient();
-  const [{ data: candidateRows, error: candidateError }, { data: participantRows }] = await Promise.all([
+  const [{ data: candidateRows, error: candidateError }, { data: participantRows, error: participantsError }] = await Promise.all([
     identity.supabase.rpc("candidates_for_session", { p_session_id: id }),
     service.from("participants").select("user_id,mood,cuisines,avoid,submitted_at").eq("session_id", id),
   ]);
   const ready = (participantRows ?? []).filter(isReady);
-  if (candidateError || ready.length === 0) return apiError("internal-error", "Hindi makapag-Pick ngayon.");
+  if (candidateError) return databaseFailure("pick candidates", candidateError, "Hindi makapag-Pick ngayon.");
+  if (participantsError) return databaseFailure("pick participants", participantsError, "Hindi makapag-Pick ngayon.");
+  if (ready.length === 0) return apiError("internal-error", "Hindi makapag-Pick ngayon.");
 
   const readyIds = ready.map((row) => row.user_id as string);
   const [{ data: profileRows }, { data: visits }] = await Promise.all([
@@ -92,13 +94,13 @@ export async function POST(request: Request, context: Context) {
       distanceM: pick.place.distanceM,
     },
   })));
-  if (insertError && insertError.code !== "23505") return apiError("internal-error", "Hindi mai-save ang Pick ngayon.");
+  if (insertError && insertError.code !== "23505") return databaseFailure("pick insert", insertError, "Hindi mai-save ang Pick ngayon.");
 
   const { error: activateError } = await service.from("sessions")
     .update({ current_pick_rank: 0, status: "picked" })
     .eq("id", id)
     .is("current_pick_rank", null);
-  if (activateError) return apiError("internal-error", "Hindi maipakita ang Pick ngayon.");
+  if (activateError) return databaseFailure("pick activate", activateError, "Hindi maipakita ang Pick ngayon.");
   const pick = await readPickView(service, id, 0, { viewerIsHost: true });
   if (!pick) return apiError("internal-error", "Hindi maipakita ang Pick ngayon.");
   const response = NextResponse.json(pick);

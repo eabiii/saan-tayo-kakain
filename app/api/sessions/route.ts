@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { rememberDisplayName } from "@/lib/api/profile";
-import { apiError, jsonBody } from "@/lib/api/responses";
+import { apiError, databaseFailure, jsonBody } from "@/lib/api/responses";
 import { REACH } from "@/lib/domain/types";
 import { DISPLAY_NAME_REQUIRED_MESSAGE, SUPPORTED_AREA_DETAILS, validateSessionInput } from "@/lib/domain/session";
 import { createServiceClient, requestIdentity } from "@/lib/supabase/server";
@@ -14,14 +14,16 @@ export async function POST(request: Request) {
   if (!validation.success) return apiError(validation.code, validation.message);
 
   const input = validation.data;
-  const { data: profile } = await identity.supabase.from("profiles").select("display_name").eq("id", identity.personId).maybeSingle();
+  const { data: profile, error: profileError } = await identity.supabase.from("profiles").select("display_name").eq("id", identity.personId).maybeSingle();
+  if (profileError) return databaseFailure("session profile read", profileError, "Hindi masimulan ang Session ngayon.");
   const displayName = input.displayName ?? profile?.display_name ?? undefined;
   if (!displayName) {
     return apiError("display-name-required", DISPLAY_NAME_REQUIRED_MESSAGE);
   }
-  if (input.displayName && !await rememberDisplayName(identity.supabase, identity.personId, input.displayName, profile?.display_name as string | null | undefined)) {
-    return apiError("internal-error", "Hindi masimulan ang Session ngayon.");
-  }
+  const renameError = input.displayName
+    ? await rememberDisplayName(identity.supabase, identity.personId, input.displayName, profile?.display_name as string | null | undefined)
+    : null;
+  if (renameError) return databaseFailure("session rename", renameError, "Hindi masimulan ang Session ngayon.");
   const { data: session, error: sessionError } = await identity.supabase
     .from("sessions")
     .insert({
@@ -33,7 +35,8 @@ export async function POST(request: Request) {
     })
     .select("id")
     .single();
-  if (sessionError || !session) return apiError("internal-error", "Hindi masimulan ang Session ngayon.");
+  if (sessionError) return databaseFailure("session insert", sessionError, "Hindi masimulan ang Session ngayon.");
+  if (!session) return apiError("internal-error", "Hindi masimulan ang Session ngayon.");
 
   const { error: participantError } = await identity.supabase.from("participants").insert({
     session_id: session.id,
@@ -46,7 +49,7 @@ export async function POST(request: Request) {
   });
   if (participantError) {
     await createServiceClient().from("sessions").delete().eq("id", session.id);
-    return apiError("internal-error", "Hindi masimulan ang Session ngayon.");
+    return databaseFailure("session host participant insert", participantError, "Hindi masimulan ang Session ngayon.");
   }
 
   return NextResponse.json({ sessionId: session.id }, { status: 201 });

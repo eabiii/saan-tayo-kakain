@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { createJoinCode } from "@/lib/domain/join-code";
 import { claimJoinCode } from "@/lib/api/join-code-claim";
-import { apiError } from "@/lib/api/responses";
+import { apiError, databaseFailure } from "@/lib/api/responses";
 import { authorizeHost } from "@/lib/api/session-authorization";
 
 export const runtime = "nodejs";
@@ -19,7 +19,7 @@ export async function POST(request: Request, context: Context) {
   const { supabase } = authorized.identity;
 
   const existing = await readCode(supabase, id);
-  if (existing.error) return apiError("internal-error", "Hindi ma-share ang Session ngayon.");
+  if (existing.error) return databaseFailure("share read", existing.error, "Hindi ma-share ang Session ngayon.");
   if (existing.code) return shared(existing.code);
 
   const result = await claimJoinCode(createJoinCode, async (candidate) => {
