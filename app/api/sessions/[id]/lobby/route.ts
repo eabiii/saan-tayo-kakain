@@ -19,13 +19,12 @@ export async function GET(request: Request, context: Context) {
 
   // RLS lets a Participant read only their own row. The lobby shows everyone's name and
   // Ready state, so the list is read server-side, after the membership check above.
-  const [{ data: sessionRow, error: sessionError }, { data: rows, error: participantsError }] = await Promise.all([
-    identity.supabase.from("sessions").select("expected_size,join_code,area_label,radius_m").eq("id", id).single(),
-    createServiceClient().from("participants").select("user_id,display_name,mood,cuisines,avoid,submitted_at").eq("session_id", id),
-  ]);
-  const readError = sessionError ?? participantsError;
-  if (readError) return databaseFailure("lobby read", readError, "Hindi mabasa ang lobby ngayon.");
-  if (!sessionRow || !rows) return apiError("internal-error", "Hindi mabasa ang lobby ngayon.");
+  const { data: rows, error: participantsError } = await createServiceClient()
+    .from("participants")
+    .select("user_id,display_name,mood,cuisines,avoid,submitted_at")
+    .eq("session_id", id);
+  if (participantsError) return databaseFailure("lobby read", participantsError, "Hindi mabasa ang lobby ngayon.");
+  if (!rows) return apiError("internal-error", "Hindi mabasa ang lobby ngayon.");
 
   const expired = hasExpired(session);
   const viewerIsHost = session.host_id === identity.personId;
@@ -43,13 +42,13 @@ export async function GET(request: Request, context: Context) {
 
   return NextResponse.json({
     sessionId: id,
-    expectedSize: sessionRow.expected_size as number,
+    expectedSize: session.expected_size as number,
     status: session.status as SessionStatus,
     expired,
     // Only an expired Session needs these: they prefill the new Session offer.
-    ...newSessionOffer(expired, sessionRow as { area_label: string | null; radius_m: number }),
+    ...newSessionOffer(expired, session),
     viewerIsHost,
-    joinCode: viewerIsHost ? (sessionRow.join_code as string | null) : null,
+    joinCode: viewerIsHost ? (session.join_code as string | null) : null,
     me: own ? {
       displayName: own.display_name as string | null,
       ready: isReady(own),

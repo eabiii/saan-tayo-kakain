@@ -34,7 +34,7 @@ export async function readSessionForCaller(supabase: SupabaseClient, sessionId: 
   // so it comes from the service role, only after that check passes, and stays server-side.
   const { data, error } = await supabase
     .from("sessions")
-    .select("id, current_pick_rank, status, expires_at")
+    .select("id, current_pick_rank, status, expires_at, expected_size, join_code, area_label, radius_m")
     .eq("id", sessionId)
     .maybeSingle();
   if (error) throw error;
