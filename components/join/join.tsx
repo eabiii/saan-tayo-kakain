@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useIdentity } from "@/components/auth/identity-provider";
 import { LateDeadEnd } from "@/components/join/late-dead-end";
 import { PreferenceFields } from "@/components/kain/preference-fields";
-import { makeSelectionsDisjoint, MAX_DISPLAY_NAME_LENGTH } from "@/lib/domain/session";
+import { DISPLAY_NAME_REQUIRED_MESSAGE, makeSelectionsDisjoint, MAX_DISPLAY_NAME_LENGTH } from "@/lib/domain/session";
 import type { Cuisine, Mood } from "@/lib/domain/types";
 
 type Phase =
@@ -139,7 +139,7 @@ export function Join({ code }: { code: string }) {
         <>
           <header className="mb-8">
             <h1 className="font-display text-headline-xl">Sasama ka?</h1>
-            <p className="mt-2 text-on-surface-variant">Ano ang pangalan mo? Para makilala ka ng mga kasama mo sa Session.</p>
+            <p className="mt-2 text-on-surface-variant">{DISPLAY_NAME_REQUIRED_MESSAGE}</p>
           </header>
           <label className="block">
             <span className="mb-2 block font-semibold">Pangalan mo</span>

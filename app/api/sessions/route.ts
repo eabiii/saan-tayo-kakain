@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { rememberDisplayName } from "@/lib/api/profile";
 import { apiError, jsonBody } from "@/lib/api/responses";
 import { REACH } from "@/lib/domain/types";
-import { SUPPORTED_AREA_DETAILS, validateSessionInput } from "@/lib/domain/session";
+import { DISPLAY_NAME_REQUIRED_MESSAGE, SUPPORTED_AREA_DETAILS, validateSessionInput } from "@/lib/domain/session";
 import { createServiceClient, requestIdentity } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   const { data: profile } = await identity.supabase.from("profiles").select("display_name").eq("id", identity.personId).maybeSingle();
   const displayName = input.displayName ?? profile?.display_name ?? undefined;
   if (!displayName) {
-    return apiError("display-name-required", "Ano ang pangalan mo? Para makilala ka ng mga kasama mo sa Session.");
+    return apiError("display-name-required", DISPLAY_NAME_REQUIRED_MESSAGE);
   }
   if (input.displayName && !await rememberDisplayName(identity.supabase, identity.personId, input.displayName, profile?.display_name as string | null | undefined)) {
     return apiError("internal-error", "Hindi masimulan ang Session ngayon.");

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { apiError, jsonBody } from "@/lib/api/responses";
 import { rememberDisplayName } from "@/lib/api/profile";
 import { hasExpired } from "@/lib/api/session-expiry";
-import { MAX_PARTY_SIZE, parseDisplayName } from "@/lib/domain/session";
+import { DISPLAY_NAME_REQUIRED_MESSAGE, MAX_PARTY_SIZE, parseDisplayName } from "@/lib/domain/session";
 import { normaliseJoinCode } from "@/lib/domain/join-code";
 import { createServiceClient, requestIdentity } from "@/lib/supabase/server";
 
@@ -53,7 +53,7 @@ export async function POST(request: Request, context: Context) {
   const { data: profile } = await service.from("profiles").select("display_name").eq("id", identity.personId).maybeSingle();
   const currentName = profile?.display_name as string | null | undefined;
   const displayName = parsedName.displayName || currentName || null;
-  if (!displayName) return apiError("display-name-required", "Ano ang pangalan mo? Para makilala ka ng mga kasama mo sa Session.");
+  if (!displayName) return apiError("display-name-required", DISPLAY_NAME_REQUIRED_MESSAGE);
 
   // The user is the verified token's; nothing about the row comes from the client except the name.
   const { error: insertError } = await service.from("participants").insert({

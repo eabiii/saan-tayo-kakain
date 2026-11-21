@@ -77,6 +77,9 @@ export const MIN_PARTY_SIZE = 1;
 export const MAX_PARTY_SIZE = 10;
 export const MAX_DISPLAY_NAME_LENGTH = 40;
 
+/** What a Person is told when a Session needs a name they have not given yet. */
+export const DISPLAY_NAME_REQUIRED_MESSAGE = "Ano ang pangalan mo? Para makilala ka ng mga kasama mo sa Session.";
+
 /** One Mood from the six, Cuisines and Avoids from the eight, no repeats, and nothing in both. */
 function hasValidPreferences(mood: unknown, cuisines: unknown, avoid: unknown): boolean {
   return typeof mood === "string"
