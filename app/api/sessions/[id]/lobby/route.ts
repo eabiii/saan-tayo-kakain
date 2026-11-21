@@ -4,6 +4,8 @@ import { isReady } from "@/lib/api/participants";
 import { avatarFor, participantKey } from "@/lib/domain/avatar";
 import type { SessionStatus } from "@/lib/domain/types";
 import { authorizeParticipant } from "@/lib/api/session-authorization";
+import { hasExpired } from "@/lib/api/session-expiry";
+import { areaForLabel, reachForRadius } from "@/lib/domain/solo";
 
 export const runtime = "nodejs";
 
@@ -11,18 +13,19 @@ interface Context { params: Promise<{ id: string }> }
 
 export async function GET(request: Request, context: Context) {
   const { id } = await context.params;
-  const authorized = await authorizeParticipant(request, id);
+  const authorized = await authorizeParticipant(request, id, { allowExpired: true });
   if ("response" in authorized) return authorized.response;
   const { identity, session } = authorized;
 
   const [{ data: sessionRow, error: sessionError }, { data: rows, error: participantsError }] = await Promise.all([
-    identity.supabase.from("sessions").select("expected_size,join_code").eq("id", id).single(),
+    identity.supabase.from("sessions").select("expected_size,join_code,area_label,radius_m").eq("id", id).single(),
     identity.supabase.from("participants").select("user_id,display_name,mood,cuisines,avoid,submitted_at").eq("session_id", id),
   ]);
   if (sessionError || participantsError || !sessionRow || !rows) {
     return apiError("internal-error", "Hindi mabasa ang lobby ngayon.");
   }
 
+  const expired = hasExpired(session);
   const viewerIsHost = session.host_id === identity.personId;
   const own = rows.find((row) => row.user_id === identity.personId);
   const participants = rows
@@ -40,6 +43,10 @@ export async function GET(request: Request, context: Context) {
     sessionId: id,
     expectedSize: sessionRow.expected_size as number,
     status: session.status as SessionStatus,
+    expired,
+    // Only an expired Session needs these: they prefill the new Session offer.
+    area: expired ? areaForLabel(sessionRow.area_label as string | null) : null,
+    reach: expired ? reachForRadius(sessionRow.radius_m as number) : null,
     viewerIsHost,
     joinCode: viewerIsHost ? (sessionRow.join_code as string | null) : null,
     me: own ? {

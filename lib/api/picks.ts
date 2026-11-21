@@ -31,7 +31,7 @@ export async function readPickView(
 export async function readSessionForCaller(supabase: SupabaseClient, sessionId: string) {
   const { data, error } = await supabase
     .from("sessions")
-    .select("id, host_id, current_pick_rank, status")
+    .select("id, host_id, current_pick_rank, status, expires_at")
     .eq("id", sessionId)
     .maybeSingle();
   if (error) throw error;

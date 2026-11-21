@@ -87,6 +87,13 @@ test("a returning Participant lands on the lobby, the Reveal, or the expired dea
   await expect(page.getByRole("link", { name: "Magsimula ng bagong Session" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Ready na ako" })).toHaveCount(0);
 
+  // A Participant already in the lobby when the Session expires gets the same dead end there.
+  await page.goto(`/sessions/${expired.sessionId}/lobby`);
+  await expect(page.getByRole("heading", { name: "Tapos na ang session na 'to" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Baguhin ang sagot ko" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Magsimula ng bagong Session" }).click();
+  await expect(page).toHaveURL(/\/kain\?area=kapitolyo&reach=lakad$/);
+
   await hostContext.close();
   await joinerContext.close();
 });

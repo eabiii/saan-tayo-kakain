@@ -4,6 +4,7 @@ import type { RequestIdentity } from "@/lib/supabase/server";
 import { requestIdentity } from "@/lib/supabase/server";
 import { readSessionForCaller } from "./picks";
 import { apiError } from "./responses";
+import { hasExpired } from "./session-expiry";
 
 type SessionForCaller = NonNullable<Awaited<ReturnType<typeof readSessionForCaller>>>;
 
@@ -16,9 +17,14 @@ type AuthorizationFailure = {
   response: ReturnType<typeof apiError>;
 };
 
+/**
+ * `allowExpired` is for reads only: an expired Session's lobby and Pick stay readable so the
+ * client can show the dead end. Every route that changes a Session leaves it off.
+ */
 export async function authorizeParticipant(
   request: Request,
   sessionId: string,
+  options: { allowExpired?: boolean } = {},
 ): Promise<AuthorizedSession | AuthorizationFailure> {
   const identity = await requestIdentity(request);
   if (!identity) {
@@ -27,6 +33,9 @@ export async function authorizeParticipant(
   const session = await readSessionForCaller(identity.supabase, sessionId);
   if (!session) {
     return { response: apiError("not-found", "Hindi makita ang Session na ito.") };
+  }
+  if (!options.allowExpired && hasExpired(session)) {
+    return { response: apiError("session-expired", "Tapos na ang session na 'to.") };
   }
   return { identity, session };
 }

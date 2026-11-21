@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { apiError, jsonBody } from "@/lib/api/responses";
 import { rememberDisplayName } from "@/lib/api/profile";
+import { hasExpired } from "@/lib/api/session-expiry";
 import { MAX_PARTY_SIZE, parseDisplayName } from "@/lib/domain/solo";
 import { normaliseJoinCode } from "@/lib/domain/join-code";
 import { createServiceClient, requestIdentity } from "@/lib/supabase/server";
@@ -32,7 +33,7 @@ export async function POST(request: Request, context: Context) {
     .eq("session_id", session.id)
     .eq("user_id", identity.personId)
     .maybeSingle();
-  const expired = session.status === "expired" || new Date(session.expires_at as string).getTime() <= Date.now();
+  const expired = hasExpired(session as { status: string; expires_at: string });
   // A returning Participant is told where the Session stands so the client can route them.
   if (existing) return NextResponse.json({ sessionId: session.id, returning: true, state: expired ? "expired" : session.status === "open" ? "open" : "picked" });
 

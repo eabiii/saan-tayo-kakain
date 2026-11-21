@@ -14,7 +14,7 @@ interface Context { params: Promise<{ id: string }> }
 
 export async function GET(request: Request, context: Context) {
   const { id } = await context.params;
-  const authorized = await authorizeParticipant(request, id);
+  const authorized = await authorizeParticipant(request, id, { allowExpired: true });
   if ("response" in authorized) return authorized.response;
   const rank = authorized.session.current_pick_rank;
   if (rank === null) return apiError("not-found", "Wala pang Pick ang Session na ito.");

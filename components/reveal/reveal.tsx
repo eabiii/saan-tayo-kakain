@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useIdentity } from "@/components/auth/identity-provider";
+import { NewSessionLink } from "@/components/join/new-session-link";
 import { ConnectionBanner } from "@/components/lobby/connection-banner";
 import { useLiveSession } from "@/components/lobby/use-live-session";
 import { useRefetchOnReturn } from "@/components/lobby/use-refetch-on-return";
@@ -22,6 +23,7 @@ export function Reveal({ sessionId, realtimeEnabled }: { sessionId: string; real
   const [enriching, setEnriching] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [rerolling, setRerolling] = useState(false);
+  const [expired, setExpired] = useState(false);
   const pickRef = useRef<PickView | null>(null);
 
   useEffect(() => {
@@ -70,6 +72,7 @@ export function Reveal({ sessionId, realtimeEnabled }: { sessionId: string; real
         return;
       }
       if (!enrichmentResponse.ok) {
+        if (enrichedBody.error?.code === "session-expired") setExpired(true);
         if (enrichedBody.error?.code === "no-candidates") router.replace("/kain?retry=closed");
         setEnriching(false);
         return;
@@ -93,7 +96,10 @@ export function Reveal({ sessionId, realtimeEnabled }: { sessionId: string; real
     try {
       const response = await authenticatedFetch(`/api/sessions/${sessionId}/reroll`, { method: "POST" });
       const body = await response.json();
-      if (!response.ok) throw new Error(body.error?.message ?? "Hindi makapag-Re-roll ngayon.");
+      if (!response.ok) {
+        if (body.error?.code === "session-expired") setExpired(true);
+        throw new Error(body.error?.message ?? "Hindi makapag-Re-roll ngayon.");
+      }
       setPick(body);
       setEnrichment(null);
     } catch (reason) {
@@ -132,6 +138,7 @@ export function Reveal({ sessionId, realtimeEnabled }: { sessionId: string; real
         reducedMotion={Boolean(reducedMotion)}
         rerolling={rerolling}
       />
+      {expired ? <NewSessionLink area={null} reach={null} /> : null}
     </main>
   );
 }

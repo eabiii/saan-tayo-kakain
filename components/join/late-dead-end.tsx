@@ -1,9 +1,9 @@
 "use client";
 
 import { ExternalLink } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useIdentity } from "@/components/auth/identity-provider";
+import { NewSessionLink } from "@/components/join/new-session-link";
 import { corpusMapsUrl, formatDistance } from "@/lib/places/pick-display";
 import type { PickView, Reach, SupportedArea } from "@/lib/domain/types";
 
@@ -31,19 +31,7 @@ export function LateDeadEnd({ code }: { code: string }) {
   }, [authenticatedFetch, code, loading]);
 
   if (!late) return null;
-  if (late.outcome === "expired") {
-    const query = new URLSearchParams();
-    if (late.area) {
-      query.set("area", late.area);
-      if (late.reach) query.set("reach", late.reach);
-    }
-    const href = query.size ? `/kain?${query}` : "/kain";
-    return (
-      <div className="mt-8 md:flex md:justify-end">
-        <Link className="inline-flex min-h-decider-height w-full items-center justify-center rounded-lg bg-primary px-6 font-semibold text-on-primary md:w-auto" href={href}>Magsimula ng bagong Session</Link>
-      </div>
-    );
-  }
+  if (late.outcome === "expired") return <NewSessionLink area={late.area} reach={late.reach} />;
   return (
     <div className="mt-8">
       <p className="text-label-sm font-semibold uppercase tracking-wide text-primary">Pick #{late.pick.rank + 1}</p>

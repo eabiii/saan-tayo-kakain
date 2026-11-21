@@ -3,17 +3,21 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useIdentity } from "@/components/auth/identity-provider";
+import { NewSessionLink } from "@/components/join/new-session-link";
 import { PreferenceFields } from "@/components/kain/preference-fields";
 import { ConnectionBanner } from "@/components/lobby/connection-banner";
 import { useLiveSession } from "@/components/lobby/use-live-session";
 import { useRefetchOnReturn } from "@/components/lobby/use-refetch-on-return";
 import { makeSelectionsDisjoint } from "@/lib/domain/solo";
 import type { Avatar } from "@/lib/domain/avatar";
-import type { Cuisine, Mood, SessionStatus } from "@/lib/domain/types";
+import type { Cuisine, Mood, Reach, SessionStatus, SupportedArea } from "@/lib/domain/types";
 
 interface LobbyView {
   sessionId: string;
   status: SessionStatus;
+  expired: boolean;
+  area: SupportedArea | null;
+  reach: Reach | null;
   expectedSize: number;
   readyCount: number;
   viewerIsHost: boolean;
@@ -97,8 +101,8 @@ export function Lobby({ sessionId, realtimeEnabled }: { sessionId: string; realt
 
   // The Pick moves everyone to the Reveal. Realtime can call the same transition.
   useEffect(() => {
-    if (lobby?.status === "picked") router.replace(`/sessions/${sessionId}/reveal`);
-  }, [lobby?.status, router, sessionId]);
+    if (lobby?.status === "picked" && !lobby.expired) router.replace(`/sessions/${sessionId}/reveal`);
+  }, [lobby?.status, lobby?.expired, router, sessionId]);
 
   const decidingCount = lobby ? lobby.participants.filter((participant) => !participant.ready).length : 0;
 
@@ -153,8 +157,16 @@ export function Lobby({ sessionId, realtimeEnabled }: { sessionId: string; realt
     <main className="mx-auto min-h-[calc(100dvh-4rem)] w-full max-w-3xl px-gutter pb-28 pt-6 md:py-12">
       <header className="mb-8">
         <h1 className="font-display text-headline-xl">Lobby</h1>
-        {lobby ? <p className="mt-2 text-on-surface-variant">{lobby.readyCount} of {lobby.expectedSize} ready</p> : null}
+        {lobby && !lobby.expired ? <p className="mt-2 text-on-surface-variant">{lobby.readyCount} of {lobby.expectedSize} ready</p> : null}
       </header>
+      {lobby?.expired ? (
+        <section aria-label="Tapos na">
+          <h2 className="font-display text-headline-lg">Tapos na ang session na &apos;to</h2>
+          <p className="mt-2 text-on-surface-variant">Lumipas na ang oras ng Session. Magsimula ng bago para makapili ulit.</p>
+          <NewSessionLink area={lobby.area} reach={lobby.reach} />
+        </section>
+      ) : null}
+      {lobby?.expired ? null : <>
       {realtimeEnabled ? <ConnectionBanner connection={connection} /> : null}
       {error ? <p className="rounded-lg bg-secondary-fixed p-4 text-on-secondary-fixed" role="status">{error}</p> : null}
       {lobby?.viewerIsHost ? <section className="mb-8 md:flex md:justify-end" aria-label="Share">
@@ -218,6 +230,7 @@ export function Lobby({ sessionId, realtimeEnabled }: { sessionId: string; realt
           </li>
         ))}
       </ul>
+      </>}
     </main>
   );
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { readPickView } from "@/lib/api/picks";
 import { apiError } from "@/lib/api/responses";
+import { hasExpired } from "@/lib/api/session-expiry";
 import { areaForLabel, reachForRadius } from "@/lib/domain/solo";
 import { normaliseJoinCode } from "@/lib/domain/join-code";
 import { createServiceClient, requestIdentity } from "@/lib/supabase/server";
@@ -30,7 +31,7 @@ export async function GET(request: Request, context: Context) {
   if (error) return apiError("internal-error", "Hindi mabasa ang Session ngayon.");
   if (!session) return apiError("unknown-code", "Walang Session sa code na ito.");
 
-  if (session.status === "expired" || new Date(session.expires_at as string).getTime() <= Date.now()) {
+  if (hasExpired(session as { status: string; expires_at: string })) {
     return NextResponse.json({
       outcome: "expired",
       area: areaForLabel(session.area_label as string | null),
