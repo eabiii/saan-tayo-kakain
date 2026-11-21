@@ -16,7 +16,7 @@ function realtimeClient(url: string, key: string) {
 interface Options {
   sessionId: string;
   enabled: boolean;
-  /** Rereads the whole state through the normal RLS reads. Events never carry state. */
+  /** Rereads the whole state from the Session routes (authorised server-side). Events never carry state. */
   refetch: () => Promise<unknown>;
 }
 
