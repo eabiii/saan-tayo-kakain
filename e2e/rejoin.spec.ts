@@ -7,11 +7,12 @@ let service: SupabaseClient;
 const personIds: string[] = [];
 const sessionIds: string[] = [];
 let sourcePrefix = "";
-// Each project seeds its own corner of Kapitolyo, so one project's Pick never lands on the other's places.
+// Each project seeds its own corner of Kapitolyo (each --repeat-each run has its own source_id prefix), so one project's Pick never lands on the other's places.
 let lat = 14.575;
 
+
 test.beforeAll(async ({}, testInfo) => {
-  sourcePrefix = `e2e-rejoin-${testInfo.project.name}-`;
+  sourcePrefix = `e2e-rejoin-${testInfo.project.name}-r${testInfo.repeatEachIndex}-`;
   lat = testInfo.project.name.startsWith("mobile") ? 14.567 : 14.575;
   service = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
 });

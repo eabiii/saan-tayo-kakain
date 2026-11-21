@@ -7,9 +7,10 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 let service: SupabaseClient;
 const personIds: string[] = [];
 const sessionIds: string[] = [];
-const sourcePrefix = "e2e-kill-switch-";
+let sourcePrefix = "e2e-kill-switch-";
 
-test.beforeAll(() => {
+test.beforeAll(({}, testInfo) => {
+  sourcePrefix = `e2e-kill-switch-r${testInfo.repeatEachIndex}-`;
   service = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
 });
 
@@ -23,11 +24,12 @@ test.afterAll(async () => {
 test("with Realtime off the lobby opens no socket and shows no banner, yet catches up on focus and visibility", async ({ browser }, testInfo) => {
   test.setTimeout(90_000);
   // Its own corner of Poblacion, so no other spec's Pick can land on these places.
+  const lat = 14.5675;
   const { error: placesError } = await service.from("places").insert(Array.from({ length: 4 }, (_, index) => ({
     source: "overture",
     source_id: `${sourcePrefix}${index}`,
     name: `Kill Switch Kainan ${index + 1}`,
-    geog: `POINT(${121.028 + index * 0.0001} ${14.5675 + index * 0.0001})`,
+    geog: `POINT(${121.028 + index * 0.0001} ${lat + index * 0.0001})`,
     cuisines: ["filipino"],
     price_band: 1,
     rating: 4.5 - index * 0.1,
@@ -50,7 +52,7 @@ test("with Realtime off the lobby opens no socket and shows no banner, yet catch
 
   const created = await hostContext.request.post("/api/sessions", {
     headers: host.headers,
-    data: { coordinates: { lat: 14.5675, lng: 121.028 }, area: "poblacion", reach: "lakad", mood: "masarap-lang", cuisines: ["filipino"], avoid: [], partySize: 3, displayName: "Ana" },
+    data: { coordinates: { lat, lng: 121.028 }, area: "poblacion", reach: "lakad", mood: "masarap-lang", cuisines: ["filipino"], avoid: [], partySize: 3, displayName: "Ana" },
   });
   expect(created.status()).toBe(201);
   const { sessionId } = await created.json() as { sessionId: string };

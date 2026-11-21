@@ -6,6 +6,10 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 let service: SupabaseClient;
 
+// The Pick route does real scoring work, and parallel workers share one local Supabase, so the
+// navigation to the Reveal can outlast the 5 s default. Raised here only, not globally.
+const PICK_NAVIGATION = { timeout: 20_000 };
+
 // Poblacion is this spec's area. Every test of every project gets its own corner of it
 // (clear of the others' Reach), so one test's Pick can never land on another's places and
 // the per-test cleanup never meets a picks_place_id_fkey from a neighbour.
@@ -37,9 +41,9 @@ async function identify(context: BrowserContext, world: Pick<World, "personIds">
   return { headers: { Authorization: `Bearer ${identity.accessToken}` } };
 }
 
-async function setUp(browser: Parameters<Parameters<typeof test>[2]>[0]["browser"], testInfo: { project: { name: string; use: unknown } }, testName: string): Promise<World> {
+async function setUp(browser: Parameters<Parameters<typeof test>[2]>[0]["browser"], testInfo: { project: { name: string; use: unknown }; repeatEachIndex: number }, testName: string): Promise<World> {
   const corner = cornerFor(testInfo.project.name, testName);
-  const sourcePrefix = `e2e-join-${testInfo.project.name}-${testName}-`;
+  const sourcePrefix = `e2e-join-${testInfo.project.name}-${testName}-r${testInfo.repeatEachIndex}-`;
   const world = { corner, sourcePrefix, personIds: [] as string[], sessionIds: [] as string[] } as World;
   await service.from("places").delete().like("source_id", `${sourcePrefix}%`);
   const { error } = await service.from("places").insert(Array.from({ length: 4 }, (_, index) => ({
@@ -68,8 +72,13 @@ async function tearDown(world: World | undefined) {
   // Picks hold places with on delete restrict: Sessions first, then people, then places.
   if (world.sessionIds.length) await service.from("sessions").delete().in("id", world.sessionIds);
   for (const personId of world.personIds) await service.auth.admin.deleteUser(personId);
-  const { error } = await service.from("places").delete().like("source_id", `${world.sourcePrefix}%`);
-  if (error) throw error;
+  // Concurrent --repeat-each runs share this corner (Poblacion's bounds leave no room to move it),
+  // so a neighbour's Pick can briefly hold one of these places (picks_place_id_fkey, on delete
+  // restrict). Its own tear-down removes that Session within moments: retry rather than fail.
+  await expect(async () => {
+    const { error } = await service.from("places").delete().like("source_id", `${world.sourcePrefix}%`);
+    if (error) throw error;
+  }).toPass({ timeout: 15_000 });
 }
 
 async function startShared(world: World, partySize: number) {
@@ -166,9 +175,9 @@ test("the Host picks with a confirm while someone is deciding; the Joiner reache
   await expect(hostPage.getByText("1 pa ang nag-iisip. Pick na?")).toBeVisible({ timeout: 20_000 });
   await expect(hostPage).toHaveURL(new RegExp(`/sessions/${sessionId}/lobby$`));
   await hostPage.getByRole("button", { name: "Pick na" }).click();
-  await expect(hostPage).toHaveURL(new RegExp(`/sessions/${sessionId}/reveal$`));
+  await expect(hostPage).toHaveURL(new RegExp(`/sessions/${sessionId}/reveal$`), PICK_NAVIGATION);
 
-  await expect(joinerPage).toHaveURL(new RegExp(`/sessions/${sessionId}/reveal$`));
+  await expect(joinerPage).toHaveURL(new RegExp(`/sessions/${sessionId}/reveal$`), PICK_NAVIGATION);
   await expect(joinerPage.getByText("Pick #1").locator("visible=true")).toBeVisible();
   await expect(joinerPage.getByText("Open in Maps para sa buong detalye ng Kainan.").locator("visible=true")).toBeVisible();
   await expect(joinerPage.getByText("Corpus details lang muna")).toHaveCount(0);
@@ -188,7 +197,7 @@ test("when everyone is Ready the Host's Pick happens immediately", async ({ brow
   await hostPage.goto(`/sessions/${sessionId}/lobby`);
   await expect(hostPage.getByText("2 of 2 ready")).toBeVisible({ timeout: 20_000 });
   await hostPage.getByRole("button", { name: "Pick", exact: true }).click();
-  await expect(hostPage).toHaveURL(new RegExp(`/sessions/${sessionId}/reveal$`));
+  await expect(hostPage).toHaveURL(new RegExp(`/sessions/${sessionId}/reveal$`), PICK_NAVIGATION);
   await expect(hostPage.getByText("pa ang nag-iisip")).toHaveCount(0);
 });
 

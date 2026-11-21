@@ -78,7 +78,18 @@ test("a Participant receives a Session's changes, an outsider receives none, and
   const participant = await listen(joiner.accessToken, sessionId);
   const stranger = await listen(outsider.accessToken, sessionId);
   try {
-    // Both channels are SUBSCRIBED before anything is written.
+    // SUBSCRIBED is not proof the server is streaming changes yet: right after a Realtime
+    // restart the first writes can be missed. Write throwaway signals until the Participant
+    // observes one, then let stragglers land and start the measured window from zero.
+    await expect(async () => {
+      await service.from("sessions").update({ expected_size: 3 + Math.floor(Math.random() * 2) }).eq("id", sessionId);
+      expect(participant.events.length).toBeGreaterThan(0);
+    }).toPass({ intervals: [1_000], timeout: 20_000 });
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
+    participant.events.length = 0;
+    stranger.events.length = 0;
+
+    // The measured writes.
     const { error: updateError } = await service.from("sessions").update({ expected_size: 4 }).eq("id", sessionId);
     expect(updateError).toBeNull();
     // The Host edits their own answer: the joiner must still get a signal to refetch.

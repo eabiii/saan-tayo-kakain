@@ -8,12 +8,16 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 test.describe.configure({ mode: "serial" });
 
 let service: SupabaseClient;
+
+// The Pick route does real scoring work, and parallel workers share one local Supabase, so the
+// navigation to the Reveal can outlast the 5 s default. Raised here only, not globally.
+const PICK_NAVIGATION = { timeout: 20_000 };
 const personIds: string[] = [];
 const sessionIds: string[] = [];
 let sourcePrefix = "";
 
 test.beforeAll(async ({}, testInfo) => {
-  sourcePrefix = `e2e-realtime-${testInfo.project.name}-`;
+  sourcePrefix = `e2e-realtime-${testInfo.project.name}-r${testInfo.repeatEachIndex}-`;
   service = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
 });
 
@@ -38,12 +42,13 @@ test("the lobby and Reveal follow the group live, and an honest connection state
   // Pixel 7 and desktop run in parallel: each gets its own end of BGC (about 2 km apart,
   // beyond Malapit), so one project's Pick can never land on the other's places.
   const lng = testInfo.project.name.startsWith("mobile") ? 121.0365 : 121.0545;
+  const lat = 14.5465;
   await service.from("places").delete().like("source_id", `${sourcePrefix}%`);
   const { error: placesError } = await service.from("places").insert(Array.from({ length: 4 }, (_, index) => ({
     source: "overture",
     source_id: `${sourcePrefix}${index}`,
     name: `Live Kainan ${testInfo.project.name} ${index + 1}`,
-    geog: `POINT(${lng + index * 0.0001} ${14.5465 + index * 0.0001})`,
+    geog: `POINT(${lng + index * 0.0001} ${lat + index * 0.0001})`,
     cuisines: ["filipino"],
     price_band: 1,
     rating: 4.5 - index * 0.1,
@@ -59,7 +64,7 @@ test("the lobby and Reveal follow the group live, and an honest connection state
 
   const created = await hostContext.request.post("/api/sessions", {
     headers: host.headers,
-    data: { coordinates: { lat: 14.5465, lng }, area: "bgc", reach: "malapit", mood: "masarap-lang", cuisines: ["filipino"], avoid: [], partySize: 3, displayName: "Ana" },
+    data: { coordinates: { lat, lng }, area: "bgc", reach: "malapit", mood: "masarap-lang", cuisines: ["filipino"], avoid: [], partySize: 3, displayName: "Ana" },
   });
   expect(created.status()).toBe(201);
   const { sessionId } = await created.json() as { sessionId: string };
@@ -117,8 +122,8 @@ test("the lobby and Reveal follow the group live, and an honest connection state
   const joinerEnrichment: string[] = [];
   joinerPage.on("request", (request) => { if (request.url().includes("/enrichment")) joinerEnrichment.push(request.url()); });
   await hostPage.getByRole("button", { name: "Pick", exact: true }).click();
-  await expect(hostPage).toHaveURL(new RegExp(`/sessions/${sessionId}/reveal$`));
-  await expect(joinerPage).toHaveURL(new RegExp(`/sessions/${sessionId}/reveal$`));
+  await expect(hostPage).toHaveURL(new RegExp(`/sessions/${sessionId}/reveal$`), PICK_NAVIGATION);
+  await expect(joinerPage).toHaveURL(new RegExp(`/sessions/${sessionId}/reveal$`), PICK_NAVIGATION);
   await expect(joinerPage.getByText("Pick #1").locator("visible=true")).toBeVisible();
   await expect(joinerPage.getByText("Open in Maps para sa buong detalye ng Kainan.").locator("visible=true")).toBeVisible();
 
