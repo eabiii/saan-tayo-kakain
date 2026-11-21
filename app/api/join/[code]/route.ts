@@ -42,20 +42,19 @@ export async function POST(request: Request, context: Context) {
   }
   if (session.status !== "open") return apiError("session-picked", "Napili na ang Kainan. Tingnan na lang ang Reveal.");
 
+  // Cheapest refusal first: a full Session says puno na before it asks anyone for a name.
+  const { count } = await service.from("participants").select("user_id", { count: "exact", head: true }).eq("session_id", session.id);
+  if ((count ?? 0) >= MAX_PARTY_SIZE) return apiError("session-full", "Puno na ang Session na ito.");
+
   const body = await jsonBody(request);
   const bodyName = body && typeof body === "object" ? (body as Record<string, unknown>).displayName : undefined;
   const parsedName = parseDisplayName(bodyName);
   if (!parsedName.success) return apiError("invalid-preferences", parsedName.message);
   const { data: profile } = await service.from("profiles").select("display_name").eq("id", identity.personId).maybeSingle();
-  const displayName = parsedName.displayName || (profile?.display_name as string | null) || null;
+  const currentName = profile?.display_name as string | null | undefined;
+  const displayName = parsedName.displayName || currentName || null;
   if (!displayName) return apiError("display-name-required", "Ano ang pangalan mo? Para makilala ka ng mga kasama mo sa Session.");
 
-  const { count } = await service.from("participants").select("user_id", { count: "exact", head: true }).eq("session_id", session.id);
-  if ((count ?? 0) >= MAX_PARTY_SIZE) return apiError("session-full", "Puno na ang Session na ito.");
-
-  if (!await rememberDisplayName(service, identity.personId, displayName, profile?.display_name as string | null | undefined)) {
-    return apiError("internal-error", "Hindi ka maisama sa Session ngayon.");
-  }
   // The user is the verified token's; nothing about the row comes from the client except the name.
   const { error: insertError } = await service.from("participants").insert({
     session_id: session.id,
@@ -64,6 +63,13 @@ export async function POST(request: Request, context: Context) {
   });
   // The database cap (53400) is what holds under concurrency; the count above is the fast path.
   if (insertError?.code === "53400") return apiError("session-full", "Puno na ang Session na ito.");
-  if (insertError && insertError.code !== "23505") return apiError("internal-error", "Hindi ka maisama sa Session ngayon.");
+  if (insertError && insertError.code !== "23505") {
+    console.error("join insert failed", { code: insertError.code, message: insertError.message });
+    return apiError("internal-error", "Hindi ka maisama sa Session ngayon.");
+  }
+  // Only a join that landed may rename the profile.
+  if (!await rememberDisplayName(service, identity.personId, displayName, currentName)) {
+    return apiError("internal-error", "Hindi ka maisama sa Session ngayon.");
+  }
   return NextResponse.json({ sessionId: session.id, returning: false, state: "open" });
 }

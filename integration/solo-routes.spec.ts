@@ -359,6 +359,73 @@ test("a full Session says puno na, while a Party size exceeded but under 10 is a
   await hostContext.dispose();
 });
 
+test("a refused join says why in order and leaves the profile name untouched", async ({ baseURL }) => {
+  const hostContext = await playwrightRequest.newContext({ baseURL });
+  const host = await bootstrapIdentity(hostContext);
+  const create = async () => {
+    const created = await hostContext.post("/api/sessions", { headers: bearer(host), data: { ...groupBody, partySize: 2, displayName: "Ana" } });
+    const { sessionId } = await created.json() as { sessionId: string };
+    const shared = await hostContext.post(`/api/sessions/${sessionId}/share`, { headers: bearer(host) });
+    const { code } = await shared.json() as { code: string };
+    return { sessionId, code };
+  };
+  const profileName = async (personId: string) => {
+    const { data } = await service.from("profiles").select("display_name").eq("id", personId).single();
+    return data?.display_name as string | null;
+  };
+
+  const full = await create();
+  const contexts: APIRequestContext[] = [];
+  const fillers = await Promise.all(Array.from({ length: 9 }, async () => {
+    const context = await playwrightRequest.newContext({ baseURL });
+    contexts.push(context);
+    return bootstrapIdentity(context);
+  }));
+  const { error: fillError } = await service.from("participants").insert(
+    fillers.map((person, index) => ({ session_id: full.sessionId, user_id: person.personId, display_name: `Kasama ${index}` })),
+  );
+  expect(fillError).toBeNull();
+
+  const lateContext = await playwrightRequest.newContext({ baseURL });
+  contexts.push(lateContext);
+  const late = await bootstrapIdentity(lateContext);
+  await service.from("profiles").update({ display_name: "Dati" }).eq("id", late.personId);
+
+  // Full beats the name requirement: a nameless 11th person is told puno na.
+  const emptyProfile = await playwrightRequest.newContext({ baseURL });
+  contexts.push(emptyProfile);
+  const nameless = await bootstrapIdentity(emptyProfile);
+  const namelessFull = await emptyProfile.post(`/api/join/${full.code}`, { headers: bearer(nameless), data: {} });
+  expect(namelessFull.status()).toBe(409);
+  await expect(namelessFull.json()).resolves.toMatchObject({ error: { code: "session-full" } });
+
+  // A refused join does not rename the profile.
+  const refusedFull = await lateContext.post(`/api/join/${full.code}`, { headers: bearer(late), data: { displayName: "Bago" } });
+  expect(refusedFull.status()).toBe(409);
+  expect(await profileName(late.personId)).toBe("Dati");
+
+  const expired = await create();
+  await service.from("sessions").update({ expires_at: new Date(Date.now() - 60_000).toISOString() }).eq("id", expired.sessionId);
+  const refusedExpired = await lateContext.post(`/api/join/${expired.code}`, { headers: bearer(late), data: { displayName: "Bago" } });
+  expect(refusedExpired.status()).toBe(410);
+  expect(await profileName(late.personId)).toBe("Dati");
+
+  const picked = await create();
+  await service.from("sessions").update({ status: "picked" }).eq("id", picked.sessionId);
+  const refusedPicked = await lateContext.post(`/api/join/${picked.code}`, { headers: bearer(late), data: { displayName: "Bago" } });
+  expect(refusedPicked.status()).toBe(409);
+  expect(await profileName(late.personId)).toBe("Dati");
+
+  // A successful join still remembers the new name.
+  const open = await create();
+  const ok = await lateContext.post(`/api/join/${open.code}`, { headers: bearer(late), data: { displayName: "Bago" } });
+  expect(ok.status()).toBe(200);
+  expect(await profileName(late.personId)).toBe("Bago");
+
+  for (const context of contexts) await context.dispose();
+  await hostContext.dispose();
+});
+
 test("an expired link says session-expired with only the area, and a picked link shows the Pick without joining", async ({ baseURL }) => {
   const hostContext = await playwrightRequest.newContext({ baseURL });
   const lateContext = await playwrightRequest.newContext({ baseURL });
