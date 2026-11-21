@@ -1,5 +1,6 @@
 // A Participant's avatar: initials from the display name, a colour from a hash
-// of the person id. No upload. Deterministic; the id never leaves the server.
+// of the Session id and the person id, so the same person looks different in each
+// Session. No upload. Deterministic, and derived server-side: only the result is sent.
 export const AVATAR_COLOUR_COUNT = 6;
 
 export interface Avatar { initials: string; colour: number }
@@ -28,8 +29,8 @@ function hash(input: string): number {
   return value;
 }
 
-export function avatarFor(id: string, displayName: string | null): Avatar {
-  return { initials: initialsOf(displayName), colour: hash(id) % AVATAR_COLOUR_COUNT };
+export function avatarFor(sessionId: string, id: string, displayName: string | null): Avatar {
+  return { initials: initialsOf(displayName), colour: hash(`${sessionId}:${id}:colour`) % AVATAR_COLOUR_COUNT };
 }
 
 /** A stable React key for one Participant in one Session. A hash, so the person id never reaches the client. */

@@ -19,19 +19,24 @@ describe("initialsOf", () => {
 
 describe("avatarFor", () => {
   it("is deterministic for the same id and name", () => {
-    expect(avatarFor("id-1", "Ana")).toEqual(avatarFor("id-1", "Ana"));
+    expect(avatarFor("s-1", "id-1", "Ana")).toEqual(avatarFor("s-1", "id-1", "Ana"));
   });
   it("keeps the colour index inside the palette and stable for a known id", () => {
-    const { colour } = avatarFor("00000000-0000-0000-0000-000000000001", "Ana");
-    expect(colour).toBe(avatarFor("00000000-0000-0000-0000-000000000001", "Someone Else").colour);
+    const { colour } = avatarFor("s-1", "00000000-0000-0000-0000-000000000001", "Ana");
+    expect(colour).toBe(avatarFor("s-1", "00000000-0000-0000-0000-000000000001", "Someone Else").colour);
     expect(Number.isInteger(colour) && colour >= 0 && colour < AVATAR_COLOUR_COUNT).toBe(true);
   });
   it("spreads different ids over more than one colour", () => {
-    const colours = new Set(Array.from({ length: 40 }, (_, i) => avatarFor(`person-${i}`, "X").colour));
+    const colours = new Set(Array.from({ length: 40 }, (_, i) => avatarFor("s-1", `person-${i}`, "X").colour));
+    expect(colours.size).toBeGreaterThan(1);
+  });
+  it("gives the same person a different colour in different Sessions", () => {
+    const id = "00000000-0000-0000-0000-000000000001";
+    const colours = new Set(Array.from({ length: 12 }, (_, i) => avatarFor(`session-${i}`, id, "Ana").colour));
     expect(colours.size).toBeGreaterThan(1);
   });
   it("never carries the id itself", () => {
-    expect(Object.values(avatarFor("secret-id", "Ana")).join("|")).not.toContain("secret-id");
+    expect(Object.values(avatarFor("s-1", "secret-id", "Ana")).join("|")).not.toContain("secret-id");
   });
 });
 
