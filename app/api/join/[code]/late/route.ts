@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { readPickView } from "@/lib/api/picks";
-import { apiError, unauthorized } from "@/lib/api/responses";
+import { apiError, databaseFailure, unauthorized } from "@/lib/api/responses";
 import { findSessionByJoinCode } from "@/lib/api/session-by-code";
 import { areaForLabel, reachForRadius } from "@/lib/domain/session";
 import { createServiceClient, requestIdentity } from "@/lib/supabase/server";
@@ -37,7 +37,8 @@ export async function GET(request: Request, context: Context) {
   if (session.status === "open" || session.current_pick_rank === null) {
     return apiError("session-open", "Wala pang Pick ang Session na ito.");
   }
-  const pick = await readPickView(service, session.id, session.current_pick_rank, { viewerIsHost: false });
+  const { pick, error: pickError } = await readPickView(service, session.id, session.current_pick_rank, { viewerIsHost: false });
+  if (pickError) return databaseFailure("late pick read", pickError, "Hindi mabasa ang Pick ngayon.");
   if (!pick) return apiError("not-found", "Hindi makita ang Pick na ito.");
   return NextResponse.json({
     outcome: "picked",

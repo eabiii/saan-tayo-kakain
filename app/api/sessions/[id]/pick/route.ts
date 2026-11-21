@@ -20,7 +20,8 @@ export async function GET(request: Request, context: Context) {
   const rank = authorized.session.current_pick_rank;
   if (rank === null) return apiError("not-found", "Wala pang Pick ang Session na ito.");
   const viewerIsHost = authorized.session.host_id === authorized.identity.personId;
-  const pick = await readPickView(authorized.identity.supabase, id, rank, { viewerIsHost });
+  const { pick, error: pickError } = await readPickView(authorized.identity.supabase, id, rank, { viewerIsHost });
+  if (pickError) return databaseFailure("pick read", pickError, "Hindi mabasa ang Pick ngayon.");
   if (!pick) return apiError("not-found", "Hindi makita ang Pick na ito.");
   const expired = hasExpired(authorized.session);
   // Only an expired Session needs the area and Reach: they prefill the new Session offer.
@@ -38,7 +39,8 @@ export async function POST(request: Request, context: Context) {
   const { identity, session } = authorized;
 
   if (session.current_pick_rank !== null) {
-    const persisted = await readPickView(identity.supabase, id, session.current_pick_rank, { viewerIsHost: true });
+    const { pick: persisted, error: persistedError } = await readPickView(identity.supabase, id, session.current_pick_rank, { viewerIsHost: true });
+    if (persistedError) return databaseFailure("pick replay read", persistedError, "Hindi mabasa ang Pick ngayon.");
     if (!persisted) return apiError("not-found", "Hindi makita ang Pick na ito.");
     const response = NextResponse.json(persisted);
     response.headers.set("Server-Timing", `pick;dur=${(performance.now() - startedAt).toFixed(1)}`);
@@ -104,7 +106,8 @@ export async function POST(request: Request, context: Context) {
     .eq("id", id)
     .is("current_pick_rank", null);
   if (activateError) return databaseFailure("pick activate", activateError, "Hindi maipakita ang Pick ngayon.");
-  const pick = await readPickView(service, id, 0, { viewerIsHost: true });
+  const { pick, error: pickReadError } = await readPickView(service, id, 0, { viewerIsHost: true });
+  if (pickReadError) return databaseFailure("pick final read", pickReadError, "Hindi maipakita ang Pick ngayon.");
   if (!pick) return apiError("internal-error", "Hindi maipakita ang Pick ngayon.");
   const response = NextResponse.json(pick);
   response.headers.set("Server-Timing", `pick;dur=${(performance.now() - startedAt).toFixed(1)}`);
