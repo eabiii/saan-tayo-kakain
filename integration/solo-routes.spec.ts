@@ -577,7 +577,11 @@ test("a group Pick scores every Ready Participant, ignores deciding ones, and an
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
       { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: bearer(reader) } },
     );
-    const { data: visible, error: visibleError } = await readerClient.from("picks").select("*").eq("session_id", sessionId);
+    const { error: scoreError } = await readerClient.from("picks").select("score").eq("session_id", sessionId);
+    expect(scoreError?.code).toBe("42501");
+    const { error: starError } = await readerClient.from("picks").select("*").eq("session_id", sessionId);
+    expect(starError?.code).toBe("42501");
+    const { data: visible, error: visibleError } = await readerClient.from("picks").select("rank, score_breakdown").eq("session_id", sessionId);
     expect(visibleError).toBeNull();
     expect((visible ?? []).length).toBeGreaterThan(0);
     const serialised = JSON.stringify(visible);
