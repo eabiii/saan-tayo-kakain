@@ -58,10 +58,13 @@ export async function POST(request: Request, context: Context) {
   if (ready.length === 0) return apiError("internal-error", "Hindi makapag-Pick ngayon.");
 
   const readyIds = ready.map((row) => row.user_id as string);
-  const [{ data: profileRows }, { data: visits }] = await Promise.all([
+  const [{ data: profileRows, error: profilesError }, { data: visits, error: visitsError }] = await Promise.all([
     service.from("profiles").select("id,display_name,dietary").in("id", readyIds),
     service.from("visits").select("user_id,place_id,sentiment").in("user_id", readyIds),
   ]);
+  // A failed read must not become an empty Dietary or no Visits: the Pick is idempotent, so a wrong one is final.
+  if (profilesError) return databaseFailure("pick profiles", profilesError, "Hindi makapag-Pick ngayon.");
+  if (visitsError) return databaseFailure("pick visits", visitsError, "Hindi makapag-Pick ngayon.");
   const participants: Participant[] = ready.map((row) => {
     const profile = profileRows?.find((candidate) => candidate.id === row.user_id);
     const own = (visits ?? []).filter((visit) => visit.user_id === row.user_id);
