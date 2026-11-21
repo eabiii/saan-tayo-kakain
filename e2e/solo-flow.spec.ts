@@ -221,6 +221,7 @@ test("the Host taps Share once and sees the Join Code with a copyable link", asy
   expect((await share.boundingBox())!.height).toBeGreaterThanOrEqual(48);
   await share.click();
 
+  await expect(page.getByText("Join Code", { exact: true })).toBeVisible();
   await expect(page.getByTestId("join-code")).toHaveText("AB3D9Z");
   await expect(page.getByTestId("join-link")).toHaveText(/\/join\/AB3D9Z$/);
   expect(shareCalls).toBe(1);

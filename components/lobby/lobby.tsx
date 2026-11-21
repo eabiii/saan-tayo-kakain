@@ -172,7 +172,7 @@ export function Lobby({ sessionId, realtimeEnabled }: { sessionId: string; realt
       {lobby?.viewerIsHost && shown ? <section className="mb-8 md:flex md:justify-end" aria-label="Share">
         {shown ? (
           <div className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest p-4 md:max-w-sm">
-            <p className="text-on-surface-variant">Code ng Session</p>
+            <p className="text-on-surface-variant">Join Code</p>
             <p className="font-display text-headline-xl tracking-widest" data-testid="join-code">{shown.code}</p>
             <p className="mt-2 break-all text-on-surface-variant" data-testid="join-link">{shown.link}</p>
             <div className="mt-4 flex flex-col gap-3 md:flex-row md:justify-end">
