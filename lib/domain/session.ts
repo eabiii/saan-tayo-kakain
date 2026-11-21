@@ -77,6 +77,19 @@ export const MIN_PARTY_SIZE = 1;
 export const MAX_PARTY_SIZE = 10;
 export const MAX_DISPLAY_NAME_LENGTH = 40;
 
+/** One Mood from the six, Cuisines and Avoids from the eight, no repeats, and nothing in both. */
+function hasValidPreferences(mood: unknown, cuisines: unknown, avoid: unknown): boolean {
+  return typeof mood === "string"
+    && MOODS.includes(mood as Mood)
+    && Array.isArray(cuisines)
+    && Array.isArray(avoid)
+    && cuisines.every((item) => CUISINES.includes(item as never))
+    && avoid.every((item) => CUISINES.includes(item as never))
+    && new Set(cuisines).size === cuisines.length
+    && new Set(avoid).size === avoid.length
+    && !cuisines.some((item) => avoid.includes(item));
+}
+
 export type SessionValidation =
   | { success: true; data: SessionInput }
   | { success: false; code: "invalid-preferences" | "unsupported-area"; message: string };
@@ -102,20 +115,11 @@ export function validateSessionInput(value: unknown): SessionValidation {
   if (!detectedArea || input.area !== detectedArea) {
     return { success: false, code: "unsupported-area", message: "Sa BGC, Poblacion, at Kapitolyo muna tayo." };
   }
-  const cuisines = input.cuisines;
-  const avoid = input.avoid;
   if (
     !SUPPORTED_AREAS.includes(input.area as SupportedArea)
     || typeof input.reach !== "string"
     || !(input.reach in REACH)
-    || !MOODS.includes(input.mood as never)
-    || !Array.isArray(cuisines)
-    || !Array.isArray(avoid)
-    || !cuisines.every((item) => CUISINES.includes(item as never))
-    || !avoid.every((item) => CUISINES.includes(item as never))
-    || new Set(cuisines).size !== cuisines.length
-    || new Set(avoid).size !== avoid.length
-    || cuisines.some((item) => avoid.includes(item))
+    || !hasValidPreferences(input.mood, input.cuisines, input.avoid)
   ) {
     return { success: false, code: "invalid-preferences", message: "Ayusin muna natin ang Mood at food choices mo." };
   }
@@ -150,17 +154,7 @@ export function validateSubmissionInput(value: unknown): SubmissionValidation {
   const input = value as Record<string, unknown>;
   const cuisines = input.cuisines === undefined ? [] : input.cuisines;
   const avoid = input.avoid === undefined ? [] : input.avoid;
-  if (
-    typeof input.mood !== "string"
-    || !MOODS.includes(input.mood as Mood)
-    || !Array.isArray(cuisines)
-    || !Array.isArray(avoid)
-    || !cuisines.every((item) => CUISINES.includes(item as never))
-    || !avoid.every((item) => CUISINES.includes(item as never))
-    || new Set(cuisines).size !== cuisines.length
-    || new Set(avoid).size !== avoid.length
-    || cuisines.some((item) => avoid.includes(item))
-  ) return invalid("Ayusin muna natin ang Mood at food choices mo.");
+  if (!hasValidPreferences(input.mood, cuisines, avoid)) return invalid("Ayusin muna natin ang Mood at food choices mo.");
   const name = parseDisplayName(input.displayName);
   if (!name.success) return invalid(name.message);
   const displayName = name.displayName;
