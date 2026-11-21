@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { readPickView } from "@/lib/api/picks";
 import { apiError } from "@/lib/api/responses";
-import { hasExpired } from "@/lib/api/session-expiry";
+import { findSessionByJoinCode } from "@/lib/api/session-by-code";
 import { areaForLabel, reachForRadius } from "@/lib/domain/session";
-import { normaliseJoinCode } from "@/lib/domain/join-code";
 import { createServiceClient, requestIdentity } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -18,30 +17,26 @@ interface Context { params: Promise<{ code: string }> }
 export async function GET(request: Request, context: Context) {
   const identity = await requestIdentity(request);
   if (!identity) return apiError("unauthorized", "Kailangan munang ihanda ang identity mo.");
-  const { code: rawCode } = await context.params;
-  const code = normaliseJoinCode(rawCode);
-  if (!code) return apiError("unknown-code", "Walang Session sa code na ito.");
+  const { code } = await context.params;
 
   const service = createServiceClient();
-  const { data: session, error } = await service
-    .from("sessions")
-    .select("id,status,expires_at,area_label,radius_m,current_pick_rank")
-    .eq("join_code", code)
-    .maybeSingle();
-  if (error) return apiError("internal-error", "Hindi mabasa ang Session ngayon.");
-  if (!session) return apiError("unknown-code", "Walang Session sa code na ito.");
+  const found = await findSessionByJoinCode<{ area_label: string | null; radius_m: number; current_pick_rank: number | null }>(
+    service, code, "id,status,expires_at,area_label,radius_m,current_pick_rank", "Hindi mabasa ang Session ngayon.",
+  );
+  if ("response" in found) return found.response;
+  const { session, expired } = found;
 
-  if (hasExpired(session as { status: string; expires_at: string })) {
+  if (expired) {
     return NextResponse.json({
       outcome: "expired",
-      area: areaForLabel(session.area_label as string | null),
-      reach: reachForRadius(session.radius_m as number),
+      area: areaForLabel(session.area_label),
+      reach: reachForRadius(session.radius_m),
     });
   }
   if (session.status === "open" || session.current_pick_rank === null) {
     return apiError("session-open", "Wala pang Pick ang Session na ito.");
   }
-  const pick = await readPickView(service, session.id as string, session.current_pick_rank as number, false);
+  const pick = await readPickView(service, session.id, session.current_pick_rank, false);
   if (!pick) return apiError("not-found", "Hindi makita ang Pick na ito.");
   return NextResponse.json({
     outcome: "picked",

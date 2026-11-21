@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { apiError, jsonBody } from "@/lib/api/responses";
 import { rememberDisplayName } from "@/lib/api/profile";
-import { hasExpired } from "@/lib/api/session-expiry";
+import { findSessionByJoinCode } from "@/lib/api/session-by-code";
 import { DISPLAY_NAME_REQUIRED_MESSAGE, MAX_PARTY_SIZE, parseDisplayName } from "@/lib/domain/session";
-import { normaliseJoinCode } from "@/lib/domain/join-code";
 import { createServiceClient, requestIdentity } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -13,19 +12,13 @@ interface Context { params: Promise<{ code: string }> }
 export async function POST(request: Request, context: Context) {
   const identity = await requestIdentity(request);
   if (!identity) return apiError("unauthorized", "Kailangan munang ihanda ang identity mo.");
-  const { code: rawCode } = await context.params;
-  const code = normaliseJoinCode(rawCode);
-  if (!code) return apiError("unknown-code", "Walang Session sa code na ito.");
+  const { code } = await context.params;
 
   // A Joiner is not a Participant yet, so RLS hides the Session: look it up as the service.
   const service = createServiceClient();
-  const { data: session, error: sessionError } = await service
-    .from("sessions")
-    .select("id,status,expires_at")
-    .eq("join_code", code)
-    .maybeSingle();
-  if (sessionError) return apiError("internal-error", "Hindi ka maisama sa Session ngayon.");
-  if (!session) return apiError("unknown-code", "Walang Session sa code na ito.");
+  const found = await findSessionByJoinCode(service, code, "id,status,expires_at", "Hindi ka maisama sa Session ngayon.");
+  if ("response" in found) return found.response;
+  const { session, expired } = found;
 
   const { data: existing } = await service
     .from("participants")
@@ -33,7 +26,6 @@ export async function POST(request: Request, context: Context) {
     .eq("session_id", session.id)
     .eq("user_id", identity.personId)
     .maybeSingle();
-  const expired = hasExpired(session as { status: string; expires_at: string });
   // A returning Participant is told where the Session stands so the client can route them.
   if (existing) return NextResponse.json({ sessionId: session.id, returning: true, state: expired ? "expired" : session.status === "open" ? "open" : "picked" });
 
