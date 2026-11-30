@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readPickView } from "@/lib/api/picks";
+import { readPickOrRespond } from "@/lib/api/picks";
 import { apiError, databaseFailure } from "@/lib/api/responses";
 import { authorizeHost } from "@/lib/api/session-authorization";
 
@@ -16,7 +16,10 @@ export async function POST(request: Request, context: Context) {
     if (error.message.includes("no more picks")) return apiError("no-more-picks", "Iyon na ang huling Pick.");
     return databaseFailure("re-roll", error, "Hindi makapag-Re-roll ngayon.");
   }
-  const { pick, error: pickError } = await readPickView(identity.supabase, id, rank, { viewerIsHost: true });
-  if (pickError) return databaseFailure("re-roll pick read", pickError, "Hindi makapag-Re-roll ngayon.");
-  return pick ? NextResponse.json(pick) : apiError("not-found", "Hindi makita ang susunod na Pick.");
+  const read = await readPickOrRespond(identity.supabase, id, rank, { viewerIsHost: true }, {
+    label: "re-roll pick read",
+    failure: "Hindi makapag-Re-roll ngayon.",
+    missing: () => apiError("not-found", "Hindi makita ang susunod na Pick."),
+  });
+  return "response" in read ? read.response : NextResponse.json(read.pick);
 }

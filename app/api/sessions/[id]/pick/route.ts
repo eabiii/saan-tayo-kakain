@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { isReady } from "@/lib/api/participants";
 import { databasePlaceToDomain } from "@/lib/api/mappers";
-import { readPickView } from "@/lib/api/picks";
+import { readPickOrRespond } from "@/lib/api/picks";
 import { apiError, databaseFailure } from "@/lib/api/responses";
 import { hasExpired, newSessionOffer } from "@/lib/api/session-expiry";
 import { authorizeHost, authorizeParticipant } from "@/lib/api/session-authorization";
@@ -20,11 +20,10 @@ export async function GET(request: Request, context: Context) {
   const rank = authorized.session.current_pick_rank;
   if (rank === null) return apiError("not-found", "Wala pang Pick ang Session na ito.");
   const viewerIsHost = authorized.session.host_id === authorized.identity.personId;
-  const { pick, error: pickError } = await readPickView(authorized.identity.supabase, id, rank, { viewerIsHost });
-  if (pickError) return databaseFailure("pick read", pickError, "Hindi mabasa ang Pick ngayon.");
-  if (!pick) return apiError("not-found", "Hindi makita ang Pick na ito.");
+  const read = await readPickOrRespond(authorized.identity.supabase, id, rank, { viewerIsHost }, { label: "pick read", failure: "Hindi mabasa ang Pick ngayon." });
+  if ("response" in read) return read.response;
   const expired = hasExpired(authorized.session);
-  return NextResponse.json({ ...pick, expired, ...newSessionOffer(expired, authorized.session) });
+  return NextResponse.json({ ...read.pick, expired, ...newSessionOffer(expired, authorized.session) });
 }
 
 export async function POST(request: Request, context: Context) {
@@ -35,10 +34,9 @@ export async function POST(request: Request, context: Context) {
   const { identity, session } = authorized;
 
   if (session.current_pick_rank !== null) {
-    const { pick: persisted, error: persistedError } = await readPickView(identity.supabase, id, session.current_pick_rank, { viewerIsHost: true });
-    if (persistedError) return databaseFailure("pick replay read", persistedError, "Hindi mabasa ang Pick ngayon.");
-    if (!persisted) return apiError("not-found", "Hindi makita ang Pick na ito.");
-    const response = NextResponse.json(persisted);
+    const persisted = await readPickOrRespond(identity.supabase, id, session.current_pick_rank, { viewerIsHost: true }, { label: "pick replay read", failure: "Hindi mabasa ang Pick ngayon." });
+    if ("response" in persisted) return persisted.response;
+    const response = NextResponse.json(persisted.pick);
     response.headers.set("Server-Timing", `pick;dur=${(performance.now() - startedAt).toFixed(1)}`);
     return response;
   }
@@ -102,10 +100,13 @@ export async function POST(request: Request, context: Context) {
     .eq("id", id)
     .is("current_pick_rank", null);
   if (activateError) return databaseFailure("pick activate", activateError, "Hindi maipakita ang Pick ngayon.");
-  const { pick, error: pickReadError } = await readPickView(service, id, 0, { viewerIsHost: true });
-  if (pickReadError) return databaseFailure("pick final read", pickReadError, "Hindi maipakita ang Pick ngayon.");
-  if (!pick) return apiError("internal-error", "Hindi maipakita ang Pick ngayon.");
-  const response = NextResponse.json(pick);
+  const final = await readPickOrRespond(service, id, 0, { viewerIsHost: true }, {
+    label: "pick final read",
+    failure: "Hindi maipakita ang Pick ngayon.",
+    missing: () => apiError("internal-error", "Hindi maipakita ang Pick ngayon."),
+  });
+  if ("response" in final) return final.response;
+  const response = NextResponse.json(final.pick);
   response.headers.set("Server-Timing", `pick;dur=${(performance.now() - startedAt).toFixed(1)}`);
   return response;
 }

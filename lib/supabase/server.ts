@@ -45,7 +45,6 @@ export function createAuthenticatedClient(accessToken: string) {
 }
 
 export function createServiceClient() {
-  publicEnvironment();
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!key) throw new Error("Supabase server environment is not configured");
   return createClient(supabaseServerUrl(), key, authOptions);

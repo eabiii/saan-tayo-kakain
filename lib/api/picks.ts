@@ -1,9 +1,10 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { PickView } from "@/lib/domain/types";
+import type { PickView, SessionStatus } from "@/lib/domain/types";
 import { createServiceClient } from "@/lib/supabase/server";
 import { persistedPickToView } from "./mappers";
+import { apiError, databaseFailure } from "./responses";
 
 const PICK_SELECT = `
   rank,
@@ -17,13 +18,20 @@ const PICK_SELECT = `
 /** A failed read, as Supabase reports it: a SQLSTATE `code` only when Postgres answered. */
 export type ReadError = { code?: string; message: string };
 
+/** A read that returns its failure instead of throwing: the row under `K` (null when absent), or the error. */
+export type ReadResult<K extends string, T> =
+  | ({ [P in K]: T | null } & { error: null })
+  | ({ [P in K]: null } & { error: ReadError });
+
+const PICK_NOT_FOUND_MESSAGE = "Hindi makita ang Pick na ito.";
+
 /** Returns the failure instead of throwing, so the route can answer it through `databaseFailure`. */
 export async function readPickView(
   supabase: SupabaseClient,
   sessionId: string,
   rank: number,
   { viewerIsHost }: { viewerIsHost: boolean },
-): Promise<{ pick: PickView | null; error: null } | { pick: null; error: ReadError }> {
+): Promise<ReadResult<"pick", PickView>> {
   const [{ data: pick, error }, { count, error: countError }] = await Promise.all([
     supabase.from("picks").select(PICK_SELECT).eq("session_id", sessionId).eq("rank", rank).maybeSingle(),
     supabase.from("picks").select("id", { count: "exact", head: true }).eq("session_id", sessionId),
@@ -35,8 +43,25 @@ export async function readPickView(
   return { pick: persistedPickToView(sessionId, rank, pick as unknown as Record<string, unknown>, count ?? 0, viewerIsHost), error: null };
 }
 
+/**
+ * The Pick at `rank`, or the response a route gives instead: `databaseFailure` under `label` when
+ * the read fails, and `missing` (a 404 by default) when there is no such Pick.
+ */
+export async function readPickOrRespond(
+  supabase: SupabaseClient,
+  sessionId: string,
+  rank: number,
+  viewer: { viewerIsHost: boolean },
+  { label, failure, missing = () => apiError("not-found", PICK_NOT_FOUND_MESSAGE) }: { label: string; failure: string; missing?: () => Response },
+): Promise<{ pick: PickView } | { response: Response }> {
+  const { pick, error } = await readPickView(supabase, sessionId, rank, viewer);
+  if (error) return { response: databaseFailure(label, error, failure) };
+  if (!pick) return { response: missing() };
+  return { pick };
+}
+
 export type SessionForCaller = {
-  id: string; current_pick_rank: number | null; status: string; expires_at: string;
+  id: string; current_pick_rank: number | null; status: SessionStatus; expires_at: string;
   expected_size: number; join_code: string | null; area_label: string; radius_m: number; host_id: string;
 };
 
@@ -44,7 +69,7 @@ export type SessionForCaller = {
 export async function readSessionForCaller(
   supabase: SupabaseClient,
   sessionId: string,
-): Promise<{ session: SessionForCaller | null; error: null } | { session: null; error: ReadError }> {
+): Promise<ReadResult<"session", SessionForCaller>> {
   // The user's client proves membership through RLS. host_id is not readable by any token,
   // so it comes from the service role, only after that check passes, and stays server-side.
   const { data, error } = await supabase

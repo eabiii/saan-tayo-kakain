@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { readPickView } from "@/lib/api/picks";
-import { apiError, databaseFailure } from "@/lib/api/responses";
+import { readPickOrRespond } from "@/lib/api/picks";
+import { apiError } from "@/lib/api/responses";
 import { findSessionByJoinCode } from "@/lib/api/session-by-code";
 import { areaForLabel, reachForRadius } from "@/lib/domain/session";
 import { authenticate } from "@/lib/api/session-authorization";
@@ -38,11 +38,10 @@ export async function GET(request: Request, context: Context) {
   if (session.status === "open" || session.current_pick_rank === null) {
     return apiError("session-open", "Wala pang Pick ang Session na ito.");
   }
-  const { pick, error: pickError } = await readPickView(service, session.id, session.current_pick_rank, { viewerIsHost: false });
-  if (pickError) return databaseFailure("late pick read", pickError, "Hindi mabasa ang Pick ngayon.");
-  if (!pick) return apiError("not-found", "Hindi makita ang Pick na ito.");
+  const read = await readPickOrRespond(service, session.id, session.current_pick_rank, { viewerIsHost: false }, { label: "late pick read", failure: "Hindi mabasa ang Pick ngayon." });
+  if ("response" in read) return read.response;
   return NextResponse.json({
     outcome: "picked",
-    pick: { rank: pick.rank, place: pick.place },
+    pick: { rank: read.pick.rank, place: read.pick.place },
   });
 }

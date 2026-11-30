@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readPickView } from "@/lib/api/picks";
+import { readPickOrRespond } from "@/lib/api/picks";
 import { apiError, databaseFailure } from "@/lib/api/responses";
 import { authorizeHost } from "@/lib/api/session-authorization";
 import { enrichPickWithGoogle } from "@/lib/places/google/client";
@@ -9,6 +9,9 @@ import { createServiceClient } from "@/lib/supabase/server";
 
 interface Context { params: Promise<{ id: string }> }
 
+const ENRICHMENT_FAILURE = "Hindi makuha ang live na detalye ngayon.";
+const ALL_CLOSED_MESSAGE = "Mukhang sarado ang mga Pick dito. Subukan ang ibang area o Reach.";
+
 export async function POST(request: Request, context: Context) {
   const { id } = await context.params;
   const authorized = await authorizeHost(request, id, "Host lang ang puwedeng kumuha ng live na detalye.");
@@ -16,15 +19,14 @@ export async function POST(request: Request, context: Context) {
   const { identity, session } = authorized;
 
   const { data: claimed, error: claimError } = await identity.supabase.rpc("claim_google_enrichment", { p_session_id: id });
-  if (claimError) return databaseFailure("enrichment claim", claimError, "Hindi makuha ang live na detalye ngayon.");
+  if (claimError) return databaseFailure("enrichment claim", claimError, ENRICHMENT_FAILURE);
   if (!claimed) return apiError("enrichment-already-attempted", "Nakuha na ang live na detalye para sa Session na ito.");
 
   const rank = session.current_pick_rank;
   if (rank === null) return apiError("not-found", "Wala pang Pick ang Session na ito.");
-  const current = await readPickView(identity.supabase, id, rank, { viewerIsHost: true });
-  if (current.error) return databaseFailure("enrichment pick read", current.error, "Hindi makuha ang live na detalye ngayon.");
-  let pick = current.pick;
-  if (!pick) return apiError("not-found", "Hindi makita ang Pick na ito.");
+  const current = await readPickOrRespond(identity.supabase, id, rank, { viewerIsHost: true }, { label: "enrichment pick read", failure: ENRICHMENT_FAILURE });
+  if ("response" in current) return current.response;
+  const { pick } = current;
 
   const service = createServiceClient();
   const enriched = await enrichPickWithGoogle(pick.place, {
@@ -41,12 +43,14 @@ export async function POST(request: Request, context: Context) {
       || enriched.google.businessStatus === "CLOSED_PERMANENTLY")
   ) {
     const { data: fallbackRank, error } = await identity.supabase.rpc("advance_pick", { p_session_id: id });
-    if (error) return apiError("no-candidates", "Mukhang sarado ang mga Pick dito. Subukan ang ibang area o Reach.");
-    const fallback = await readPickView(identity.supabase, id, fallbackRank, { viewerIsHost: true });
-    if (fallback.error) return databaseFailure("enrichment fallback read", fallback.error, "Hindi makuha ang live na detalye ngayon.");
-    pick = fallback.pick;
-    if (!pick) return apiError("no-candidates", "Mukhang sarado ang mga Pick dito. Subukan ang ibang area o Reach.");
-    return NextResponse.json({ pick, enrichment: null, replacedClosedPick: true });
+    if (error) return apiError("no-candidates", ALL_CLOSED_MESSAGE);
+    const fallback = await readPickOrRespond(identity.supabase, id, fallbackRank, { viewerIsHost: true }, {
+      label: "enrichment fallback read",
+      failure: ENRICHMENT_FAILURE,
+      missing: () => apiError("no-candidates", ALL_CLOSED_MESSAGE),
+    });
+    if ("response" in fallback) return fallback.response;
+    return NextResponse.json({ pick: fallback.pick, enrichment: null, replacedClosedPick: true });
   }
 
   return NextResponse.json({
