@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { createAuthenticatedClient, createAuthClient } from "@/lib/supabase/server";
+import { serviceUnavailable } from "@/lib/api/responses";
+import { authRejected, createAuthenticatedClient, createAuthClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
@@ -28,11 +29,17 @@ export async function POST() {
     ? await auth.auth.refreshSession({ refresh_token: refreshToken })
     : await auth.auth.signInAnonymously();
 
-  if (result.error || !result.data.session || !result.data.user) {
+  // A new anonymous user replaces the old one for good, and with it every Visit and Dietary
+  // choice (ADR-0004). Start one only when Auth refused the token, never because Auth was down.
+  if (refreshToken && (result.error ? authRejected(result.error) : !result.data.session || !result.data.user)) {
     result = await auth.auth.signInAnonymously();
   }
 
   const { session, user } = result.data;
+  if (result.error && !authRejected(result.error)) {
+    console.error("identity bootstrap failed", { status: result.error.status, message: result.error.message });
+    return serviceUnavailable();
+  }
   if (result.error || !session || !user) {
     return NextResponse.json(
       { error: { code: "internal-error", message: "Hindi maihanda ang identity ngayon." } },

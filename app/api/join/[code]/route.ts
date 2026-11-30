@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
-import { apiError, databaseFailure, jsonBody, unauthorized } from "@/lib/api/responses";
+import { apiError, databaseFailure, jsonBody } from "@/lib/api/responses";
 import { rememberDisplayName } from "@/lib/api/profile";
 import { findSessionByJoinCode } from "@/lib/api/session-by-code";
 import { DISPLAY_NAME_REQUIRED_MESSAGE, MAX_PARTICIPANTS, SESSION_EXPIRED_MESSAGE, SESSION_FULL_MESSAGE, parseDisplayName } from "@/lib/domain/session";
-import { createServiceClient, requestIdentity } from "@/lib/supabase/server";
+import { authenticate } from "@/lib/api/session-authorization";
+import { createServiceClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
@@ -18,8 +19,9 @@ function returningState(status: string, expired: boolean): JoinState {
 }
 
 export async function POST(request: Request, context: Context) {
-  const identity = await requestIdentity(request);
-  if (!identity) return unauthorized();
+  const authenticated = await authenticate(request);
+  if ("response" in authenticated) return authenticated.response;
+  const { identity } = authenticated;
   const { code } = await context.params;
 
   // A Joiner is not a Participant yet, so RLS hides the Session: look it up as the service.

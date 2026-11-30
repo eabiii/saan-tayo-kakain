@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { readPickView } from "@/lib/api/picks";
-import { apiError, databaseFailure, unauthorized } from "@/lib/api/responses";
+import { apiError, databaseFailure } from "@/lib/api/responses";
 import { findSessionByJoinCode } from "@/lib/api/session-by-code";
 import { areaForLabel, reachForRadius } from "@/lib/domain/session";
-import { createServiceClient, requestIdentity } from "@/lib/supabase/server";
+import { authenticate } from "@/lib/api/session-authorization";
+import { createServiceClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
@@ -15,8 +16,8 @@ interface Context { params: Promise<{ code: string }> }
  * Already Tried, or Google content. The Session is found by Join Code alone.
  */
 export async function GET(request: Request, context: Context) {
-  const identity = await requestIdentity(request);
-  if (!identity) return unauthorized();
+  const authenticated = await authenticate(request);
+  if ("response" in authenticated) return authenticated.response;
   const { code } = await context.params;
 
   const service = createServiceClient();

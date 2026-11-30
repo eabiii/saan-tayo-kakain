@@ -32,6 +32,11 @@ export function unauthorized() {
   return apiError("unauthorized", "Kailangan munang ihanda ang identity mo.");
 }
 
+/** A dependency could not be reached; the caller can retry. */
+export function serviceUnavailable() {
+  return apiError("service-unavailable", "Medyo abala ang serbisyo. Subukan ulit sa ilang sandali.");
+}
+
 export async function jsonBody(request: Request): Promise<unknown | null> {
   try {
     return await request.json();
@@ -47,5 +52,5 @@ export async function jsonBody(request: Request): Promise<unknown | null> {
  */
 export function databaseFailure(label: string, error: { code?: string; message: string }, message: string) {
   console.error(`${label} failed`, { code: error.code, message: error.message });
-  return error.code ? apiError("internal-error", message) : apiError("service-unavailable", "Medyo abala ang serbisyo. Subukan ulit sa ilang sandali.");
+  return error.code ? apiError("internal-error", message) : serviceUnavailable();
 }

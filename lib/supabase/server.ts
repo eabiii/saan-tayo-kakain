@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient, isAuthApiError, isAuthSessionMissingError, type SupabaseClient } from "@supabase/supabase-js";
 
 function publicEnvironment() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -57,14 +57,26 @@ export interface RequestIdentity {
   supabase: SupabaseClient;
 }
 
-export async function requestIdentity(request: Request): Promise<RequestIdentity | null> {
+/**
+ * Whether Auth actually refused a token, as opposed to being unreachable. Only a refusal may
+ * cost a Person their identity: a 4xx answer from Auth (a 429 is Auth being busy, not a verdict),
+ * or a session Auth no longer has. A gateway error, timeout or unparseable reply is transient.
+ */
+export function authRejected(error: unknown): boolean {
+  if (isAuthSessionMissingError(error)) return true;
+  return isAuthApiError(error) && error.status >= 400 && error.status < 500 && error.status !== 429;
+}
+
+/** `unavailable` means Auth could not be asked, so the caller should retry, not re-identify. */
+export async function requestIdentity(request: Request): Promise<RequestIdentity | "unauthenticated" | "unavailable"> {
   const authorization = request.headers.get("authorization");
-  if (!authorization?.startsWith("Bearer ")) return null;
+  if (!authorization?.startsWith("Bearer ")) return "unauthenticated";
   const accessToken = authorization.slice(7).trim();
-  if (!accessToken) return null;
+  if (!accessToken) return "unauthenticated";
   const auth = createAuthClient();
   const { data, error } = await auth.auth.getUser(accessToken);
-  if (error || !data.user) return null;
+  if (error) return authRejected(error) ? "unauthenticated" : "unavailable";
+  if (!data.user) return "unauthenticated";
   return {
     personId: data.user.id,
     accessToken,
