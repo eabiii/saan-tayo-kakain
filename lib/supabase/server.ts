@@ -9,9 +9,18 @@ function publicEnvironment() {
   return { url, key };
 }
 
-/** Where server-side Supabase clients connect. The integration suite points this at a fault-injecting proxy; unset, it is the public URL. */
+/**
+ * Where server-side Supabase clients connect: the public URL, unless the integration suite has
+ * pointed `SUPABASE_PROXY_URL` at its fault-injecting proxy. That override is test-only and is
+ * refused in production, where it would route service-role traffic to another host.
+ */
 export function supabaseServerUrl() {
-  return process.env.SUPABASE_PROXY_URL ?? publicEnvironment().url;
+  const proxy = process.env.SUPABASE_PROXY_URL?.trim();
+  if (!proxy) return publicEnvironment().url;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("SUPABASE_PROXY_URL is test-only and must not be set in production");
+  }
+  return proxy;
 }
 
 const authOptions = {
