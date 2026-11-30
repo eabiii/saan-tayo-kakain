@@ -24,11 +24,13 @@ export async function readPickView(
   rank: number,
   { viewerIsHost }: { viewerIsHost: boolean },
 ): Promise<{ pick: PickView | null; error: null } | { pick: null; error: ReadError }> {
-  const [{ data: pick, error }, { count }] = await Promise.all([
+  const [{ data: pick, error }, { count, error: countError }] = await Promise.all([
     supabase.from("picks").select(PICK_SELECT).eq("session_id", sessionId).eq("rank", rank).maybeSingle(),
     supabase.from("picks").select("id", { count: "exact", head: true }).eq("session_id", sessionId),
   ]);
   if (error) return { pick: null, error };
+  // Without the count, canReroll would read as false and Re-roll would silently vanish.
+  if (countError) return { pick: null, error: countError };
   if (!pick) return { pick: null, error: null };
   return { pick: persistedPickToView(sessionId, rank, pick as unknown as Record<string, unknown>, count ?? 0, viewerIsHost), error: null };
 }

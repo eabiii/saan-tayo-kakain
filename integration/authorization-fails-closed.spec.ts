@@ -4,7 +4,8 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 // Own source prefix and a centre matching the group Pick suite (same supported area).
 const SOURCE_PREFIX = "authorization-fails-closed-integration-";
 const CENTRE = { lat: 14.5825, lng: 121.0695 };
-const PLACE = "20000000-0000-0000-0005-000000000001";
+// Two candidates, so a Re-roll has a next Pick to read rather than answering no-more-picks.
+const PLACES = ["20000000-0000-0000-0005-000000000001", "20000000-0000-0000-0005-000000000002"];
 const FAULT_ENDPOINT = `${process.env.FAULT_PROXY_URL ?? "http://127.0.0.1:3102"}/__fault`;
 
 interface IdentitySession { accessToken: string; personId: string }
@@ -21,13 +22,13 @@ test.describe.configure({ mode: "serial" });
 // client, then the service client for host_id); both are GETs on the same path, and failing
 // either must give the same answer, so arming the prefix covers both. readPickView's row read
 // is a GET and its count is a HEAD, so arming GET fails only the row read.
-async function arm(read: FailedRead, failure: Failure) {
+async function arm(read: FailedRead, failure: Failure, method: "GET" | "HEAD" = "GET") {
   const control = await playwrightRequest.newContext();
   try {
     const response = await control.post(FAULT_ENDPOINT, {
       data: failure === "gateway"
-        ? { path: `/rest/v1/${read}`, method: "GET", status: 502 }
-        : { path: `/rest/v1/${read}`, method: "GET", status: 500, body: { code: "XX000", message: "injected", details: null, hint: null } },
+        ? { path: `/rest/v1/${read}`, method, status: 502 }
+        : { path: `/rest/v1/${read}`, method, status: 500, body: { code: "XX000", message: "injected", details: null, hint: null } },
     });
     expect(response.status()).toBe(204);
   } finally {
@@ -47,18 +48,18 @@ async function disarm() {
 test.beforeAll(async () => {
   service = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
   await removeSeed();
-  const { error } = await service.from("places").insert({
-    id: PLACE,
+  const { error } = await service.from("places").insert(PLACES.map((id, index) => ({
+    id,
     source: "overture",
-    source_id: `${SOURCE_PREFIX}0`,
-    name: "Authorization Fails Closed Filipino",
-    geog: `POINT(${CENTRE.lng} ${CENTRE.lat})`,
+    source_id: `${SOURCE_PREFIX}${index}`,
+    name: `Authorization Fails Closed Filipino ${index + 1}`,
+    geog: `POINT(${CENTRE.lng + index * 0.0005} ${CENTRE.lat})`,
     cuisines: ["filipino"],
     price_band: 1,
     rating: 4.5,
     rating_count: 100,
     corpus_area: "kapitolyo",
-  });
+  })));
   if (error) throw error;
 });
 
@@ -157,6 +158,19 @@ for (const [failure, status, code] of FAILURES) {
     }
   });
 
+  test(`a failed Pick read (${failure}) answers ${status} ${code} on the enrichment route`, async ({ baseURL }) => {
+    const context = await playwrightRequest.newContext({ baseURL });
+    try {
+      const { sessionId, headers } = await hostSession(context, { picked: true });
+      await arm("picks", failure);
+      const enrichment = await context.post(`/api/sessions/${sessionId}/enrichment`, { headers });
+      expect(enrichment.status()).toBe(status);
+      expect((await enrichment.json()).error.code).toBe(code);
+    } finally {
+      await context.dispose();
+    }
+  });
+
   test(`a failed Pick read (${failure}) answers ${status} ${code} on the late-arrival route`, async ({ baseURL }) => {
     const context = await playwrightRequest.newContext({ baseURL });
     try {
@@ -170,6 +184,28 @@ for (const [failure, status, code] of FAILURES) {
         expect((await response.json()).error.code).toBe(code);
       } finally {
         await late.dispose();
+      }
+    } finally {
+      await context.dispose();
+    }
+  });
+}
+
+// readPickView's count is a HEAD, and a HEAD response has no body, so a Postgres error code
+// never reaches the client: either failure arrives code-less and is answered as 503.
+for (const failure of ["gateway", "postgres"] as const) {
+  test(`a failed Pick count (${failure}) answers 503 service-unavailable on the Pick routes`, async ({ baseURL }) => {
+    const context = await playwrightRequest.newContext({ baseURL });
+    try {
+      const { sessionId, headers } = await hostSession(context, { picked: true });
+      await arm("picks", failure, "HEAD");
+      for (const response of [
+        await context.get(`/api/sessions/${sessionId}/pick`, { headers }),
+        await context.post(`/api/sessions/${sessionId}/reroll`, { headers }),
+        await context.post(`/api/sessions/${sessionId}/enrichment`, { headers }),
+      ]) {
+        expect(response.status()).toBe(503);
+        expect((await response.json()).error.code).toBe("service-unavailable");
       }
     } finally {
       await context.dispose();
