@@ -24,6 +24,10 @@ _Avoid_: Guest, invitee, member
 Anyone in a Session, Host included. The unit that carries a Mood, Cuisines and Avoids.
 _Avoid_: User (a Person is a user; a Participant is their role in one Session), attendee
 
+**Ready**:
+A Participant who has submitted their Mood. Only Ready Participants count toward "3 of 5 ready", are judged by the Pick, and get a Visit on Arrival. A Participant who has joined but not yet submitted is still *deciding*.
+_Avoid_: Done, voted, locked in, submitted (in copy)
+
 **Party**:
 The people a Session is for, as a count — what the Host declares up front. May exceed the number who have actually joined.
 _Avoid_: Group size, headcount, squad, barkada
